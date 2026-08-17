@@ -60,7 +60,7 @@ local function openShop(data)
 	end
 
 	if shopData.openHours then
-		local hour = GetClockHours()
+		local _, _, _, hour, _, _ = GetLocalTime()
 		local open = shopData.openHours.open
 		local close = shopData.openHours.close
 		local isOpen = false
