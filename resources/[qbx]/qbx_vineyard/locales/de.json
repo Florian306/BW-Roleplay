@@ -1,0 +1,32 @@
+{
+    "error": {
+        "invalid_items": "Du hast nicht die korrekten Gegenstände!",
+        "cooldown": "Du musst kurz warten, bevor du das wieder tun kannst!",
+        "canceled": "Aktion abgebrochen!"
+    },
+    "progress": {
+        "pick_grapes": "Sammle Weintrauben ..",
+        "stomp_grapes": "Trauben stampfen...",
+        "press_mash": "Maische auspressen...",
+        "process_wine": "Fülle Wein ab...",
+        "process_premium_wine": "Fülle Edelwein ab..."
+    },
+    "task": {
+        "start_task": "[E] Trauben ernten",
+        "vineyard_processing": "[E] Weinberg Verarbeitung",
+        "cancel_task": "Du hast deine Aufgabe abgebrochen",
+        "wasp_sting": "Autsch! Du wurdest von einer Wespe gestochen!",
+        "found_golden_grape": "Wahnsinn! Du hast eine Goldene Weintraube gefunden!",
+        "stomp_instructions": "Stampfe die Trauben! [LEERTASTE] - Fortschritt: %d%%",
+        "drink_juice": "Du trinkst erfrischenden Traubensaft. Du fühlst dich voller Energie!",
+        "drink_wine": "Du genießt ein Glas Wein. Gemütlich...",
+        "drink_premium_wine": "Du trinkst den erlesenen Edelwein. Fantastischer Geschmack!"
+    },
+    "menu": {
+        "title": "Abfüllanlage & Gärtanks",
+        "process_wine_title": "Wein abfüllen",
+        "process_premium_wine_title": "Edelwein abfüllen",
+        "wine_items_needed": "Benötigt: %sx Traubensaft, %sx Leere Flasche",
+        "premium_wine_items_needed": "Benötigt: %sx Traubensaft, %sx Goldene Weintraube, %sx Leere Flasche"
+    }
+}

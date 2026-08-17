@@ -1,0 +1,100 @@
+/* Card Selection Grid */
+.card-selection-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+}
+
+.card-option {
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    border-radius: 16px;
+    padding: 1.5rem;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+}
+
+.card-option:hover {
+    transform: translateY(-5px);
+    background: rgba(255, 255, 255, 0.05);
+    border-color: rgba(255, 255, 255, 0.1);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+}
+
+.card-option.selected {
+    border-color: var(--primary);
+    background: rgba(108, 93, 211, 0.1);
+    box-shadow: 0 0 0 2px var(--primary);
+}
+
+/* Card Visuals */
+.card-visual {
+    width: 60px;
+    height: 40px;
+    border-radius: 6px;
+    margin-bottom: 1rem;
+    position: relative;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+}
+
+.card-visual.standard {
+    background: linear-gradient(135deg, #4b5563, #374151);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.card-visual.gold {
+    background: linear-gradient(135deg, #fbbf24, #d97706);
+    border: 1px solid rgba(255, 215, 0, 0.3);
+}
+
+.card-visual.platinum {
+    background: linear-gradient(135deg, #e5e7eb, #9ca3af);
+    border: 1px solid rgba(255, 255, 255, 0.5);
+}
+
+.card-visual::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    left: 8px;
+    width: 12px;
+    height: 8px;
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: 2px;
+}
+
+/* Card Details */
+.card-name {
+    font-weight: 600;
+    font-size: 1rem;
+    margin-bottom: 0.5rem;
+    color: #fff;
+}
+
+.card-limit {
+    font-size: 0.85rem;
+    color: rgba(255, 255, 255, 0.6);
+    margin-bottom: 0.25rem;
+}
+
+.card-fee {
+    font-size: 0.85rem;
+    color: var(--secondary);
+    font-weight: 500;
+}
+
+/* PIN Input in Selection */
+.pin-input-container {
+    margin-top: 1.5rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    padding-top: 1.5rem;
+    width: 100%;
+}

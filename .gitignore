@@ -1,0 +1,31 @@
+# Sensitive Configs
+keys.cfg
+
+# Server Caches & Logs
+cache/
+server-data/cache/
+crashlogs/
+*.log
+.replxx_history
+
+# Databases
+db/
+*.sql
+
+# Large Assets (Cars, Maps, MLOs)
+# Brackets must be escaped in gitignore!
+resources/\[MLO\]/
+resources/\[assets\]/
+resources/\[Cars\]/
+
+# Media & Large Binaries
+*.mp4
+*.ytd
+*.yft
+*.ymap
+*.ytyp
+*.rpf
+core
+
+# FiveM artifacts
+core/

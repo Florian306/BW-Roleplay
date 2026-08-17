@@ -1,0 +1,343 @@
+@import url("https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap");
+@import url('https://fonts.googleapis.com/css2?family=Alex+Brush&family=Inter:wght@100&display=swap');
+
+body {
+    margin: 0;
+    padding: 0;
+    font-family: "Poppins", sans-serif;
+    ;
+    text-transform: uppercase;
+    user-select: none;
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    height: 100vh;
+    padding-right: 3vh;
+}
+
+#badge {
+    display: none;
+    flex-direction: inherit;
+    align-items: center;
+}
+
+#badge img {
+    width: 100%;
+    height: 145px;
+}
+
+#badge #badgegrade {
+    background-image: linear-gradient(to right, #bbbbbb, #f3f3f3);
+    font-weight: bold;
+    padding: 5px;
+    font-size: 13px;
+    border-radius: 7px;
+}
+
+#um-idcard {
+    visibility: hidden;
+    width: 43vh;
+    height: auto;
+    border-radius: 1.3vh;
+    background: #ebebeb;
+    display: flex;
+    box-shadow: 0 4px 8px 0 rgba(0, 0, 0, 0.2), 0 6px 20px 0 rgba(0, 0, 0, 0.19);
+    flex-direction: column;
+    align-items: center;
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+}
+
+#um-idcard .header {
+    display: flex;
+    align-items: center;
+    font-size: 1.8vh;
+    font-weight: 500;
+    letter-spacing: 2px;
+    padding: 0.5vh;
+    border-bottom: 1px solid #0000001f;
+}
+
+#um-idcard .header img {
+    width: 3.5vh;
+    margin-left: -1.2vh;
+    margin-top: 1vh;
+}
+
+#um-idcard .header span {
+    margin: 0 0.5vh;
+}
+
+#um-idcard .content {
+    display: flex;
+    width: 100%;
+}
+
+#um-idcard .icon {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+#um-idcard .icon #mugshot {
+    width: 10vh;
+    border: 0.1vh solid rgb(0 0 0 / 19%);
+    border-radius: 0.8vh;
+    height: 10vh;
+}
+
+#um-idcard .text {
+    flex: 1.6;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    padding: 1.5vh;
+}
+
+#um-idcard .text ul {
+    width: 100%;
+}
+
+#um-idcard .text ul li {
+    display: flex;
+    justify-content: space-between;
+    list-style-type: none;
+    font-size: 1.2vh;
+    font-weight: 900;
+    border-bottom: 0.1vh solid rgba(0, 0, 0, 0.07);
+    padding: 0.3vh 0;
+}
+
+#um-idcard .text ul span.info {
+    font-size: 1vh;
+    font-weight: 800;
+    padding-left: 2vh;
+}
+
+.footer {
+    display: flex;
+    width: 100%;
+    padding: 5px;
+}
+
+.signature {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: self-start;
+    margin-left: 4vh;
+    font-family: 'Alex Brush', cursive;
+    text-transform: capitalize;
+    font-weight: bold;
+    font-size: 1.5vh;
+}
+
+.signature,
+.flagsandimg img {
+    width: 16px;
+    height: 16px;
+    opacity: 0.8;
+}
+
+.flagsandimg #smallmugshot {
+    filter: grayscale(1);
+    border-radius: 40px;
+}
+
+.flagsandimg {
+    flex: 1;
+    display: flex;
+    flex-direction: row-reverse;
+    margin-right: 2vh;
+    justify-content: revert;
+}
+
+#cid_div {
+    display: none;
+}
+
+#um-idcard.driver-license-card {
+    background-color: transparent !important;
+    background-size: 110% 176%;
+    background-position: 48.7% 43.8%;
+    padding: 1.5vh 3vh;
+    box-sizing: border-box;
+    overflow: hidden;
+}
+
+#um-idcard.driver-license-card .icon #mugshot {
+    margin-left: -5.0vh;
+    margin-top: 4.8vh;
+    width: 9.2vh;
+    height: 12vh;
+    border: none;
+    border-radius: 0.3vh;
+}
+
+#um-idcard.driver-license-card .content {
+    margin-top: 2.2vh;
+}
+
+#um-idcard.driver-license-card .text {
+    padding-right: 2.5vh;
+}
+
+#um-idcard.driver-license-card .signature {
+    margin-left: 1.5vh;
+}
+
+#um-idcard.driver-license-card .flagsandimg {
+    margin-right: 1.5vh;
+}
+
+#um-idcard.german-id-card {
+    background-color: transparent !important;
+    background-size: 100% 100%;
+    background-position: center;
+    width: 60vh;
+    height: 40vh;
+    padding: 0;
+    box-sizing: border-box;
+    overflow: hidden;
+    position: relative;
+    border-radius: 1.5vh;
+    box-shadow: 0 15px 35px rgba(0, 0, 0, 0.4), 0 5px 15px rgba(0, 0, 0, 0.2);
+}
+
+#um-idcard.german-id-card.is-fake {
+    filter: contrast(1.08) saturate(0.90);
+}
+
+#um-idcard.german-id-card.is-fake .icon #mugshot {
+    transform: rotate(-1.5deg) scale(0.98); /* Passfoto ist leicht schief eingeklebt */
+}
+
+#um-idcard.german-id-card.is-fake .text {
+    transform: rotate(0.4deg); /* Textzeilen leicht schräg gedruckt */
+}
+
+#um-idcard.german-id-card .content {
+    display: block;
+}
+
+#um-idcard.german-id-card .icon {
+    position: absolute;
+    top: 25.0%;
+    left: 71.0%;
+}
+
+#um-idcard.german-id-card .icon #mugshot {
+    width: 14.5vh;
+    height: 18.5vh;
+    border: 1px solid rgba(0, 0, 0, 0.15);
+    border-radius: 0.8vh;
+    object-fit: cover;
+    box-shadow: inset 0 0 5px rgba(0,0,0,0.2);
+}
+
+#um-idcard.german-id-card .text {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    padding: 0;
+}
+
+#um-idcard.german-id-card .text ul {
+    margin: 0;
+    padding: 0;
+    position: relative;
+    width: 100%;
+    height: 100%;
+    list-style: none;
+}
+
+#um-idcard.german-id-card .text ul li {
+    position: absolute;
+    border: none;
+    padding: 0;
+    margin: 0;
+}
+
+#um-idcard.german-id-card .text ul li span[id^="lang_"] {
+    display: none;
+}
+
+#um-idcard.german-id-card .text ul li span.info {
+    font-size: 1.6vh;
+    font-weight: 700;
+    color: #0d1b2a;
+    padding-left: 0;
+    font-family: 'OCR-B', 'Consolas', 'Courier New', monospace;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    text-shadow: 0 0 1px rgba(0,0,0,0.1);
+}
+
+/* 1: Citizen ID (SERIENNUMMER / Document No.) */
+#um-idcard.german-id-card .text ul li:nth-child(1) {
+    top: 21.5%;
+    left: 56.5%;
+}
+
+/* 2: Lastname (NAME) */
+#um-idcard.german-id-card .text ul li:nth-child(2) {
+    top: 29.5%;
+    left: 8.0%;
+}
+
+/* 3: Firstname (VORNAME / Given names) */
+#um-idcard.german-id-card .text ul li:nth-child(3) {
+    top: 41.0%;
+    left: 8.0%;
+}
+
+/* 4: DOB (GEBURTSDATUM / Date of birth) */
+#um-idcard.german-id-card .text ul li:nth-child(4) {
+    top: 52.5%;
+    left: 8.0%;
+}
+
+/* 5: Sex (GESCHLECHT) */
+#um-idcard.german-id-card .text ul li:nth-child(5) {
+    top: 75.5%;
+    left: 8.0%;
+}
+
+/* 6: Nationality (STAATSANGEHÖRIGKEIT) */
+#um-idcard.german-id-card .text ul li:nth-child(6) {
+    top: 64.0%;
+    left: 8.0%;
+}
+
+/* 7: Class/Licenses (Hidden for ID Card) */
+#um-idcard.german-id-card .text ul li:nth-child(7) {
+    display: none;
+}
+
+#um-idcard.german-id-card .footer {
+    display: block;
+    position: absolute;
+    top: 83.0%;
+    left: 56.5%;
+    width: 40%;
+    padding: 0;
+    margin: 0;
+}
+
+#um-idcard.german-id-card .footer .signature {
+    margin: 0;
+    font-family: 'Alex Brush', cursive;
+    font-size: 2.2vh;
+    color: #0b1d3a;
+    opacity: 0.85;
+    white-space: nowrap;
+    text-transform: capitalize;
+}
+
+#um-idcard.german-id-card .footer .flagsandimg {
+    display: none;
+}

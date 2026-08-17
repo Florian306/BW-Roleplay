@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Radio Scanner</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="app" style="display: none;">
+        <div class="scanner-container">
+            <div class="header">
+                <h2>SIGNAL DETECTOR</h2>
+                <div class="status-indicator"></div>
+            </div>
+            <div class="radar-container">
+                <div class="radar">
+                    <div class="sweep"></div>
+                </div>
+            </div>
+            <div class="results-container">
+                <h3>DETECTED FREQUENCIES</h3>
+                <ul id="frequency-list">
+                    <!-- Frequencies will be populated here -->
+                </ul>
+            </div>
+            <div class="footer">
+                <p>Press <kbd>ESC</kbd> to close</p>
+            </div>
+        </div>
+    </div>
+    <script src="script.js"></script>
+</body>
+</html>

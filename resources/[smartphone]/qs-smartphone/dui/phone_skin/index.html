@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>phone_skin</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        html, body {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background: #ed5700;
+        }
+        #layer {
+            width: 100%;
+            height: 100%;
+            background: inherit;
+        }
+    </style>
+</head>
+<body>
+    <div id="layer" aria-hidden="true"></div>
+    <script>
+        (function () {
+            var layer = document.getElementById('layer');
+            function applyPayload(data) {
+                if (!data || typeof data !== 'object') return;
+                if (data.type !== 'set_skin') return;
+                var color = typeof data.color === 'string' && data.color.length > 0 ? data.color : '#ed5700';
+                var opacity = typeof data.opacity === 'number' ? data.opacity : 1;
+                if (opacity >= 0 && opacity <= 1) {
+                    layer.style.backgroundColor = color;
+                    layer.style.opacity = String(opacity);
+                } else {
+                    layer.style.backgroundColor = color;
+                    layer.style.opacity = '1';
+                }
+            }
+            window.addEventListener('message', function (event) {
+                try {
+                    var raw = event.data;
+                    var data = typeof raw === 'string' ? JSON.parse(raw) : raw;
+                    applyPayload(data);
+                } catch (_) { /* ignore invalid DUI payloads */ }
+            });
+        })();
+    </script>
+</body>
+</html>

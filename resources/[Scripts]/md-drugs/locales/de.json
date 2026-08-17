@@ -1,0 +1,359 @@
+{
+  "Catches": {
+    "outOfRangeWarn": "Spieler: %s hat versucht, das Event: '%s' außerhalb der Reichweite auszulösen.", 
+    "notEnoughMoney": "Verdammt, du bist pleite",
+    "itemMissings": "Du benötigst %s",
+    "onCooldownWarn": "Spieler: %s hat versucht, das Event %s \n während des Cooldowns auszuführen",
+    "missedTable": "Spieler: %s hat versucht, das Event: '%s' ohne Server-Tisch auszulösen.",
+    "YouNeedMoreCops": "Du benötigst %s weitere Polizisten dafür"
+  },
+
+  "coke": {
+    "targetPick": "Kokablatt pflücken",
+    "picking": "Kokablatt wird gepflückt",
+    "targetMakePow": "Koka-Pulver herstellen",
+    "targetMakePowIcon": "fa-solid fa-seedling",
+    "makePow": "Blätter werden zu Pulver zerkleinert",
+    "targetCutCoke": "Kokain strecken",
+    "targetCutCokeIcon": "fa-solid fa-mortal-pestle",
+    "targetBagCoke": "Kokain verpacken",
+    "targetBagCokeIcon": "fa-solid fa-sack-xmark",
+    "teleIn": "Labor betreten",
+    "teleInIcon": "fa-solid fa-door-closed",
+    "teleOutIcon":"fa-solid fa-door-open",
+    "teleOut": "Labor verlassen",
+    "cutCokeAgain": "Kokain mit Natron strecken",
+    "pickIcon": "fa-solid fa-seedling"
+  },
+
+  "Cornerselling": {
+    "inVeh": "Fremdengefahr! (Nicht aus dem Fahrzeug verkaufen)",
+    "selling": "Verkaufe %s für %s €",
+    "deny": "Scheiß auf das Angebot",
+    "wait": "Warte auf Kunden...",
+    "nodrugs": "Du hast keine Drogen zum Verkaufen dabei",
+    "searching": "Suche nach Kunden in der Nähe...",
+    "targetTakeBack": "Drogen zurücknehmen",
+    "targetTakeBackIcon": "fa-solid fa-hand-back-fist",
+    "targetSell": "Kunden ansprechen",
+    "targetSellIcon": "fa-solid fa-comments",
+    "targetDeny": "Kunden wegschicken",
+    "targetDenyIcon": "fa-solid fa-person-harassing",
+    "stopped": "Dein fauler Arsch kann nicht mal Drogen verkaufen!",
+    "start": "Mach deine Mutter stolz",
+    "gotRobbed": "Du wurdest ausgeraubt, Nerd!",
+    "gotBack": "Du hast deine Sachen zurückbekommen!",
+    "notEnough": "Du hast nicht genug von diesem Gegenstand",
+    "comDes": "Drogen an der Straßenecke verkaufen",
+    "notEnoughCops": "Du benötigst %s weitere Polizisten dafür"
+  },
+
+  "crack": {
+    "targetMake": "Crack kochen",
+    "makeIcon": "fa-solid fa-temperature-high",
+    "cook": "Crack wird gekocht",
+    "targetBag": "Crack abpacken",
+    "bagIcon": "fa-solid fa-weight-scale",
+    "bag": "Crack wird abgepackt",
+    "breakdown": "Crack weiter zerkleinern"
+  },
+
+  "Deliveries": {
+    "targetGetDel": "Lieferungs-Mission starten",
+    "targetGetDelIcon": "fas fa-user-secret",
+    "targetOpenShop": "Händler-Shop öffnen",
+    "targetOpenShopIcon": "fas fa-store",
+    "shopHeader": "Händler-Shop",
+    "targetHandOff": "Lieferung übergeben",
+    "targetHandOffIcon": "fa-solid fa-box-open",
+    "delivering": "Paket wird an den Drogenhändler übergeben",
+    "itemDoesntExist": "Spieler: %s hat versucht, ein nicht existierendes Item im Lieferungs-Shop zu kaufen: %s",
+    "alreadyDelivering": "Du lieferst bereits ein Paket aus",
+    "slowAf": "Du warst zu langsam, der Kunde hat storniert, du lahme Schildkröte!",
+    "deliveryFailed": "Alter, du hast nicht mal die Drogen dabei, nach denen ich gefragt habe!",
+    "delivery_success": "Du hast das Paket erfolgreich abgeliefert!"
+  },
+
+  "heroin": {
+    "targetPick": "Mohn ernten",
+    "picking": "Mohn wird geerntet",
+    "targetCook": "Heroin kochen",
+    "pbCook": "Heroin wird aufgekocht",
+    "cookIcon": "fa-solid fa-temperature-high",
+    "targetPickup": "Labor abbauen",
+    "targetPickupIcon": "fa-solid fa-box-circle-check",
+    "pbPickup": "Labor wird abgebaut",
+    "targetClean": "Labor reinigen",
+    "targetCleanIcon": "fa-solid fa-broom",
+    "pbClean": "Labor wird gereinigt",
+    "targetDry": "Pflanze trocknen",
+    "dryIcon": "fa-solid fa-temperature-high",
+    "pbDry": "Pflanze wird getrocknet",
+    "targetCutHeroin": "Heroin strecken",
+    "pbCutHeroin": "Heroin wird gestreckt",
+    "cutIcon": "fa-solid fa-mortal-pestle",
+    "targetBuyKit": "Heroin-Laborkit kaufen",
+    "buyIcon": "fa-solid fa-box-open",
+    "fillNeedleIcon": "fa-solid fa-syringe",
+    "pbBuyKit": "Heroin-Laborkit wird gekauft",
+    "tableout": "Du hast bereits einen Tisch aufgestellt",
+    "placing": "Tisch wird aufgestellt...",
+    "targetFill": "Spritze aufziehen",
+    "pbFill": "Spritze wird aufgezogen",
+    "hasKitAlready": "Du besitzt bereits ein Heroin-Laborkit",
+    "hasKitAlreadyPlaced": "Du hast bereits ein Heroin-Laborkit aufgestellt",
+    "notEnoughMoney": "Du benötigst $%s Bargeld dafür",
+    "placedKit": "Du hast dein Heroin-Laborkit aufgestellt",
+    "failed": "Das Heroinkochen ist fehlgeschlagen, du hast deine Zutaten verloren",
+    "pickIcon": "fa-brands fa-pagelines"
+  },
+
+  "lean": {
+    "stealFromTruck": "Vom Truck stehlen",
+    "startMission": "Lean-Mission starten",
+    "alreadyChasing": "Du verfolgst bereits einen Truck",
+    "carIcon": "fa-solid fa-truck-fast",
+    "startMissionIcon": "fa-solid fa-hand-holding-medical",
+    "makingLean": "Lean wird gemischt",
+    "makeLeanMenuTitle": "Lean-Herstellung",
+    "makeLeanMenuDesc": "Wähle deine Zutaten",
+    "vehDoesntExist": "Spieler: %s hat versucht, das Lean-Event ohne existierendes Fahrzeug auszulösen.",
+    "wrongVehModel": "Spieler: %s hat versucht, das Lean-Event mit dem falschen Fahrzeugmodell auszulösen.",
+    "maxTaken": "Du hast die maximale Menge Lean für diesen Durchgang entnommen"
+  },
+
+  "lsd": {
+    "targetHeat": "LSD erhitzen",
+    "targetHeatIcon": "fa-solid fa-temperature-high",
+    "heating": "LSD wird erhitzt",
+    "targetRefine": "Säure raffinieren",
+    "targetRefineIcon": "fa-solid fa-vial",
+    "refining": "Säure wird raffiniert",
+    "targetDipping": "Pappen einträufeln",
+    "targetDippingIcon": "fa-solid fa-droplet",
+    "dipping": "Pappen werden eingeträufelt",
+    "targetPickup": "Laborkit einpacken",
+    "targetPickupIcon": "fas fa-box-circle-check",
+    "packup": "Laborkit wird eingepackt",
+    "targetClean": "Laborkit reinigen",
+    "targetCleanIcon": "fa-solid fa-hand-sparkles",
+    "cleaning": "Laborkit wird gereinigt",
+    "targetLys": "Lysergsäure stehlen",
+    "targetLysIcon": "fa-solid fa-vial",
+    "stealLys": "Lysergsäure wird gestohlen",
+    "targetDie": "Diethylamid stehlen",
+    "targetDieIcon": "fa-solid fa-vial",
+    "stealDie": "Diethylamid wird gestohlen",
+    "targetBuyTab": "Blotterpapier kaufen",
+    "targetBuyTabIcon": "fa-solid fa-hand-holding-dollar",
+    "targetBuyKit": "LSD-Laborkit kaufen",
+    "targetBuyKitIcon": "fa-solid fa-hand-holding-dollar",
+    "alreadyOwn": "Du besitzt bereits ein LSD-Laborkit",
+    "buyingKit": "LSD-Laborkit wird gekauft",
+    "tableout": "Du hast bereits ein Kit aufgestellt",
+    "placing": "Laborkit wird aufgestellt!",
+    "failed": "Du bist unfähig, Drogen herzustellen"
+  },
+
+  "mesc": {
+    "targetPick": "Kaktus pflücken",
+    "picking": "Kaktus wird gepflückt",
+    "targetDry": "Kaktus trocknen",
+    "dry": "Kaktus wird getrocknet",
+    "eat": "Meskalin konsumieren",
+    "pickIcon": "fa-solid fa-holly-berry"
+  },
+
+  "meth": {
+    "alreadyChasing": "Du verfolgst bereits einen Truck",
+    "targetStealFromCar": "Aus Meth-Fahrzeug stehlen",
+    "targetStealFromCarIcon": "fa-solid fa-truck-fast",
+    "targetHeist": "Meth-Mission starten",
+    "targetHeistIcon": "fa-solid fa-user-secret",
+    "started": "Du kochst bereits Meth",
+    "increaseHeat": "Du hast die Hitze erhöht",
+    "targetBag": "Meth abpacken",
+    "targetBagIcon": "fa-solid fa-sack-xmark",
+    "targetCook": "Meth kochen",
+    "targetCookIcon": "fa-solid fa-temperature-high",
+    "targetGrabTray": "Meth-Blech nehmen",
+    "targetGrabTrayIcon": "fas fa-sign-in-alt",
+    "targetHeat": "Regler einstellen",
+    "targetHeatIcon": "fa-solid fa-temperature-three-quarters",
+    "targetSmash": "Meth-Blech zerschlagen",
+    "targetSmashIcon": "fa-solid fa-hammer",
+    "targetStealEPH": "Ephedrin stehlen",
+    "targetStealEPHIcon": "fa-solid fa-vial",
+    "stealingEPH": "Ephedrin wird gestohlen",
+    "targetStealACE": "Aceton stehlen",
+    "targetStealACEIcon": "fa-solid fa-vial",
+    "stealingACE": "Aceton wird gestohlen",
+    "teleIn": "Labor betreten",
+    "teleInIcon": "fa-solid fa-door-open",
+    "teleOutIcon":"fa-solid fa-door-closed",
+    "teleOut": "Labor verlassen",
+    "wrongVehModel": "Spieler: %s hat falsches Fahrzeugmodell %s für Meth-Van übergeben. Korrektes Modell ist: %s",
+    "notOnRun": "Spieler: %s hat versucht, das Meth-Run-Event ohne aktiven Meth-Run auszulösen.",
+    "finishedRun": "Du hast deinen Meth-Run beendet"
+  },
+
+  "oxy": {
+    "ditchCar": "Der Van ist heiß, lass ihn irgendwo stehen",
+    "targetHandoff": "Paket übergeben",
+    "targetHandOffIcon": "fa-solid fa-box-open",
+    "handingoff": "Paket wird übergeben",
+    "emptyHands": "Du trägst nichts bei dir",
+    "targetPay": "Oxy-Van mieten",
+    "targetPayIcon": "fa-solid fa-hand-holding-dollar",
+    "keys": "Die Schlüssel liegen im Van",
+    "targetGetPackage": "Paket nehmen",
+    "targetGetPackageIcon": "fa-solid fa-box-open",
+    "alreadyCarrying": "Du trägst bereits ein Paket",
+    "notOn": "Du bist auf keiner Route",
+    "notOnOxyRun": "Spieler: %s hat versucht, das Oxy-Event auszulösen, ohne auf einem Oxy-Run zu sein.",
+    "mismatchOxyVan": "Spieler: %s hat falschen Fahrzeugtyp übergeben: %s"
+  },
+
+  "pharma": {
+    "input": {
+      "header": "Wem soll das Rezept ausgestellt werden?",
+      "title1": "Spielername",
+      "title2": "Rezept"
+    },
+    "write": "Rezept wird geschrieben",
+    "opening": "Tablettenflasche wird geöffnet",
+    "targetFill": "Rezept einlösen",
+    "fill": "Rezept wird eingelöst",
+    "canceled": "Du hast das Rezept storniert",
+    "unbottle": "Du hast die Flasche geöffnet",
+    "fillIcon": "fa-solid fa-prescription-bottle-medical"
+  },
+
+  "shrooms": {
+    "targetPick": "Pilze sammeln",
+    "picking": "Pilze werden gesammelt",
+    "eat": "Pilze konsumieren",
+    "cancel": "Entschlossen, keine Pilze zu konsumieren",
+    "took": "Du hast Pilze konsumiert!",
+    "pickIcon": "fa-solid fa-mushroom"
+  },
+
+  "weed": {
+    "targetPick": "Cannabis ernten",
+    "targetDryIcon": "fa-solid fa-temperature-high",
+    "picking": "Cannabis wird geerntet",
+    "targetDry": "Cannabis trocknen",
+    "noDry": "Dafür benötigst du feuchtes Cannabis",
+    "wait": "Cannabis trocknet...",
+    "take": "Bereit, Cannabis mitzunehmen",
+    "targetDryed": "Cannabis einsammeln",
+    "teleportIn": "Grow-House betreten",
+    "teleportOut": "Grow-House verlassen",
+    "dabs": "Dabs werden konsumiert",
+    "bluntWrap": "Sirup wird aufgetragen für: %s",
+    "targetSales": "Vom Dealer kaufen",
+    "salessHeader": "Weed-Händler",
+    "salesIcon": "fa-solid fa-handshake",
+    "salesHeader": "Kaufmenge",
+    "salesDesc": "Wie viele möchtest du kaufen?",
+    "buying": "Kaufe %s vom Händler",
+    "needItem": "Dafür benötigst du %s",
+    "crackBlunt": "Blunt aufbrechen",
+    "pickIcon": "fa-solid fa-cannabis",
+    "teleportInIcon": "fa-solid fa-door-open",
+    "teleportOutIcon":"fa-solid fa-door-closed",
+    "cannabisIcon": "fa-solid fa-cannabis",
+    "itemDoesntExistWarn": "Spieler: %s hat versucht, ein nicht existierendes Item beim Weed-Verkäufer zu erwerben: %s",
+    "invalidTableWarn": "Spieler: %s hat versucht, das Weed-Event mit einem ungültigen Tisch (Butter/Öl) auszulösen.",
+    "recipeDoesntExistWarn": "Spieler: %s hat versucht, das Weed-Event mit einem nicht existierenden Rezept auszulösen: %s.",
+    "targetMakeButter": "Edibles herstellen",
+    "targetMakeOil": "Öl herstellen",
+    "making": "Stelle %s her",
+    "rolling": "Rolle %s"
+  },
+
+  "wholesale": {
+    "go_location": "Dein Treffpunkt wurde auf dem GPS markiert",
+    "sell_drugs": "Ware übergeben",
+    "sell_drugs_icon": "fa-solid fa-handshake",
+    "selling_drugs": "Ware wird übergeben",
+    "not_enough_police": "Nicht genügend Polizei online für einen Großhandel",
+    "not_enough_drugs": "Der Großhandel ist nur für große Mengen Drogen gedacht",
+    "ambush_fail_warn": "Spieler: %s hat versucht, das Großhandel-Event auszulösen, obwohl ein Hinterhalt aktiv sein sollte."
+  },
+
+  "xtc": {
+    "alreadyOut": "Du hast bereits eine Presse aufgestellt",
+    "settingDown": "Presse wird aufgestellt",
+    "targetMake": "Tabletten pressen",
+    "pressIcon": "fa-solid fa-pills",
+    "making": "Presse %s",
+    "targetPickup": "Presse einpacken",
+    "targetPickupIcon": "fa-solid fa-hand-holding",
+    "picking": "Presse wird eingepackt",
+    "targetStealMDP2P": "MDP2P stehlen",
+    "mdp2pIcon": "fa-solid fa-vial",
+    "stealingMDP2P": "MDP2P wird gestohlen",
+    "targetStealIsosafrole": "Isosafrol stehlen",
+    "isosafroleIcon": "fa-solid fa-vial",
+    "stealingIsosafrole": "Isosafrol wird gestohlen",
+    "targetRaw": "Rohes XTC herstellen",
+    "rawIcon": "fa-solid fa-hand-scissors",
+    "makingRaw": "Rohes XTC wird hergestellt",
+    "getPress": "Presse besorgen",
+    "buySingle": "Einzelne Presse für $%s kaufen",
+    "buyp": "Kaufe Presse",
+    "targetStamp": "XTC stempeln",
+    "stampIcon": "fa-solid fa-stamp",
+    "stamp_desc": "Stemple %s Pillen",
+    "stamping": "Stemple %s Pillen",
+    "noPills": "Du hast keine ungestempelten Pillen",
+    "noActivePress": "Spieler: %s hat versucht, das XTC-Event ohne aktive Presse auszulösen."
+  },
+
+  "merchant": {
+    "targetOpen": "Händler-Menü öffnen",
+    "targetIcon": "fa-solid fa-shop",
+    "menuTitle": "Fahrender Händler",
+    "itemDoesntExist": "Spieler: %s hat versucht, ein nicht existierendes Item beim Händler zu kaufen: %s"
+  },
+
+  "Whippit": {
+    "targetShop": "Whippit-Shop öffnen",
+    "needBalloon": "Dafür benötigst du einen Ballon",
+    "needCanister": "Dafür benötigst du eine Kapsel",
+    "shopHeader": "Whippit-Shop",
+    "whippitIcon": "fa-solid fa-cart-shopping",
+    "invalidItemWarn": "Spieler: %s hat versucht, ein nicht existierendes Item im Whippit-Shop zu kaufen: %s"
+  },
+  "Dispatch": {
+    "header": "Drogenaktivität",
+    "code": "4-2-0",
+    "icon": "fas fa-exclamation-triangle"
+  },
+  "DrugRep": {
+    "header": "Drogen-Reputation",
+    "increased": "Deine aktuellen Drogen-Reputations-Werte",
+    "coke": {
+      "icon": "fa-solid fa-face-flushed",
+      "title": "Kokain: %s"
+    },
+    "heroin": {
+      "icon": "fa-solid fa-syringe",
+      "title": "Heroin: %s"
+    },
+    "lsd": {
+      "icon": "fa-solid fa-vial",
+      "title": "LSD: %s"
+    },
+    "dealerrep": {
+      "icon": "fa-solid fa-plug",
+      "title": "Dealer: %s"
+    },
+    "cornerselling": {
+      "icon": "fa-solid fa-money-bill",
+      "title": "Straßenverkauf: %s",
+      "description": "Rang: %s"
+    }
+  }
+}

@@ -1,0 +1,426 @@
+/* ============================================================================
+   LOANS & CREDIT SCORE - Premium UI
+   ============================================================================ */
+
+/* --- Layout --- */
+.loans-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 32px;
+    background: linear-gradient(90deg, rgba(16, 185, 129, 0.1), transparent);
+    border: 1px solid rgba(16, 185, 129, 0.2);
+    border-radius: 20px;
+    padding: 24px 32px;
+    animation: fadeIn 0.4s ease-out;
+}
+
+.loans-title-group h2 {
+    font-size: 28px;
+    font-weight: 700;
+    margin-bottom: 4px;
+    background: linear-gradient(135deg, white, #10B981);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.loans-title-group p {
+    color: var(--text-secondary);
+    font-size: 14px;
+}
+
+/* --- Credit Score Widget --- */
+#creditScoreWidget {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+
+.score-circle {
+    position: relative;
+    width: 60px;
+    height: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.score-circle svg {
+    width: 100%;
+    height: 100%;
+    transform: rotate(-90deg);
+}
+
+.score-value {
+    position: absolute;
+    font-size: 16px;
+    font-weight: 700;
+    color: white;
+}
+
+/* --- Action Buttons --- */
+.loans-actions {
+    display: flex;
+    gap: 16px;
+    margin-bottom: 32px;
+}
+
+.btn-apply-loan {
+    flex: 1;
+    padding: 24px;
+    background: linear-gradient(135deg, rgba(108, 93, 211, 0.2), rgba(108, 93, 211, 0.1));
+    border: 1px solid rgba(108, 93, 211, 0.3);
+    border-radius: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.btn-apply-loan:hover {
+    background: rgba(108, 93, 211, 0.2);
+    border-color: #6C5DD3;
+    transform: translateY(-2px);
+    box-shadow: 0 10px 30px rgba(108, 93, 211, 0.2);
+}
+
+.btn-apply-loan .icon-box {
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    background: rgba(108, 93, 211, 0.3);
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+}
+
+.btn-apply-loan .text-box {
+    text-align: left;
+    flex: 1;
+    margin-left: 16px;
+}
+
+.btn-apply-loan .text-box h3 {
+    font-size: 16px;
+    color: white;
+    margin-bottom: 4px;
+}
+
+.btn-apply-loan .text-box span {
+    font-size: 12px;
+    color: rgba(255, 255, 255, 0.5);
+}
+
+.btn-emergency-loan {
+    flex: 0.8;
+    padding: 24px;
+    background: linear-gradient(135deg, rgba(239, 68, 68, 0.1), rgba(239, 68, 68, 0.05));
+    border: 1px solid rgba(239, 68, 68, 0.3);
+    border-radius: 16px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.btn-emergency-loan:hover {
+    background: rgba(239, 68, 68, 0.15);
+    border-color: #EF4444;
+    box-shadow: 0 10px 30px rgba(239, 68, 68, 0.2);
+}
+
+.btn-emergency-loan i {
+    font-size: 24px;
+    color: #EF4444;
+}
+
+/* --- Loan Cards Horizontal Scroll --- */
+#loansList {
+    overflow: visible;
+}
+
+.loans-horizontal-scroll {
+    display: flex;
+    gap: 20px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding: 10px 5px 20px 5px;
+    scroll-behavior: smooth;
+    -webkit-overflow-scrolling: touch;
+}
+
+/* Custom Scrollbar */
+.loans-horizontal-scroll::-webkit-scrollbar {
+    height: 8px;
+}
+
+.loans-horizontal-scroll::-webkit-scrollbar-track {
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 10px;
+}
+
+.loans-horizontal-scroll::-webkit-scrollbar-thumb {
+    background: linear-gradient(90deg, #6C5DD3, #8B5CF6);
+    border-radius: 10px;
+    transition: background 0.3s;
+}
+
+.loans-horizontal-scroll::-webkit-scrollbar-thumb:hover {
+    background: linear-gradient(90deg, #8B5CF6, #6C5DD3);
+}
+
+.loan-card {
+    background: rgba(26, 26, 32, 0.6);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 20px;
+    padding: 24px;
+    position: relative;
+    overflow: hidden;
+    transition: all 0.3s ease;
+    backdrop-filter: blur(10px);
+}
+
+.loan-card:hover {
+    transform: translateY(-4px);
+    border-color: rgba(255, 255, 255, 0.2);
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+}
+
+.loan-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 4px;
+    background: linear-gradient(90deg, #6C5DD3, #00D9FF);
+}
+
+.loan-card.defaulted::before {
+    background: #EF4444;
+}
+
+.loan-card.paid::before {
+    background: #10B981;
+}
+
+.loan-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 24px;
+}
+
+.loan-id {
+    font-size: 12px;
+    font-family: 'Courier New', monospace;
+    color: rgba(255, 255, 255, 0.4);
+    letter-spacing: 1px;
+}
+
+.loan-status {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    padding: 4px 10px;
+    border-radius: 20px;
+    letter-spacing: 0.5px;
+}
+
+.loan-status.active {
+    background: rgba(16, 185, 129, 0.1);
+    color: #10B981;
+    border: 1px solid rgba(16, 185, 129, 0.3);
+}
+
+/* Pending Scan Animation */
+@keyframes scan-pending {
+    0% {
+        background-position: 0% 0%;
+    }
+
+    100% {
+        background-position: 200% 200%;
+    }
+}
+
+.loan-card.pending {
+    border: 1px solid rgba(245, 158, 11, 0.3);
+    background: linear-gradient(135deg, rgba(245, 158, 11, 0.05) 0%, rgba(20, 20, 25, 0.8) 100%);
+    box-shadow: 0 4px 20px rgba(245, 158, 11, 0.05);
+}
+
+.loan-card.pending::before {
+    background: repeating-linear-gradient(45deg,
+            rgba(245, 158, 11, 0.5),
+            rgba(245, 158, 11, 0.5) 10px,
+            rgba(245, 158, 11, 0.2) 10px,
+            rgba(245, 158, 11, 0.2) 20px);
+    animation: scan-pending 20s linear infinite;
+    opacity: 0.5;
+    height: 3px;
+}
+
+.loan-status.pending {
+    background: rgba(245, 158, 11, 0.15);
+    color: #F59E0B;
+    border: 1px solid rgba(245, 158, 11, 0.4);
+    box-shadow: 0 0 10px rgba(245, 158, 11, 0.2);
+    animation: pulse-orange 2s infinite;
+}
+
+@keyframes pulse-orange {
+    0% {
+        box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.4);
+    }
+
+    70% {
+        box-shadow: 0 0 0 6px rgba(245, 158, 11, 0);
+    }
+
+    100% {
+        box-shadow: 0 0 0 0 rgba(245, 158, 11, 0);
+    }
+}
+
+.loan-status.defaulted {
+    background: rgba(239, 68, 68, 0.1);
+    color: #EF4444;
+    border: 1px solid rgba(239, 68, 68, 0.3);
+}
+
+.loan-row {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 12px;
+    font-size: 13px;
+    color: rgba(255, 255, 255, 0.6);
+}
+
+.loan-row .highlight {
+    color: white;
+    font-weight: 600;
+    font-size: 15px;
+}
+
+/* Auto Pay Toggle */
+.auto-pay-row {
+    margin-top: 16px;
+    padding-top: 16px;
+    border-top: 1px solid rgba(255, 255, 255, 0.05);
+    align-items: center;
+}
+
+.auto-pay-label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    color: rgba(255, 255, 255, 0.8);
+}
+
+.loan-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 20px;
+    justify-content: flex-end;
+}
+
+.loan-actions button {
+    flex: initial;
+    min-width: 100px;
+    padding: 8px 16px;
+    border-radius: 10px;
+    border: none;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.loan-actions .primary {
+    background: #6C5DD3;
+    color: white;
+}
+
+.loan-actions .primary:hover {
+    background: #5b4cc4;
+    box-shadow: 0 4px 12px rgba(108, 93, 211, 0.3);
+}
+
+.loan-actions .secondary {
+    background: rgba(255, 255, 255, 0.05);
+    color: rgba(255, 255, 255, 0.7);
+}
+
+.loan-actions .secondary:hover {
+    background: rgba(255, 255, 255, 0.1);
+    color: white;
+}
+
+/* Term Selector in Modal */
+.loan-offers-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 16px;
+}
+
+.loan-offer-card {
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 12px;
+    padding: 16px;
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+    /* For selection indicator */
+}
+
+.loan-offer-card:hover {
+    background: rgba(255, 255, 255, 0.05);
+    border-color: rgba(255, 255, 255, 0.2);
+    transform: translateY(-2px);
+}
+
+.selection-indicator {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    color: #6C5DD3;
+    font-size: 20px;
+    opacity: 0;
+    transform: scale(0.5);
+    transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.loan-offer-card.selected .selection-indicator {
+    opacity: 1;
+    transform: scale(1);
+}
+
+.loan-offer-card.selected {
+    border-color: #6C5DD3;
+    background: rgba(108, 93, 211, 0.1);
+    box-shadow: 0 0 0 2px rgba(108, 93, 211, 0.3);
+}
+
+.term-btn {
+    padding: 8px 4px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid transparent;
+    border-radius: 8px;
+    color: rgba(255, 255, 255, 0.7);
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.term-btn.active {
+    background: #6C5DD3;
+    color: white;
+    border-color: #6C5DD3;
+}

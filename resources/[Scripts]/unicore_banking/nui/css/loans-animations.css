@@ -1,0 +1,108 @@
+/* ==========================================================================
+   GOD TIER LOAN ANIMATIONS (V7)
+   HIGH-PERFORMANCE GPU ACCELERATED ANIMATIONS
+   ========================================================================== */
+
+/* --- 1. ENTRY ANIMATIONS --- */
+
+@keyframes slideUpFade {
+    0% {
+        opacity: 0;
+        transform: translateY(20px) scale(0.98);
+    }
+
+    100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+.modal-animate-entry {
+    animation: slideUpFade 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Staggered List Items */
+.factor-item {
+    opacity: 0;
+    /* Push hidden initially */
+    animation: slideUpFade 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* --- 2. PROGRESS BARS --- */
+
+.progress-bar-fill {
+    transition: width 1.2s cubic-bezier(0.22, 1, 0.36, 1);
+    width: 0%;
+    /* Start at 0 */
+}
+
+/* --- 3. SCORE CIRCLE ANIMATION --- */
+
+.score-circle-svg circle {
+    transition: stroke-dashoffset 1.5s ease-out;
+    /* Will be set by JS logic */
+}
+
+/* --- 4. GLOW & HOVER EFFECTS --- */
+
+.glow-hover {
+    transition: all 0.3s ease;
+}
+
+.glow-hover:hover {
+    box-shadow: 0 0 25px rgba(59, 130, 246, 0.3);
+    /* Blueish glow default */
+    transform: translateY(-2px);
+    border-color: rgba(255, 255, 255, 0.2);
+}
+
+/* --- 5. ADVISOR PULSE --- */
+
+@keyframes pulse-soft {
+    0% {
+        box-shadow: 0 0 0 0 rgba(59, 130, 246, 0.2);
+    }
+
+    70% {
+        box-shadow: 0 0 0 10px rgba(59, 130, 246, 0);
+    }
+
+    100% {
+        box-shadow: 0 0 0 0 rgba(59, 130, 246, 0);
+    }
+}
+
+.advisor-box {
+    animation: pulse-soft 3s infinite;
+}
+
+/* --- 6. CREDIT CAPACITY SHIMMER --- */
+
+@keyframes shimmer {
+    0% {
+        background-position: -200% 0;
+    }
+
+    100% {
+        background-position: 200% 0;
+    }
+}
+
+.capacity-card-shimmer {
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.04) 0%, rgba(255, 255, 255, 0.01) 100%);
+    position: relative;
+    overflow: hidden;
+}
+
+.capacity-card-shimmer::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 200%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.03), transparent);
+    transform: skewX(-20deg);
+    animation: shimmer 6s infinite linear;
+    pointer-events: none;
+}

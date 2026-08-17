@@ -1,0 +1,10 @@
+/* Force hide ALL modal buttons */
+.modal-buttons,
+.modal-btn-primary,
+.modal-btn-secondary,
+.modal-footer {
+    display: none !important;
+    visibility: hidden !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+}

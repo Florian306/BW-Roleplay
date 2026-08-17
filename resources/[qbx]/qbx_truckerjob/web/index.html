@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trucker Job Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="app" class="dashboard-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="logo">
+                <i class="fa-solid fa-truck-moving logo-icon"></i>
+                <span class="logo-text">TruckerOS</span>
+            </div>
+            <nav class="nav-menu">
+                <button class="nav-btn active" data-tab="home">
+                    <i class="fa-solid fa-house"></i> Übersicht
+                </button>
+                <button class="nav-btn" data-tab="contracts">
+                    <i class="fa-solid fa-file-signature"></i> Frachtverträge
+                </button>
+                <button class="nav-btn" data-tab="vehicles">
+                    <i class="fa-solid fa-truck"></i> Fuhrpark
+                </button>
+            </nav>
+            <div class="footer-btn">
+                <button id="close-btn" class="btn btn-close">Schließen</button>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <!-- Header -->
+            <header class="content-header">
+                <h1 id="tab-title">Willkommen zurück, Trucker!</h1>
+                <div class="user-badge">
+                    <span class="badge-text" id="user-name">Fahrer</span>
+                    <i class="fa-solid fa-circle-user"></i>
+                </div>
+            </header>
+
+            <!-- Tab: Home -->
+            <section id="home-tab" class="tab-content active">
+                <div class="stats-grid">
+                    <div class="stat-card level-card">
+                        <h3>Trucker-Rang</h3>
+                        <div class="level-display">
+                            <span class="level-num" id="level-val">1</span>
+                            <span class="level-label">Level</span>
+                        </div>
+                        <div class="xp-progress-container">
+                            <div class="xp-bar">
+                                <div class="xp-fill" id="xp-fill" style="width: 0%;"></div>
+                            </div>
+                            <div class="xp-text" id="xp-text">0 / 500 XP</div>
+                        </div>
+                    </div>
+                    <div class="stat-card simple-card">
+                        <i class="fa-solid fa-road icon"></i>
+                        <div class="stat-info">
+                            <span class="stat-label">Lieferungen</span>
+                            <span class="stat-val" id="stats-deliveries">0</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="info-banner">
+                    <div class="banner-icon">
+                        <i class="fa-solid fa-circle-info"></i>
+                    </div>
+                    <div class="banner-text">
+                        <h4>Bereit für die Straße?</h4>
+                        <p>Wähle einen Frachtvertrag und miete einen Lkw aus dem Fuhrpark, um deine Reise zu beginnen. Höhere Level schalten profitablere Verträge frei!</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Tab: Contracts -->
+            <section id="contracts-tab" class="tab-content">
+                <div class="contracts-grid" id="contracts-list">
+                    <!-- Dynamic Content -->
+                </div>
+            </section>
+
+            <!-- Tab: Vehicles -->
+            <section id="vehicles-tab" class="tab-content">
+                <div class="vehicles-grid" id="vehicles-list">
+                    <!-- Dynamic Content -->
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Signature Modal -->
+    <div id="signature-modal" class="hidden">
+        <div class="receipt-document">
+
+            <!-- Header -->
+            <div class="receipt-header">
+                <div class="receipt-logo">
+                    <i class="fa-solid fa-truck-moving"></i>
+                    <span>LS Logistics Corp.</span>
+                </div>
+                <div class="receipt-meta">
+                    <div class="receipt-meta-item">
+                        <span class="meta-label">Lieferschein-Nr.</span>
+                        <span class="meta-value" id="receipt-number">#LS-0000</span>
+                    </div>
+                    <div class="receipt-meta-item">
+                        <span class="meta-label">Datum</span>
+                        <span class="meta-value" id="receipt-date">—</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="receipt-divider"></div>
+
+            <!-- Delivery Info -->
+            <div class="receipt-grid">
+                <div class="receipt-section">
+                    <h4 class="section-label">Auftragsdetails</h4>
+                    <div class="info-row"><span>Vertrag</span><strong id="receipt-contract">—</strong></div>
+                    <div class="info-row"><span>Frachttyp</span><strong id="receipt-cargo">—</strong></div>
+                </div>
+                <div class="receipt-section">
+                    <h4 class="section-label">Route</h4>
+                    <div class="info-row"><span>Abfahrt</span><strong>Trucker Depot</strong></div>
+                    <div class="info-row"><span>Ziel</span><strong id="receipt-store">—</strong></div>
+                    <div class="info-row"><span>Strecke (ca.)</span><strong id="receipt-distance">—</strong></div>
+                </div>
+            </div>
+
+            <div class="receipt-divider"></div>
+
+            <!-- Payout -->
+            <div class="receipt-payout">
+                <div class="payout-row">
+                    <span>Bruttolohn</span>
+                    <span id="receipt-pay">—</span>
+                </div>
+                <div class="payout-row xp-row">
+                    <span>XP-Belohnung</span>
+                    <span id="receipt-xp">—</span>
+                </div>
+            </div>
+
+            <div class="receipt-divider"></div>
+
+            <!-- Signature Area -->
+            <div class="signature-section">
+                <p class="sig-label">Empfängerunterschrift</p>
+                <div class="canvas-wrapper">
+                    <canvas id="signature-canvas" width="480" height="130"></canvas>
+                    <span class="canvas-hint">Hier unterschreiben →</span>
+                </div>
+                <div class="signature-actions">
+                    <button class="btn btn-secondary" onclick="clearSignature()"><i class="fa-solid fa-rotate-left"></i> Neu zeichnen</button>
+                    <button class="btn btn-primary" onclick="submitSignature()"><i class="fa-solid fa-pen-nib"></i> Bestätigen & Abschließen</button>
+                    <button class="btn btn-danger" onclick="closeSignatureModal()"><i class="fa-solid fa-xmark"></i> Abbrechen</button>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

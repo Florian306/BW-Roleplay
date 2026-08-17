@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+	<link rel="stylesheet" href="styles.css" type="text/css">
+</head>
+<body>
+	<div class="full-screen">
+		<div class="question-container">
+			<!-- header -->
+			<div class="header">
+				<h1 id="mtheader"></h1>
+			</div>
+			
+			<!-- home -->
+			<div class="body home">
+				<div class="content" id="mlcontent">
+				</div>
+				<div class="buttonspot">
+					<button class="button btnQuestion" id="mlbt"></button>
+				</div>
+				<div class="barre-progression">
+					<h2 id ="mlprogression"></h2>
+					<progress class="progression" value="0" max="10"></progress>
+				</div>
+			</div>
+			
+			<!-- Question-->
+			<div class="body questionnaire-container">
+				<div class="content">
+					<h2 id="questionNumero"></h2>
+					<p id="question"></p>
+					<form class="form" id="question-form">
+						<div class="options-grid">
+							<div class="option-card">
+								<input type="radio" name="question" id="answerA" value="A">
+								<label for="answerA" class="answerA"></label>
+							</div>
+							<div class="option-card">
+								<input type="radio" name="question" id="answerB" value="B">
+								<label for="answerB" class="answerB"></label>
+							</div>
+							<div class="option-card">
+								<input type="radio" name="question" id="answerC" value="C">
+								<label for="answerC" class="answerC"></label>
+							</div>
+							<div class="option-card">
+								<input type="radio" name="question" id="answerD" value="D">
+								<label for="answerD" class="answerD"></label>
+							</div>
+						</div>
+						<button type="submit" id="submit" class="submit"></button>
+					</form>
+				</div>
+				<div class="barre-progression">
+					<h2 id ="mlprogression1"></h2>
+					<progress class="progression" value="0" max="10"></progress>
+				</div>
+			</div>
+			
+			<!-- Results -->
+			<div class="body resultGood">
+				<div class="content" id = "mlresultgood">
+				</div>
+				<div class="buttonspot">
+					<button class="button btnClose" id = "mlclose"></button>
+				</div>
+				<div class="barre-progression">
+					<h2 id ="mlprogression2"></h2>
+					<progress class="progression" value="10" max="10"></progress>
+				</div>
+			</div>
+			
+			<div class="body resultBad">
+				<div class="content" id = "mlresultbad">
+				</div>
+				<div class="buttonspot">
+					<button class="button btnKick" id = "mlclose1"></button>
+				</div>
+				<div class="barre-progression">
+					<h2 id ="mlprogression3"></h2>
+					<progress class="progression" value="10" max="10"></progress>
+				</div>
+			</div>
+		</div>
+	</div>
+	
+	<!-- Exam HUD -->
+	<div class="exam-hud" id="exam-hud">
+		<div class="hud-title" id="hud-title">Praktische Prüfung</div>
+		<div class="hud-info">
+			<div class="hud-item">
+				<span class="hud-label" id="hud-label-errors">Fehler:</span>
+				<span class="hud-value" id="hud-errors">0 / 20</span>
+			</div>
+			<div class="hud-item">
+				<span class="hud-label" id="hud-label-speed">Tempolimit:</span>
+				<span class="hud-value highlight" id="hud-speed-limit">50 km/h</span>
+			</div>
+		</div>
+		<div class="hud-warning-container" id="hud-warning-container">
+			<div class="hud-warning-text" id="hud-warning-text">Fahrzeug verlassen!</div>
+			<div class="hud-warning-timer" id="hud-timer">60s</div>
+		</div>
+	</div>
+	<script src="nui://game/ui/jquery.js" type="text/javascript"></script>
+	<script src="scripts.js" type="text/javascript"></script>
+	<script src="debounce.min.js" type="text/javascript"></script>
+</body>
+</html>

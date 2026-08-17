@@ -1,0 +1,1 @@
+import{i as e,_ as o}from"./index-CVgH7SCZ.js";e()&&o(()=>Promise.resolve().then(()=>r),void 0,import.meta.url);const r=Object.freeze(Object.defineProperty({__proto__:null},Symbol.toStringTag,{value:"Module"}));

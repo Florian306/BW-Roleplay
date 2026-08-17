@@ -1,0 +1,54 @@
+{
+    "error": {
+        "cancel": "Abgebrochen",
+        "no_truck": "Du hast keinen Müllwagen!",
+        "not_enough": "Nicht genug Geld (%s benötigt)",
+        "too_far": "Du bist zu weit von der Abgabestelle entfernt",
+        "early_finish": "Wegen des vorzeitigen Endes (Abgeschlossen: %s von %s), wird deine Kaution nicht zurückerstattet.",
+        "never_clocked_on": "Du hast nicht gearbeitet!",
+        "all_occupied": "Alle Parkplätze sind belegt"
+    },
+    "success": {
+        "clear_routes": "Gespeicherte Routen gelöscht (Es waren %s Routen gespeichert)",
+        "pay_slip": "Du hast $%s erhalten! Deine Gehaltsabrechnung %s wurde auf dein Bankkonto überwiesen!"
+    },
+    "target": {
+        "talk": "Mit Müllmann sprechen",
+        "grab_garbage": "Müllsack nehmen",
+        "dispose_garbage": "Müllsack entsorgen"
+    },
+    "menu": {
+        "header": "Müllabfuhr Hauptmenü",
+        "collect": "Gehaltsscheck abholen",
+        "return_collect": "Müllwagen zurückgeben und Gehaltsscheck abholen!",
+        "route": "Route anfordern",
+        "request_route": "Fordere eine Müllabfuhr-Route an"
+    },
+    "info": {
+        "payslip_collect": "[E] - Gehaltsabrechnung",
+        "payslip": "Gehaltsabrechnung",
+        "not_enough": "Du hast nicht genug Geld für die Kaution. Kaution Kosten sind $%s",
+        "deposit_paid": "Du hast $%s Kaution hinterlegt!",
+        "no_deposit": "Du hast keine Kaution für dieses Fahrzeug hinterlegt.",
+        "truck_returned": "Müllwagen zurückgegeben. Hole dir deine Gehaltsabrechnung ab, um dein Gehalt und deine Kaution zurückzuerhalten!",
+        "bags_left": "Es verbleiben noch %s Säcke!",
+        "bags_still": "Dort drüben liegt noch %s Sack!",
+        "all_bags": "Alle Müllsäcke entsorgt, fahre zum nächsten Standort!",
+        "depot_issue": "Es gab ein Problem im Depot, bitte kehre sofort zurück!",
+        "done_working": "Du bist fertig mit der Arbeit! Kehre zum Depot zurück.",
+        "started": "Du hast die Arbeit begonnen, der Standort wurde auf dem GPS markiert!",
+        "grab_garbage": "[E] - Müllsack nehmen",
+        "stand_grab_garbage": "Stehe hier, um einen Müllsack zu nehmen.",
+        "dispose_garbage": "[E] - Müllsack entsorgen",
+        "progressbar": "Müllsack wird in den Müllwagen geladen ...",
+        "garbage_in_truck": "Lege den Müllsack in deinen Müllwagen ...",
+        "stand_here": "Stehe hier ...",
+        "found_crypto": "Du hast einen Krypto-Stick auf dem Boden gefunden!",
+        "payout_deposit": "(+ $%s Kaution)",
+        "store_truck": "[E] - Müllwagen einparken",
+        "get_truck": "[E] - Müllwagen ausparken",
+        "picking_bag": "Müllsack wird aufgehoben ...",
+        "talk": "[E] - Mit Müllmann sprechen",
+        "stops_left": "Du hast noch %s Stopps übrig!"
+    }
+}

@@ -1,0 +1,35 @@
+name "mustache-drugs"
+author "mustache_dom"
+description "drugs by mustache dom"
+fx_version "cerulean"
+game "gta5"
+version  '4.0.8'
+client_scripts {
+	'client/functions.lua',
+	'client/**.lua',
+}
+
+server_scripts {
+	'@oxmysql/lib/MySQL.lua',
+	'server/functions.lua',
+	'server/**.lua',
+}
+
+shared_scripts {
+ 	'@ox_lib/init.lua', 
+	'shared/config.lua',
+	'shared/DrugData/*.lua',
+}
+
+lua54 'yes'
+
+ui_page 'nui/index.html'
+
+files {
+	'client/**.lua',
+	'server/**.lua',
+	'locales/**.json',
+	'nui/index.html',
+	'nui/style.css',
+	'nui/script.js',
+}

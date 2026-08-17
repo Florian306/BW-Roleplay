@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="de" style="background: transparent !important; background-color: transparent !important;">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Grow-House Dashboard</title>
+    <!-- Outfit Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome for Premium Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css?v=4">
+</head>
+<body style="background: transparent !important; background-color: transparent !important;">
+    <div id="laptop-container" style="display: none;">
+        <div id="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="logo">
+                <i class="fa-solid fa-leaf"></i>
+                <span>CANNATECH</span>
+            </div>
+            <nav class="nav-menu">
+                <button class="nav-item active" data-tab="dashboard">
+                    <i class="fa-solid fa-chart-line"></i> Dashboard
+                </button>
+                <button class="nav-item" data-tab="upgrades">
+                    <i class="fa-solid fa-arrow-up-up-top"></i> Upgrades
+                </button>
+            </nav>
+            <div class="system-status">
+                <span class="status-indicator online"></span>
+                <span>System Online</span>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="content-area">
+            <!-- Header -->
+            <header class="main-header">
+                <div class="header-title">
+                    <h1>Grow-House Steuerung</h1>
+                    <p class="subtitle">Verwalte Ressourcen, Lüftung und Upgrades</p>
+                </div>
+                <button class="close-btn" id="close-app">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </header>
+
+            <!-- Dashboard Tab -->
+            <section id="tab-dashboard" class="tab-content active">
+                <div class="grid-layout">
+                    <!-- Stat Card: Water -->
+                    <div class="stat-card">
+                        <div class="stat-header">
+                            <i class="fa-solid fa-droplet icon-water"></i>
+                            <h3>Wassertank</h3>
+                        </div>
+                        <div class="stat-value" id="water-pct">100%</div>
+                        <div class="progress-container">
+                            <div class="progress-bar bar-water" id="water-bar" style="width: 100%;"></div>
+                        </div>
+                        <button class="action-btn btn-water" id="refill-water">
+                            <i class="fa-solid fa-fill-drip"></i> Tank auffüllen (500 €)
+                        </button>
+                    </div>
+
+                    <!-- Stat Card: Electricity / Power -->
+                    <div class="stat-card">
+                        <div class="stat-header">
+                            <i class="fa-solid fa-bolt icon-power"></i>
+                            <h3>Generator-Treibstoff</h3>
+                        </div>
+                        <div class="stat-value" id="power-pct">100%</div>
+                        <div class="progress-container">
+                            <div class="progress-bar bar-power" id="power-bar" style="width: 100%;"></div>
+                        </div>
+                        <button class="action-btn btn-power" id="refill-power">
+                            <i class="fa-solid fa-gas-pump"></i> Benzin nachfüllen (800 €)
+                        </button>
+                    </div>
+
+                    <!-- Tech Parameters -->
+                    <div class="stat-card tech-card">
+                        <div class="stat-header">
+                            <i class="fa-solid fa-gears icon-tech"></i>
+                            <h3>System-Daten</h3>
+                        </div>
+                        <ul class="tech-list">
+                            <li>
+                                <span class="label">Stromverbrauch:</span>
+                                <span class="val" id="power-usage">1.2 kW</span>
+                            </li>
+                            <li>
+                                <span class="label">Belüftungseffizienz:</span>
+                                <span class="val" id="focus-vent-eff">Basic Fans (Level 1)</span>
+                            </li>
+                            <li>
+                                <span class="label">Geruchskontrolle:</span>
+                                <span class="val" id="smell-suppression">35%</span>
+                            </li>
+                            <li>
+                                <span class="label">Autom. Bewässerung:</span>
+                                <span class="val" id="auto-watering-status">Inaktiv (Manuell)</span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Upgrades Tab -->
+            <section id="tab-upgrades" class="tab-content">
+                <div class="upgrades-list">
+                    <!-- Upgrade: Lighting -->
+                    <div class="upgrade-item">
+                        <div class="upgrade-icon-wrapper">
+                            <i class="fa-solid fa-lightbulb"></i>
+                        </div>
+                        <div class="upgrade-info">
+                            <div class="upgrade-title-row">
+                                <h3>Beleuchtungsanlage</h3>
+                                <span class="current-lvl" id="lvl-lighting">Level 1</span>
+                            </div>
+                            <p class="upgrade-desc">Hochwertigere UV-Lampen beschleunigen das Wachstum der Pflanzen erheblich, verbrauchen aber mehr Generatorstrom.</p>
+                            <div class="upgrade-levels">
+                                <span class="lvl-badge active" id="badge-lighting-1">Lvl 1: Standard (1.0x Speed)</span>
+                                <span class="lvl-badge" id="badge-lighting-2">Lvl 2: HPS Lampen (1.5x Speed) - 15.000 €</span>
+                                <span class="lvl-badge" id="badge-lighting-3">Lvl 3: LED Hydro Pro (2.2x Speed) - 35.000 €</span>
+                            </div>
+                        </div>
+                        <button class="upgrade-btn" id="buy-lighting">Upgrade kaufen</button>
+                    </div>
+
+                    <!-- Upgrade: Ventilation -->
+                    <div class="upgrade-item">
+                        <div class="upgrade-icon-wrapper">
+                            <i class="fa-solid fa-wind"></i>
+                        </div>
+                        <div class="upgrade-info">
+                            <div class="upgrade-title-row">
+                                <h3>Abluft- & Filtersystem</h3>
+                                <span class="current-lvl" id="lvl-ventilation">Level 1</span>
+                            </div>
+                            <p class="upgrade-desc">Reduziert den starken Cannabis-Geruch aus der Instanz, was das Risiko einer automatischen Polizeimeldung/Razzia massiv verringert.</p>
+                            <div class="upgrade-levels">
+                                <span class="lvl-badge active" id="badge-ventilation-1">Lvl 1: Basic Fans (35% Filter)</span>
+                                <span class="lvl-badge" id="badge-ventilation-2">Lvl 2: Aktivkohlefilter (75% Filter) - 12.000 €</span>
+                                <span class="lvl-badge" id="badge-ventilation-3">Lvl 3: Ind. Air Scrubber (99% Filter) - 25.000 €</span>
+                            </div>
+                        </div>
+                        <button class="upgrade-btn" id="buy-ventilation">Upgrade kaufen</button>
+                    </div>
+
+                    <!-- Upgrade: Watering -->
+                    <div class="upgrade-item">
+                        <div class="upgrade-icon-wrapper">
+                            <i class="fa-solid fa-faucet-drip"></i>
+                        </div>
+                        <div class="upgrade-info">
+                            <div class="upgrade-title-row">
+                                <h3>Bewässerungssystem</h3>
+                                <span class="current-lvl" id="lvl-watering">Level 1</span>
+                            </div>
+                            <p class="upgrade-desc">Automatisierte Bewässerung. Level 3 versorgt deine Pflanzen vollautomatisch mit Wasser aus dem Haupttank, solange dieser befüllt ist.</p>
+                            <div class="upgrade-levels">
+                                <span class="lvl-badge active" id="badge-watering-1">Lvl 1: Manuell</span>
+                                <span class="lvl-badge" id="badge-watering-2">Lvl 2: Tropfschläuche (Sparsamer) - 10.000 €</span>
+                                <span class="lvl-badge" id="badge-watering-3">Lvl 3: Autom. Sprinkler (Auto-Water) - 30.000 €</span>
+                            </div>
+                        </div>
+                        <button class="upgrade-btn" id="buy-watering">Upgrade kaufen</button>
+                    </div>
+                </div>
+            </section>
+        </main>
+        </div>
+    </div>
+
+    <!-- Plant Inspection Menu -->
+    <div id="plant-container" style="display: none;">
+        <!-- Header -->
+        <div class="plant-header">
+            <div class="plant-header-main">
+                <i class="fa-solid fa-cannabis plant-icon"></i>
+                <div class="plant-title-wrapper">
+                    <h2 id="plant-sort-label">Amnesia Weed</h2>
+                    <p id="plant-gender-status">Geschlecht: Weiblich | Status: Wachsend</p>
+                </div>
+            </div>
+            <button class="close-btn-plant" id="close-plant-nui"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+
+        <!-- Content -->
+        <div class="plant-content">
+            <!-- Stats -->
+            <div class="plant-stats">
+                <div class="plant-stat-item">
+                    <div class="stat-header-row">
+                        <span class="stat-lbl"><i class="fa-solid fa-heart"></i> Gesundheit</span>
+                        <span id="plant-health-pct" class="pct-value">100%</span>
+                    </div>
+                    <div class="pct-bar-outer"><div id="plant-health-bar" class="pct-bar-inner bar-health" style="width: 100%;"></div></div>
+                </div>
+
+                <div class="plant-stat-item">
+                    <div class="stat-header-row">
+                        <span class="stat-lbl"><i class="fa-solid fa-droplet"></i> Wasserstand</span>
+                        <span id="plant-water-pct" class="pct-value">80%</span>
+                    </div>
+                    <div class="pct-bar-outer"><div id="plant-water-bar" class="pct-bar-inner bar-water" style="width: 80%;"></div></div>
+                </div>
+
+                <div class="plant-stat-item">
+                    <div class="stat-header-row">
+                        <span class="stat-lbl"><i class="fa-solid fa-seedling"></i> Nährstoffe</span>
+                        <span id="plant-food-pct" class="pct-value">60%</span>
+                    </div>
+                    <div class="pct-bar-outer"><div id="plant-food-bar" class="pct-bar-inner bar-food" style="width: 60%;"></div></div>
+                </div>
+                
+                <!-- Pest Warning (Only shown if plant has pests) -->
+                <div id="plant-pest-warning" class="pest-warning-box" style="display: none;">
+                    <i class="fa-solid fa-triangle-exclamation"></i>
+                    <span id="pest-warning-text">Befall: Spinnmilben!</span>
+                </div>
+            </div>
+
+            <!-- Actions -->
+            <div class="plant-actions">
+                <button id="action-water" class="act-btn"><i class="fa-solid fa-faucet-drip"></i> Gießen</button>
+                <button id="action-fertilize" class="act-btn"><i class="fa-solid fa-leaf"></i> Düngen</button>
+                <button id="action-spray" class="act-btn btn-danger" style="display: none;"><i class="fa-solid fa-spray-can"></i> Einsprühen</button>
+                <button id="action-cut-leaves" class="act-btn btn-danger" style="display: none;"><i class="fa-solid fa-scissors"></i> Blätter schneiden</button>
+                <button id="action-harvest" class="act-btn btn-success" style="display: none;"><i class="fa-solid fa-scissors"></i> Ernten</button>
+                <button id="action-destroy" class="act-btn btn-destroy"><i class="fa-solid fa-trash"></i> Vernichten</button>
+                <button id="action-test-disease" class="act-btn btn-destroy" style="grid-column: span 2; background: rgba(255, 204, 0, 0.1); border-color: rgba(255, 204, 0, 0.3); color: #ffcc00;"><i class="fa-solid fa-bug"></i> Test: Befall auslösen</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Leaf Cutting Minigame -->
+    <div id="leaf-cutting-game" style="display: none;">
+        <div class="game-header">
+            <h2><i class="fa-solid fa-scissors"></i> Blätter beschneiden</h2>
+            <p>Klicke auf die befallenen Blätter, um sie abzuschneiden!</p>
+            <span id="game-counter">Blätter übrig: 5</span>
+        </div>
+        <div class="game-area">
+            <div class="plant-image-wrapper">
+                <img src="plant.png" alt="Cannabis Plant" class="plant-render-image">
+            </div>
+            <div id="leaves-container"></div>
+        </div>
+        <button id="cancel-game-btn" class="act-btn btn-destroy">Abbrechen</button>
+    </div>
+
+    <script src="script.js?v=4"></script>
+</body>
+</html>

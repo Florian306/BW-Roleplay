@@ -1,0 +1,845 @@
+<!DOCTYPE html>
+<html lang="de">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UniCore Banking</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/modal.css">
+    <link rel="stylesheet" href="css/toggle.css">
+    <link rel="stylesheet" href="css/quick-actions.css">
+    <link rel="stylesheet" href="css/cards-display.css">
+    <link rel="stylesheet" href="css/loans.css">
+    <link rel="stylesheet" href="css/loans-animations.css">
+    <link rel="stylesheet" href="css/credit-score-breakdown.css">
+    <link rel="stylesheet" href="css/credit-score-breakdown-wide.css">
+    <link rel="stylesheet" href="css/freeze-overlay.css">
+    <link rel="stylesheet" href="css/modal_cards.css">
+    <link rel="stylesheet" href="css/investments.css">
+    <link rel="stylesheet" href="css/shake.css">
+    <link rel="stylesheet" href="css/server-offline.css">
+    <link rel="stylesheet" href="css/big-notification.css">
+    <link rel="stylesheet" href="css/locker-access.css">
+    <link rel="stylesheet" href="css/lockers-page.css">
+    <link rel="stylesheet" href="css/locker-pin-modal.css">
+    <link rel="stylesheet" href="css/atm-tycoon.css">
+
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+
+
+<body>
+    <script>
+        window.onerror = function (msg, url, line, col, error) {
+            console.error('❌ GLOBAL JS ERROR: ' + msg);
+            console.error('URL: ' + url + ' Line: ' + line + ' Col: ' + col);
+            if (error) console.error('Stack: ' + error.stack);
+
+            // Send error to lua too if possible
+            fetch('https://unicore_banking/jsError', {
+                method: 'POST',
+                body: JSON.stringify({ msg, url, line })
+            }).catch(e => { });
+        };
+        console.log('🔍 Global Error Handler installed');
+    </script>
+    <div id="cinematicOverlay" class="cinematic-overlay"></div>
+    <div id="app" style="display: none;">
+        <!-- ATM Login Flow -->
+        <div id="atmLogin" class="atm-login" style="display: none;">
+            <!-- Card Selector -->
+            <div id="cardSelector" class="login-window">
+                <h2 data-locale="select_card">Karte auswählen</h2>
+                <div id="atmCardsList" class="atm-cards-list">
+                    <!-- Cards injected here -->
+                </div>
+                <button class="modal-btn modal-btn-secondary w-full mt-4" onclick="closeBanking()"
+                    data-locale="cancel">Abbrechen</button>
+            </div>
+
+            <!-- PIN Pad -->
+            <div id="pinPad" class="login-window" style="display: none;">
+                <h2 data-locale="enter_pin">PIN eingeben</h2>
+                <div class="card-preview-mini" id="selectedCardPreview">
+                    <span id="selectedCardNumber">**** **** **** 1234</span>
+                </div>
+                <div class="pin-display">
+                    <div class="pin-dot"></div>
+                    <div class="pin-dot"></div>
+                    <div class="pin-dot"></div>
+                    <div class="pin-dot"></div>
+                </div>
+                <div class="pin-grid">
+                    <button onclick="appendPin(1)">1</button>
+                    <button onclick="appendPin(2)">2</button>
+                    <button onclick="appendPin(3)">3</button>
+                    <button onclick="appendPin(4)">4</button>
+                    <button onclick="appendPin(5)">5</button>
+                    <button onclick="appendPin(6)">6</button>
+                    <button onclick="appendPin(7)">7</button>
+                    <button onclick="appendPin(8)">8</button>
+                    <button onclick="appendPin(9)">9</button>
+                    <button onclick="clearPin()">C</button>
+                    <button onclick="appendPin(0)">0</button>
+                    <button onclick="submitPin()">OK</button>
+                </div>
+                <button class="modal-btn modal-btn-secondary w-full mt-4" onclick="resetLogin()"
+                    data-locale="back">Zurück</button>
+            </div>
+        </div>
+
+        <!-- Loading Screen -->
+        <div id="loadingScreen" class="loading-screen">
+            <div class="loading-content">
+                <div class="loading-logo">
+                    <svg width="64" height="64" viewBox="0 0 32 32" fill="none">
+                        <rect width="32" height="32" rx="8" fill="url(#gradient-loading)" />
+                        <path d="M16 8L8 14V24H12V18H20V24H24V14L16 8Z" fill="white" />
+                        <defs>
+                            <linearGradient id="gradient-loading" x1="0" y1="0" x2="32" y2="32">
+                                <stop offset="0%" stop-color="#6C5DD3" />
+                                <stop offset="100%" stop-color="#8B5CF6" />
+                            </linearGradient>
+                        </defs>
+                    </svg>
+                </div>
+                <div class="loading-text" id="loadingText" data-locale="connecting_server">Verbinde...</div>
+                <div class="loading-bar-container">
+                    <div class="loading-bar" id="loadingBar"></div>
+                </div>
+                <div class="loading-status" id="loadingStatus" data-locale="secure_connection">Sichere Verbindung...
+                </div>
+            </div>
+        </div>
+
+        <!-- Banking Container -->
+        <div id="bankingContainer" class="banking-container">
+            <!-- Header -->
+            <div class="banking-header">
+                <div class="header-left">
+                    <div class="logo">
+                        <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+                            <rect width="32" height="32" rx="8" fill="url(#gradient)" />
+                            <path d="M16 8L8 14V24H12V18H20V24H24V14L16 8Z" fill="white" />
+                            <defs>
+                                <linearGradient id="gradient" x1="0" y1="0" x2="32" y2="32">
+                                    <stop offset="0%" stop-color="#6C5DD3" />
+                                    <stop offset="100%" stop-color="#8B5CF6" />
+                                </linearGradient>
+                            </defs>
+                        </svg>
+                        <span>UniCore Banking</span>
+                    </div>
+                </div>
+                <div class="header-right">
+                    <div class="welcome-container"
+                        style="display: flex; align-items: center; gap: 12px; padding: 8px 16px; background: linear-gradient(135deg, rgba(108, 93, 211, 0.1) 0%, rgba(139, 92, 246, 0.05) 100%); border-radius: 12px; border: 1px solid rgba(108, 93, 211, 0.2);">
+                        <div
+                            style="width: 36px; height: 36px; background: linear-gradient(135deg, #6C5DD3 0%, #8B5CF6 100%); border-radius: 50%; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 12px rgba(108, 93, 211, 0.3);">
+                            <i class="fas fa-user" style="font-size: 16px; color: white;"></i>
+                        </div>
+                        <div style="display: flex; flex-direction: column; gap: 2px;">
+                            <span
+                                style="font-size: 11px; color: rgba(255, 255, 255, 0.5); font-weight: 500; text-transform: uppercase; letter-spacing: 0.5px;"
+                                data-i18n="common.welcome_back">Willkommen
+                                zurück</span>
+                            <span id="playerName"
+                                style="font-size: 15px; font-weight: 700; background: linear-gradient(135deg, #fff 0%, rgba(255, 255, 255, 0.8) 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;">Player</span>
+                        </div>
+                    </div>
+                    <button class="close-btn" onclick="closeBanking()">
+                        <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor">
+                            <path
+                                d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Main Content -->
+            <div class="banking-content">
+                <!-- Sidebar Navigation -->
+                <div class="sidebar">
+                    <nav class="nav-menu">
+                        <button class="nav-item active" data-page="dashboard">
+                            <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor">
+                                <path
+                                    d="M10.707 2.293a1 1 0 00-1.414 0l-7 7a1 1 0 001.414 1.414L4 10.414V17a1 1 0 001 1h2a1 1 0 001-1v-2a1 1 0 011-1h2a1 1 0 011 1v2a1 1 0 001 1h2a1 1 0 001-1v-6.586l.293.293a1 1 0 001.414-1.414l-7-7z" />
+                            </svg>
+                            <span data-locale="nav_dashboard">Dashboard</span>
+                        </button>
+                        <button class="nav-item" data-page="transfer">
+                            <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor">
+                                <path
+                                    d="M8 5a1 1 0 100 2h5.586l-1.293 1.293a1 1 0 001.414 1.414l3-3a1 1 0 000-1.414l-3-3a1 1 0 10-1.414 1.414L13.586 5H8zM12 15a1 1 0 100-2H6.414l1.293-1.293a1 1 0 10-1.414-1.414l-3 3a1 1 0 000 1.414l3 3a1 1 0 001.414-1.414L6.414 15H12z" />
+                            </svg>
+                            <span data-locale="nav_transfer">Transfer</span>
+                        </button>
+                        <button class="nav-item" data-page="transactions">
+                            <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor">
+                                <path d="M9 2a1 1 0 000 2h2a1 1 0 100-2H9z" />
+                                <path fill-rule="evenodd"
+                                    d="M4 5a2 2 0 012-2 3 3 0 003 3h2a3 3 0 003-3 2 2 0 012 2v11a2 2 0 01-2 2H6a2 2 0 01-2-2V5zm3 4a1 1 0 000 2h.01a1 1 0 100-2H7zm3 0a1 1 0 000 2h3a1 1 0 100-2h-3zm-3 4a1 1 0 100 2h.01a1 1 0 100-2H7zm3 0a1 1 0 100 2h3a1 1 0 100-2h-3z"
+                                    clip-rule="evenodd" />
+                            </svg>
+                            <span data-locale="nav_transactions">Transactions</span>
+                        </button>
+                        <button class="nav-item" data-page="cards">
+                            <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor">
+                                <path d="M4 4a2 2 0 00-2 2v1h16V6a2 2 0 00-2-2H4z" />
+                                <path fill-rule="evenodd"
+                                    d="M18 9H2v5a2 2 0 002 2h12a2 2 0 002-2V9zM4 13a1 1 0 011-1h1a1 1 0 110 2H5a1 1 0 01-1-1zm5-1a1 1 0 100 2h1a1 1 0 100-2H9z"
+                                    clip-rule="evenodd" />
+                            </svg>
+                            <span data-locale="nav_cards">Cards</span>
+                        </button>
+                        <button class="nav-item" data-page="investments">
+                            <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor">
+                                <path
+                                    d="M2 11a1 1 0 011-1h2a1 1 0 011 1v5a1 1 0 01-1 1H3a1 1 0 01-1-1v-5zM8 7a1 1 0 011-1h2a1 1 0 011 1v9a1 1 0 01-1 1H9a1 1 0 01-1-1V7zM14 4a1 1 0 011-1h2a1 1 0 011 1v12a1 1 0 01-1 1h-2a1 1 0 01-1-1V4z" />
+                            </svg>
+                            <span data-locale="nav_investments">Investitionen</span>
+                        </button>
+                        <button class="nav-item" data-page="loans">
+                            <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor">
+                                <path
+                                    d="M8.433 7.418c.155-.103.346-.196.567-.267v1.698a2.305 2.305 0 01-.567-.267C8.07 8.34 8 8.114 8 8c0-.114.07-.34.433-.582zM11 12.849v-1.698c.22.071.412.164.567.267.364.243.433.468.433.582 0 .114-.07.34-.433.582a2.305 2.305 0 01-.567.267z" />
+                                <path fill-rule="evenodd"
+                                    d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-13a1 1 0 10-2 0v.092a4.535 4.535 0 00-1.676.662C6.602 6.234 6 7.009 6 8c0 .99.602 1.765 1.324 2.246.48.32 1.054.545 1.676.662v1.941c-.391-.127-.68-.317-.843-.504a1 1 0 10-1.51 1.31c.562.649 1.413 1.076 2.353 1.253V15a1 1 0 102 0v-.092a4.535 4.535 0 001.676-.662C13.398 13.766 14 12.991 14 12c0-.99-.602-1.765-1.324-2.246A4.535 4.535 0 0011 9.092V7.151c.391.127.68.317.843.504a1 1 0 101.511-1.31c-.563-.649-1.413-1.076-2.354-1.253V5z"
+                                    clip-rule="evenodd" />
+                            </svg>
+                            <span data-locale="nav_loans">Loans</span>
+                        </button>
+                        <button class="nav-item" data-page="lockers">
+                            <i class="fas fa-box-archive" style="width:20px; text-align:center;"></i>
+                            <span data-locale="nav_lockers">Lockers</span>
+                        </button>
+                        <button class="nav-item" data-page="savings">
+                            <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor">
+                                <path fill-rule="evenodd"
+                                    d="M10 2a4 4 0 00-4 4v1H5a1 1 0 00-.994.89l-1 9A1 1 0 004 18h12a1 1 0 00.994-1.11l-1-9A1 1 0 0015 7h-1V6a4 4 0 00-4-4zm2 5V6a2 2 0 10-4 0v1h4zm-6 3a1 1 0 112 0 1 1 0 01-2 0zm7-1a1 1 0 100 2 1 1 0 000-2z"
+                                    clip-rule="evenodd" />
+                            </svg>
+                            <span data-locale="nav_savings">Sparbuch</span>
+                        </button>
+                        <button class="nav-item" data-page="business">
+                            <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor">
+                                <path fill-rule="evenodd"
+                                    d="M4 4a2 2 0 012-2h8a2 2 0 012 2v12a1 1 0 110 2h-3a1 1 0 01-1-1v-2a1 1 0 00-1-1H9a1 1 0 00-1 1v2a1 1 0 01-1 1H4a1 1 0 110-2V4zm3 1h2v2H7V5zm2 4H7v2h2V9zm2-4h2v2h-2V5zm2 4h-2v2h2V9z"
+                                    clip-rule="evenodd" />
+                            </svg>
+                            <span data-locale="nav_business">Business</span>
+                        </button>
+                    </nav>
+                </div>
+
+                <!-- Page Content -->
+                <div class="page-content">
+                    <!-- Dashboard Page -->
+                    <div class="page active" id="page-dashboard">
+                        <!-- ATM Session Info (Visible only in ATM Mode) -->
+                        <div id="atmSessionInfo" class="atm-session-info" style="display: none;">
+                            <div class="session-card">
+                                <div class="session-chip"></div>
+                                <div class="session-details">
+                                    <div class="session-type" id="sessionCardType">Standard Card</div>
+                                    <div class="session-number" id="sessionCardNumber">**** **** **** 1234</div>
+                                </div>
+                            </div>
+                            <div class="session-limits">
+                                <div class="limit-item">
+                                    <span class="limit-label" data-locale="daily_limit">Tageslimit (Verfügbar)</span>
+                                    <span class="limit-value" id="sessionDailyLimit">€5,000</span>
+                                </div>
+                                <div class="limit-item">
+                                    <span class="limit-label" data-locale="withdraw_limit">Max. pro Transaktion</span>
+                                    <span class="limit-value" id="sessionWithdrawLimit">€1,000</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Balance Cards -->
+                        <div class="balance-grid">
+                            <div class="balance-card cash">
+                                <div class="card-bg-icon"><i class="fas fa-wallet"></i></div>
+                                <div class="balance-content">
+                                    <div class="balance-label" data-locale="cash_balance">Bargeld</div>
+                                    <div class="balance-amount" id="cashBalance">€0.00</div>
+                                </div>
+                                <div class="balance-actions">
+                                    <button class="btn-action" onclick="showDepositModal()"
+                                        data-locale="deposit">Einzahlen</button>
+                                </div>
+                            </div>
+                            <div class="balance-card bank">
+                                <div class="card-bg-icon"><i class="fas fa-university"></i></div>
+                                <div class="balance-content">
+                                    <div class="balance-label" data-locale="bank_balance">Bankkonto</div>
+                                    <div class="balance-amount" id="bankBalance">€0.00</div>
+                                </div>
+                                <div class="balance-actions">
+                                    <button class="btn-action" onclick="showWithdrawModal()"
+                                        data-locale="withdraw">Auszahlen</button>
+                                </div>
+                            </div>
+                            <div class="balance-card total">
+                                <div class="card-bg-icon"><i class="fas fa-chart-line"></i></div>
+                                <div class="balance-content">
+                                    <div class="balance-label" data-locale="total_balance">Gesamtguthaben</div>
+                                    <div class="balance-amount" id="totalBalance">€0.00</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Quick Actions -->
+                        <div class="section">
+                            <h3 class="section-title" data-locale="quick_actions">Quick Actions</h3>
+                            <div class="quick-actions">
+                                <button class="action-btn" onclick="navigateTo('transfer')">
+                                    <svg width="24" height="24" viewBox="0 0 20 20" fill="currentColor">
+                                        <path
+                                            d="M8 5a1 1 0 100 2h5.586l-1.293 1.293a1 1 0 001.414 1.414l3-3a1 1 0 000-1.414l-3-3a1 1 0 10-1.414 1.414L13.586 5H8zM12 15a1 1 0 100-2H6.414l1.293-1.293a1 1 0 10-1.414-1.414l-3 3a1 1 0 000 1.414l3 3a1 1 0 001.414-1.414L6.414 15H12z" />
+                                    </svg>
+                                    <span data-locale="transfer_money">Transfer Money</span>
+                                </button>
+                                <button class="action-btn" onclick="navigateTo('cards')">
+                                    <svg width="24" height="24" viewBox="0 0 20 20" fill="currentColor">
+                                        <path d="M4 4a2 2 0 00-2 2v1h16V6a2 2 0 00-2-2H4z" />
+                                        <path fill-rule="evenodd"
+                                            d="M18 9H2v5a2 2 0 002 2h12a2 2 0 002-2V9zM4 13a1 1 0 011-1h1a1 1 0 110 2H5a1 1 0 01-1-1zm5-1a1 1 0 100 2h1a1 1 0 100-2H9z"
+                                            clip-rule="evenodd" />
+                                    </svg>
+                                    <span data-locale="my_cards">Manage Cards</span>
+                                </button>
+                                <button class="action-btn" onclick="navigateTo('loans')">
+                                    <svg width="24" height="24" viewBox="0 0 20 20" fill="currentColor">
+                                        <path
+                                            d="M8.433 7.418c.155-.103.346-.196.567-.267v1.698a2.305 2.305 0 01-.567-.267C8.07 8.34 8 8.114 8 8c0-.114.07-.34.433-.582zM11 12.849v-1.698c.22.071.412.164.567.267.364.243.433.468.433.582 0 .114-.07.34-.433.582a2.305 2.305 0 01-.567.267z" />
+                                        <path fill-rule="evenodd"
+                                            d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-13a1 1 0 10-2 0v.092a4.535 4.535 0 00-1.676.662C6.602 6.234 6 7.009 6 8c0 .99.602 1.765 1.324 2.246.48.32 1.054.545 1.676.662v1.941c-.391-.127-.68-.317-.843-.504a1 1 0 10-1.51 1.31c.562.649 1.413 1.076 2.353 1.253V15a1 1 0 102 0v-.092a4.535 4.535 0 001.676-.662C13.398 13.766 14 12.991 14 12c0-.99-.602-1.765-1.324-2.246A4.535 4.535 0 0011 9.092V7.151c.391.127.68.317.843.504a1 1 0 101.511-1.31c-.563-.649-1.413-1.076-2.354-1.253V5z"
+                                            clip-rule="evenodd" />
+                                    </svg>
+                                    <span data-locale="apply_loan">Apply for Loan</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Recent Transactions -->
+                        <div class="section">
+                            <h3 class="section-title" data-locale="recent_transactions">Recent Transactions</h3>
+                            <div id="recentTransactions" class="transaction-list">
+                                <div class="empty-state" data-locale="no_transactions">No recent transactions</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Transfer Page -->
+                    <div class="page" id="page-transfer">
+                        <h2 class="page-title" data-locale="transfer_money">Transfer Money</h2>
+                        <div class="form-container">
+                            <div class="form-group">
+                                <label data-locale="recipient_id">Recipient ID</label>
+                                <input type="number" id="transferTargetId" data-locale="enter_player_id"
+                                    placeholder="Enter player ID">
+                            </div>
+                            <div class="form-group">
+                                <label data-locale="amount">Amount</label>
+                                <input type="number" id="transferAmount" placeholder="0.00">
+                            </div>
+                            <div class="form-group">
+                                <label data-locale="description">Description (Optional)</label>
+                                <input type="text" id="transferDescription" data-locale="whats_this_for"
+                                    placeholder="What's this for?">
+                            </div>
+                            <button class="btn-primary" onclick="transferMoney()" data-locale="send_money">Send
+                                Money</button>
+                        </div>
+                    </div>
+
+                    <!-- Transactions Page -->
+                    <div class="page" id="page-transactions">
+                        <h2 class="page-title" data-locale="transaction_history">Transaction History</h2>
+                        <div id="transactionHistory" class="transaction-list">
+                            <div class="empty-state" data-locale="loading">Loading...</div>
+                        </div>
+                    </div>
+
+                    <!-- Cards Page -->
+                    <div class="page" id="page-cards">
+                        <h2 class="page-title" data-locale="my_cards">My Cards</h2>
+                        <button class="btn-primary mb-4" onclick="showCreateCardModal()"
+                            data-locale="create_card">Create New Card</button>
+                        <div id="cardsList" class="cards-grid">
+                            <div class="empty-state" data-locale="no_cards">No cards yet</div>
+                        </div>
+                    </div>
+
+                    <!-- Loans Page -->
+                    <!-- Loans Page -->
+                    <div class="page" id="page-loans">
+                        <!-- Premium Header -->
+                        <div class="loans-header">
+                            <div class="loans-title-group">
+                                <h2 data-locale="my_loans">Meine Kredite</h2>
+                                <p data-locale="loans_desc">Finanzstatus & Kreditwürdigkeit</p>
+                            </div>
+                            <div id="creditScoreWidget">
+                                <!-- Injected by JS -->
+                            </div>
+                        </div>
+
+                        <!-- Action Buttons -->
+                        <div class="loans-actions">
+                            <div class="btn-apply-loan" onclick="showLoanApplicationModal()">
+                                <div style="display: flex; align-items: center;">
+                                    <div class="icon-box"><i class="fas fa-hand-holding-usd"></i></div>
+                                    <div class="text-box">
+                                        <h3 data-locale="apply_loan">Kredit beantragen</h3>
+                                        <span data-locale="apply_loan_desc">Flexible Laufzeiten & Raten</span>
+                                    </div>
+                                </div>
+                                <i class="fas fa-chevron-right" style="color: rgba(255,255,255,0.3)"></i>
+                            </div>
+
+                            <div class="btn-emergency-loan" onclick="showEmergencyLoanModal()">
+                                <i class="fas fa-exclamation-triangle"></i>
+                                <div>
+                                    <h3 style="color: #EF4444; font-size: 16px; margin-bottom: 2px;"
+                                        data-locale="emergency_loan">Notfallkredit</h3>
+                                    <span style="font-size: 12px; color: rgba(239, 68, 68, 0.6);">Sofortige
+                                        Hilfe</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Grid -->
+                        <h3 class="section-title" data-locale="active_loans" style="margin-left: 4px;">Aktive Kredite
+                        </h3>
+                        <div id="loansList">
+                            <div class="empty-state" data-locale="no_loans">Keine aktiven Kredite</div>
+                        </div>
+                    </div>
+
+                    <!-- Savings Page -->
+                    <div class="page" id="page-savings">
+                        <div class="investments-header">
+                            <div class="investments-title-group">
+                                <h2 data-locale="nav_savings">Sparbücher</h2>
+                                <p data-locale="savings_desc">Sichere deine Zukunft</p>
+                            </div>
+                            <button class="refresh-btn" onclick="showCreateSavingsModal()" title="Neues Sparbuch">
+                                <i class="fas fa-plus"></i>
+                                <span data-locale="create_savings">Erstellen</span>
+                            </button>
+                        </div>
+                        <div id="savingsList" class="cards-grid">
+                            <div class="empty-state" data-locale="no_savings">Keine Sparbücher gefunden</div>
+                        </div>
+                    </div>
+
+                    <!-- Business Page -->
+                    <div class="page" id="page-business">
+                        <div class="investments-header">
+                            <div class="investments-title-group">
+                                <h2 data-locale="nav_business">Geschäftskonten</h2>
+                                <p data-locale="business_desc">Verwalte dein Unternehmen</p>
+                            </div>
+                            <button class="refresh-btn" onclick="showCreateBusinessModal()" title="Neues Konto">
+                                <i class="fas fa-briefcase"></i>
+                                <span data-locale="create_business">Erstellen</span>
+                            </button>
+                        </div>
+                        <div id="businessList" class="cards-grid">
+                            <div class="empty-state" data-locale="no_business">Keine Geschäftskonten gefunden</div>
+                        </div>
+                    </div>
+
+                    <!-- Lockers Page - PREMIUM DESIGN -->
+                    <div class="page" id="page-lockers">
+                        <div class="investments-header">
+                            <div class="investments-title-group">
+                                <h2 data-locale="lockers.title">Schließfächer</h2>
+                                <p data-locale="lockers_desc">Sichere deine Wertsachen</p>
+                            </div>
+                        </div>
+
+                        <div class="lockers-container" style="max-width: 800px;">
+                            <!-- Rented Locker Info (Hidden if none) -->
+                            <div id="myLockerInfo" class="locker-info-card" style="display:none;">
+                                <div class="locker-card-header">
+                                    <div class="locker-icon-wrapper">
+                                        <i class="fas fa-box-archive"></i>
+                                    </div>
+                                    <div class="locker-title-group">
+                                        <h3 data-locale="my_lockers">Mein Schließfach</h3>
+                                        <p id="lockerNumber" class="locker-number">L-????</p>
+                                    </div>
+                                </div>
+
+                                <div class="locker-details-grid">
+                                    <div class="locker-detail-item">
+                                        <label data-locale="locker_status">Status</label>
+                                        <span id="lockerStatus" class="status-badge status-active">Aktiv</span>
+                                    </div>
+                                    <div class="locker-detail-item">
+                                        <label data-locale="locker_expires">Läuft ab am</label>
+                                        <span id="lockerExpiry" class="locker-expiry-date">DD.MM.YYYY</span>
+                                    </div>
+                                </div>
+
+                                <div class="locker-actions-grid">
+                                    <button class="locker-action-btn locker-btn-primary" onclick="openLockerPinModal()">
+                                        <i class="fas fa-key"></i>
+                                        <span data-locale="change_pin">PIN ändern</span>
+                                    </button>
+                                    <button class="locker-action-btn locker-btn-secondary" onclick="extendLockerRent()">
+                                        <i class="fas fa-clock"></i>
+                                        <span data-locale="extend_rent">Verlängern</span>
+                                    </button>
+                                    <button class="locker-action-btn locker-btn-danger" onclick="cancelLocker()"
+                                        style="background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);">
+                                        <i class="fas fa-times-circle"></i>
+                                        <span data-locale="lockers.cancel_btn">Kündigen</span>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Rent New Locker (Hidden if owned) -->
+                            <div id="rentLockerSection" class="rent-locker-section">
+                                <div class="rent-locker-icon">
+                                    <i class="fas fa-vault"></i>
+                                </div>
+                                <h3 data-locale="rent_locker" class="rent-locker-title">Miete ein Schließfach</h3>
+                                <p class="rent-locker-desc">
+                                    Sichere deine wertvollsten Gegenstände in unseren Hochsicherheits-Vaults.
+                                    Zugriff nur mit PIN oder Schlüssel möglich.
+                                </p>
+                                <div class="rent-price-badge">
+                                    <span id="lockerPriceParams">€5000 / 7 Tage</span>
+                                </div>
+                                <button class="rent-locker-btn" onclick="requestLockerRent()">
+                                    <i class="fas fa-check"></i>
+                                    <span data-locale="rent_locker">Jetzt mieten</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="page" id="page-lockers">
+                        <div class="investments-header">
+                            <div class="investments-title-group">
+                                <h2 data-locale="lockers.title">Schließfächer</h2>
+                                <p data-locale="lockers_desc">Sichere deine Wertsachen</p>
+                            </div>
+                        </div>
+
+                        <div class="lockers-container">
+                            <!-- Rented Locker Info (Hidden if none) -->
+                            <div id="myLockerInfo" class="account-card"
+                                style="display:none; background: linear-gradient(135deg, rgba(30, 30, 40, 0.9) 0%, rgba(20, 20, 30, 0.95) 100%); border: 1px solid rgba(108, 93, 211, 0.3);">
+                                <div class="card-header">
+                                    <div class="card-chip">
+                                        <i class="fas fa-box-archive" style="color: #FFD700;"></i>
+                                    </div>
+                                    <div class="card-type" data-locale="my_lockers">Mein Schließfach</div>
+                                </div>
+                                <div class="card-number" id="lockerNumber" style="font-size: 24px; margin: 15px 0;">
+                                    L-????</div>
+                                <div class="card-details">
+                                    <div class="detail-group">
+                                        <label data-locale="locker_status">Status</label>
+                                        <span id="lockerStatus" class="status-badge status-active">Aktiv</span>
+                                    </div>
+                                    <div class="detail-group">
+                                        <label data-locale="locker_expires">Läuft ab am</label>
+                                        <span id="lockerExpiry">DD.MM.YYYY</span>
+                                    </div>
+                                </div>
+
+                                <div class="card-actions" style="margin-top: 20px; display: flex; gap: 10px;">
+                                    <button class="action-btn" onclick="openLockerPinModal()">
+                                        <i class="fas fa-key"></i> <span data-locale="change_pin">PIN</span>
+                                    </button>
+                                    <button class="action-btn" onclick="extendLockerRent()">
+                                        <i class="fas fa-clock"></i> <span data-locale="extend_rent">Verlängern</span>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Rent New Locker (Hidden if owned) -->
+                            <div id="rentLockerSection" class="empty-state" style="padding: 40px; text-align: center;">
+                                <div class="empty-icon"
+                                    style="font-size: 48px; color: rgba(108, 93, 211, 0.5); margin-bottom: 20px;">
+                                    <i class="fas fa-vault"></i>
+                                </div>
+                                <h3 data-locale="rent_locker">Miete ein Schließfach</h3>
+                                <p style="color: rgba(255,255,255,0.6); max-width: 400px; margin: 0 auto 20px;">
+                                    Sichere deine wertvollsten Gegenstände in unseren Hochsicherheits-Vaults.
+                                    Zugriff nur mit PIN oder Schlüssel möglich.
+                                </p>
+                                <div class="rent-price-tag"
+                                    style="background: rgba(108, 93, 211, 0.1); padding: 10px 20px; border-radius: 20px; display: inline-block; margin-bottom: 20px;">
+                                    <span style="color: #fff; font-weight: bold;" id="lockerPriceParams">€5000 / 7
+                                        Tage</span>
+                                </div>
+                                <br>
+                                <button class="modal-btn modal-btn-primary" onclick="requestLockerRent()">
+                                    <i class="fas fa-check"></i> <span data-locale="rent_locker">Jetzt mieten</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Investments Page -->
+                    <div class="page" id="page-investments">
+                        <!-- Header -->
+                        <div class="investments-header">
+                            <div class="investments-title-group">
+                                <h2 data-i18n="investments.title">Investitionen</h2>
+                                <p data-i18n="investments.market">Markt</p>
+                            </div>
+                            <button class="refresh-btn" onclick="refreshMarketData()" title="Refresh Prices">
+                                <i class="fas fa-sync-alt"></i>
+                                <span data-i18n="investments.refresh_prices">Preise aktualisieren</span>
+                            </button>
+                        </div>
+
+                        <!-- Tabs -->
+                        <div class="investments-tabs">
+                            <button class="inv-tab active" data-tab="stocks" onclick="switchInvestmentTab('stocks')">
+                                <i class="fas fa-chart-line"></i>
+                                <span data-i18n="investments.stocks">Aktien</span>
+                            </button>
+                            <button class="inv-tab" data-tab="crypto" onclick="switchInvestmentTab('crypto')">
+                                <i class="fab fa-bitcoin"></i>
+                                <span data-i18n="investments.crypto">Kryptowährungen</span>
+                            </button>
+                            <button class="inv-tab" data-tab="portfolio" onclick="switchInvestmentTab('portfolio')">
+                                <i class="fas fa-briefcase"></i>
+                                <span data-i18n="investments.portfolio">Portfolio</span>
+                            </button>
+                            <button class="inv-tab" data-tab="watchlist" onclick="switchInvestmentTab('watchlist')">
+                                <i class="fas fa-star"></i>
+                                <span data-i18n="investments.watchlist">Watchlist</span>
+                            </button>
+                        </div>
+
+                        <!-- Tab Content -->
+                        <div class="investments-content">
+                            <!-- Stocks Tab -->
+                            <div class="inv-tab-content active" id="stocks-content">
+                                <div id="stocksGrid" class="market-grid">
+                                    <!-- Populated by JS -->
+                                </div>
+                            </div>
+
+                            <!-- Crypto Tab -->
+                            <div class="inv-tab-content" id="crypto-content">
+                                <div id="cryptoGrid" class="market-grid">
+                                    <!-- Populated by JS -->
+                                </div>
+                            </div>
+
+                            <!-- Portfolio Tab -->
+                            <div class="inv-tab-content" id="portfolio-content">
+                                <!-- Portfolio Summary -->
+                                <div id="portfolioSummary" class="portfolio-summary">
+                                    <!-- Populated by JS -->
+                                </div>
+
+                                <!-- Holdings List -->
+                                <div id="portfolioHoldings" class="portfolio-holdings">
+                                    <!-- Populated by JS -->
+                                </div>
+                            </div>
+
+                            <!-- Watchlist Tab -->
+                            <div class="inv-tab-content" id="watchlist-content">
+                                <div id="watchlistGrid" class="market-grid">
+                                    <!-- Populated by JS -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Market News Ticker (Hidden by default) -->
+                    <div id="newsTicker" class="news-ticker-container">
+                        <div class="news-label">
+                            <i class="fas fa-satellite-dish"></i>
+                            <span>LIVE NEWS</span>
+                        </div>
+                        <div class="news-content-wrapper">
+                            <div id="newsScroller" class="news-scroller">
+                                <!-- News injected here -->
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+    </div>
+
+    <!-- Generic Modal -->
+    <div id="modalContainer" class="modal-overlay">
+        <div class="modal-container">
+            <div class="modal-header">
+                <h3 class="modal-title" id="modalTitle">Modal</h3>
+            </div>
+            <div class="modal-body" id="modalBody">
+                <!-- Dynamic inputs will be injected here -->
+            </div>
+            <div class="modal-footer">
+                <button class="modal-btn modal-btn-secondary" onclick="closeModal()"
+                    data-locale="cancel">Cancel</button>
+                <button class="modal-btn modal-btn-primary" onclick="submitModal()"
+                    data-locale="confirm">Confirm</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Locker Access UI (Custom) - CSS FIXED -->
+    <div id="lockerAccessUI">
+        <div class="locker-sidebar">
+            <div class="locker-logo">
+                <i class="fas fa-shield-alt"></i> UniCore Security
+            </div>
+            <div class="locker-nav-item active" onclick="window.switchLockerAccessTab('my-lockers')">
+                <i class="fas fa-box"></i> Mein Fach
+            </div>
+            <div class="locker-nav-item" onclick="window.switchLockerAccessTab('manual-access')">
+                <i class="fas fa-key"></i> Zugriff
+            </div>
+        </div>
+
+        <div class="locker-content">
+            <button class="locker-close-btn" onclick="window.closeLockerAccessUI()">
+                <i class="fas fa-times"></i>
+            </button>
+
+            <!-- Tab: My Lockers -->
+            <div id="tab-my-lockers" class="locker-tab active">
+                <div class="locker-header">
+                    <h2>Meine Schließfächer</h2>
+                    <p>Hier an diesem Standort verfügbar</p>
+                </div>
+                <div id="accessMyLockersList" class="my-lockers-grid">
+                    <!-- Cards injected by JS -->
+                </div>
+            </div>
+
+            <!-- Tab: Manual Access -->
+            <div id="tab-manual-access" class="locker-tab">
+                <div class="locker-header">
+                    <h2>Manueller Zugriff</h2>
+                    <p>ID und PIN eingeben</p>
+                </div>
+                <div class="manual-access-container">
+                    <div class="access-input-group">
+                        <label>Schließfach Nummer</label>
+                        <input type="text" id="accessLockerId" class="access-input" placeholder="L-xxxx">
+                    </div>
+                    <div class="access-input-group">
+                        <label>Sicherheits-PIN</label>
+                        <input type="password" id="accessLockerPin" class="access-input" placeholder="••••"
+                            maxlength="4">
+                    </div>
+                    <button class="access-btn" onclick="window.submitManualLockerAccess()">
+                        <i class="fas fa-unlock"></i> ZUGRIFF ANFORDERN
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ATM Tycoon Management UI - Premium Centered Design -->
+    <div id="atmTycoonUI">
+        <!-- Left Sidebar -->
+        <div class="atm-sidebar">
+            <div class="atm-logo">
+                <div class="atm-logo-icon"><i class="fas fa-coins"></i></div>
+                <div class="atm-logo-text">ATM<br>Network</div>
+            </div>
+            <div class="atm-nav-item active">
+                <i class="fas fa-sliders-h"></i> Verwaltung
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="atm-content">
+            <button class="atm-close-btn" onclick="window.closeAtmTycoonUI()">
+                <i class="fas fa-times"></i>
+            </button>
+
+            <div class="atm-page-header">
+                <h2>Dein Geldautomat</h2>
+                <p>Verwalte Bargeld und Gebühren deines ATMs</p>
+            </div>
+
+            <div class="atm-stats-grid">
+                <div class="atm-stat-card green">
+                    <div class="atm-stat-label">Bargeld im Automat</div>
+                    <div id="atmTycoonCashDisplay" class="atm-stat-value green">0,00 €</div>
+                    <i class="fas fa-money-bill-wave atm-stat-icon"></i>
+                </div>
+                <div class="atm-stat-card purple">
+                    <div class="atm-stat-label">Abhebegebühr</div>
+                    <div id="atmTycoonFeeDisplay" class="atm-stat-value purple">2.5%</div>
+                    <i class="fas fa-percent atm-stat-icon"></i>
+                </div>
+            </div>
+
+            <div class="atm-actions">
+                <button class="atm-action-btn fill"
+                    onclick="window.closeAtmTycoonUI(); window.dispatchEvent(new CustomEvent('atm-cassette-hint'))"
+                    title="Geldkassette einlegen via ox_target Menü am ATM">
+                    <i class="fas fa-cash-register"></i> Kassette
+                </button>
+                <button class="atm-action-btn withdraw" onclick="window.promptAtmWithdraw()">
+                    <i class="fas fa-arrow-down"></i> Entnehmen
+                </button>
+                <button class="atm-action-btn fee" onclick="window.promptAtmFee()">
+                    <i class="fas fa-percent"></i> Gebühr
+                </button>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- Notifications -->
+    <div id="notifications" class="notifications-container"></div>
+
+    <!-- JQuery (Required for script.js) -->
+    <script src="https://code.jquery.com/jquery-3.6.4.min.js"></script>
+
+    <!-- Scripts - Modular Structure -->
+    <script src="js/core.js"></script>
+    <script src="js/freeze-animation.js"></script>
+    <script src="js/account-creation.js"></script>
+
+    <script src="js/atm.js"></script>
+    <script src="js/accounts.js"></script>
+    <script src="js/transactions.js?v=1.0.0"></script>
+    <script src="js/cards.js?v=1.0.0"></script>
+    <script src="js/process_logic.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="js/investments.js"></script>
+    <script src="js/market.js"></script>
+    <script src="js/loans.js?v=1.0.0"></script>
+    <script src="js/savings.js?v=1.0.0"></script>
+    <script src="js/business.js?v=1.0.0"></script>
+    <script src="js/lockers.js"></script>
+    <script src="js/settings.js"></script>
+    <script src="js/emergency-loans.js"></script>
+    <script src="js/atm-tycoon.js"></script>
+
+    <script src="js/script.js?v=1.0.0"></script>
+</body>
+
+</html>

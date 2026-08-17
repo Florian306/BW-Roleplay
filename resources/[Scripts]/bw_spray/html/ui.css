@@ -1,0 +1,56 @@
+@import url('https://fonts.googleapis.com/css2?family=Permanent+Marker&family=Rock+Salt&family=Sedgwick+Ave+Display&display=swap');
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body, html {
+    width: 100vw;
+    height: 100vh;
+    overflow: hidden;
+    background: transparent;
+    user-select: none;
+}
+
+#spray-container {
+    width: 100vw;
+    height: 100vh;
+    position: absolute;
+    top: 0;
+    left: 0;
+    pointer-events: none;
+}
+
+.spray-item-text {
+    position: absolute;
+    font-family: 'Permanent Marker', 'Sedgwick Ave Display', 'Rock Salt', 'Impact', sans-serif;
+    font-size: 160px;
+    font-weight: bold;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    white-space: nowrap;
+    text-shadow: 
+        0 0 10px currentColor,
+        -3px -3px 0 #000,
+         3px -3px 0 #000,
+        -3px  3px 0 #000,
+         3px  3px 0 #000,
+         5px  5px 12px rgba(0, 0, 0, 0.9);
+    pointer-events: none;
+    transform: translate(-50%, -50%);
+    will-change: left, top, transform, opacity;
+}
+
+.spray-item-image {
+    position: absolute;
+    max-width: 300px;
+    max-height: 300px;
+    border-radius: 4px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.7);
+    border: 2px solid rgba(255, 255, 255, 0.15);
+    pointer-events: none;
+    transform: translate(-50%, -50%);
+    will-change: left, top, transform, opacity;
+}

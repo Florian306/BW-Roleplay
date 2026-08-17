@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Versicherungsbüro</title>
+    <!-- FontAwesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts Outfit -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="container">
+        <!-- Header -->
+        <div class="header">
+            <div class="logo">
+                <i class="fas fa-shield-halved"></i>
+            </div>
+            <div class="title-container">
+                <h1>Versicherungsbüro</h1>
+                <p>Verwalte deine staatlichen und privaten Policen</p>
+            </div>
+            <button id="close-btn"><i class="fas fa-xmark"></i></button>
+        </div>
+
+        <div class="content">
+            <!-- Krankenversicherung Card -->
+            <div class="card health-card">
+                <div class="card-icon">
+                    <i class="fas fa-heart-pulse"></i>
+                </div>
+                <div class="card-details">
+                    <h3>Krankenversicherung</h3>
+                    <p class="cost-label">Laufende Kosten: <span id="health-cost">0 €</span> / Zeitraum</p>
+                    <p class="status-desc" id="health-desc">Nicht versichert</p>
+                </div>
+                <div class="card-action">
+                    <button id="health-toggle-btn" class="btn btn-primary">Abschließen</button>
+                </div>
+            </div>
+
+            <!-- Fahrzeugversicherung Section -->
+            <div class="section-title">
+                <h2>Fahrzeugversicherungen (Haftpflicht)</h2>
+                <p class="cost-info">Kosten pro versichertem Auto: <span id="vehicle-cost">0 €</span> / Zeitraum</p>
+            </div>
+
+            <div class="vehicle-list" id="vehicle-list">
+                <!-- Vehicles will be dynamically added here -->
+                <div class="no-vehicles">Du besitzt aktuell keine angemeldeten Fahrzeuge.</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- NUI JS -->
+    <script src="script.js"></script>
+</body>
+</html>

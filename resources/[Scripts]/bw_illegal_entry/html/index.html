@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BW Illegal Entry UI</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div id="ui-container">
+        <!-- Cinematic Letterbox Bars -->
+        <div id="cinematic-bars" class="cinema-hidden">
+            <div class="cinema-bar top"></div>
+            <div class="cinema-bar bottom"></div>
+        </div>
+
+        <!-- Prologue Typewriter Screen -->
+        <div id="prologue-box" class="prologue-hidden">
+            <div class="prologue-timestamp" id="prologue-time">23:14 UHR — VOR DER KÜSTE VON CAYO PERICO</div>
+            <div class="prologue-text" id="prologue-content"></div>
+        </div>
+
+        <!-- Cinematic Story Banner -->
+        <div id="story-banner" class="banner-hidden">
+            <div class="banner-badge" id="banner-badge">
+                <i class="fa-solid fa-triangle-exclamation"></i> OVERVIEW
+            </div>
+            <h1 id="banner-title">KAPITEL 1: DER SCHIFFBRUCH</h1>
+            <p id="banner-subtitle">Dein Schmugglerschiff wurde von El Rubios Wachen versenkt. Überlebe!</p>
+        </div>
+
+        <!-- NPC / Story Dialogue Box -->
+        <div id="dialogue-box" class="dialogue-hidden">
+            <div class="dialogue-header">
+                <div class="dialogue-avatar"><i class="fa-solid fa-user-ninja"></i></div>
+                <div class="dialogue-name" id="dialogue-speaker">ELIAS (SCHLEUSER)</div>
+            </div>
+            <div class="dialogue-body" id="dialogue-text">
+                "Hör zu... das Kartell hat die Explosion gehört. Finde den Treibstoff in der Kiste!"
+            </div>
+            <div class="dialogue-footer">[ E ] Weiter</div>
+        </div>
+
+        <!-- Interactive Key Prompt -->
+        <div id="prompt-box" class="prompt-hidden">
+            <div class="key-badge">E</div>
+            <span id="prompt-text">Schiffstrümmer durchsuchen</span>
+        </div>
+
+        <!-- Custom Progress Bar -->
+        <div id="progress-box" class="progress-hidden">
+            <div class="progress-header">
+                <span id="progress-label">Durchsuche Schiffstrümmer...</span>
+                <span id="progress-percent">0%</span>
+            </div>
+            <div class="progress-bar-container">
+                <div id="progress-fill"></div>
+            </div>
+        </div>
+
+        <!-- Custom Fake Identity Input Form Modal (No ox_lib needed!) -->
+        <div id="fake-id-modal" class="modal-hidden">
+            <div class="modal-card">
+                <div class="modal-header">
+                    <div class="modal-icon"><i class="fa-solid fa-user-secret"></i></div>
+                    <div class="modal-title-box">
+                        <h2>UNTERGRUND-DOKUMENTATION</h2>
+                        <p>Erstelle deine gefälschte Identität für Baden-Württemberg</p>
+                    </div>
+                </div>
+
+                <form id="fake-id-form">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label><i class="fa-solid fa-signature"></i> Falscher Vorname</label>
+                            <input type="text" id="fake-firstname" placeholder="z.B. Carlos" required>
+                        </div>
+                        <div class="form-group">
+                            <label><i class="fa-solid fa-user"></i> Falscher Nachname</label>
+                            <input type="text" id="fake-lastname" placeholder="z.B. Mendoza" required>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label><i class="fa-solid fa-calendar"></i> Geburtsdatum</label>
+                            <input type="text" id="fake-dob" placeholder="1994-05-12" required>
+                        </div>
+                        <div class="form-group">
+                            <label><i class="fa-solid fa-venus-mars"></i> Geschlecht</label>
+                            <select id="fake-sex" required>
+                                <option value="MALE">Männlich</option>
+                                <option value="FEMALE">Weiblich</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label><i class="fa-solid fa-flag"></i> Falsche Nationalität</label>
+                        <input type="text" id="fake-nationality" value="GERMAN" placeholder="z.B. GERMAN" required>
+                    </div>
+
+                    <div class="modal-actions">
+                        <button type="button" id="btn-fake-cancel" class="btn-secondary">ABBRECHEN</button>
+                        <button type="submit" id="btn-fake-submit" class="btn-primary"><i class="fa-solid fa-print"></i> DRUCKEN & SPEICHERN</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="js/script.js"></script>
+</body>
+</html>

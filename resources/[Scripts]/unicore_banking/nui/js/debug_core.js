@@ -1,0 +1,3 @@
+
+window.isDebugCoreLoaded = true;
+

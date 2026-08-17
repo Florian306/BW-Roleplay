@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BW Multicharacter</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div id="app" style="display: none;">
+        <!-- Top right disconnect button -->
+        <button class="btn btn-secondary" id="btn-quit" style="position: absolute; top: 2rem; right: 2rem; z-index: 100; font-weight: 500;">
+            <i class="fa-solid fa-power-off"></i> Verlassen
+        </button>
+        
+        <div class="left-panel">
+            <div class="server-logo">
+                <h1>BW Roleplay</h1>
+            </div>
+            
+            <div class="character-list" id="character-list">
+                <!-- Characters will be injected here -->
+            </div>
+            
+            <div class="actions" id="actions-panel">
+                <button class="btn btn-primary" id="btn-play">
+                    <i class="fa-solid fa-play"></i> Spielen
+                </button>
+                <button class="btn btn-danger" id="btn-delete">
+                    <i class="fa-solid fa-trash"></i> Löschen
+                </button>
+            </div>
+        </div>
+
+        <div class="character-info-panel" id="info-panel">
+            <h2 id="info-name">Wähle einen Charakter</h2>
+            <div class="info-grid">
+                <div class="info-item">
+                    <i class="fa-solid fa-cake-candles"></i>
+                    <div>
+                        <span>Geburtsdatum</span>
+                        <p id="info-dob">-</p>
+                    </div>
+                </div>
+                <div class="info-item">
+                    <i class="fa-solid fa-briefcase"></i>
+                    <div>
+                        <span>Beruf</span>
+                        <p id="info-job">-</p>
+                    </div>
+                </div>
+                <div class="info-item">
+                    <i class="fa-solid fa-wallet"></i>
+                    <div>
+                        <span>Bargeld</span>
+                        <p id="info-cash">$-</p>
+                    </div>
+                </div>
+                <div class="info-item">
+                    <i class="fa-solid fa-building-columns"></i>
+                    <div>
+                        <span>Bank</span>
+                        <p id="info-bank">$-</p>
+                    </div>
+                </div>
+                <div class="info-item">
+                    <i class="fa-solid fa-phone"></i>
+                    <div>
+                        <span>Telefon</span>
+                        <p id="info-phone">-</p>
+                    </div>
+                </div>
+                <div class="info-item">
+                    <i class="fa-solid fa-passport"></i>
+                    <div>
+                        <span>Nationalität</span>
+                        <p id="info-nationality">-</p>
+                    </div>
+                </div>
+                <div class="info-item">
+                    <i class="fa-solid fa-clock"></i>
+                    <div>
+                        <span>Spielzeit</span>
+                        <p id="info-playtime">-</p>
+                    </div>
+                </div>
+                <div class="info-item">
+                    <i class="fa-solid fa-users"></i>
+                    <div>
+                        <span>Gang</span>
+                        <p id="info-gang">-</p>
+                    </div>
+                </div>
+                <div class="info-item">
+                    <i class="fa-solid fa-heart-pulse"></i>
+                    <div>
+                        <span>Zustand</span>
+                        <p id="info-status">-</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div> <!-- Close #app -->
+
+    <!-- Creation Modal -->
+    <div class="modal" id="creation-modal">
+        <div class="modal-content">
+            <h2>Charakter erstellen</h2>
+            <form id="creation-form">
+                <input type="hidden" id="create-cid">
+                
+                <div class="form-group">
+                    <label>Vorname</label>
+                    <input type="text" id="create-firstname" required placeholder="Max">
+                </div>
+                
+                <div class="form-group">
+                    <label>Nachname</label>
+                    <input type="text" id="create-lastname" required placeholder="Mustermann">
+                </div>
+                
+                <div class="form-group">
+                    <label>Nationalität</label>
+                    <select id="create-nationality" required>
+                        <option value="German" selected>Deutsch (German)</option>
+                        <option value="Austrian">Österreichisch (Austrian)</option>
+                        <option value="Swiss">Schweizerisch (Swiss)</option>
+                        <option value="American">Amerikanisch (American)</option>
+                        <option value="British">Engländer (British)</option>
+                        <option value="French">Französisch (French)</option>
+                        <option value="Spanish">Spanisch (Spanish)</option>
+                        <option value="Italian">Italienisch (Italian)</option>
+                        <option value="Turkish">Türkisch (Turkish)</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label>Geburtsdatum</label>
+                    <input type="date" id="create-dob" required>
+                </div>
+                
+                <div class="form-group">
+                    <label>Geschlecht</label>
+                    <select id="create-gender">
+                        <option value="Male">Männlich</option>
+                        <option value="Female">Weiblich</option>
+                    </select>
+                </div>
+                
+                <div class="form-actions">
+                    <button type="button" class="btn btn-secondary" id="btn-cancel-create">Abbrechen</button>
+                    <button type="submit" class="btn btn-primary">Weiter zur Einreise <i class="fa-solid fa-arrow-right"></i></button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Entry Selection Modal -->
+    <div class="modal" id="entry-modal">
+        <div class="modal-content entry-modal-content">
+            <h2>Einreiseart wählen</h2>
+            <p class="entry-modal-subtitle">Wähle, wie dein Charakter in den Staat einreisen soll.</p>
+            
+            <div class="entry-cards-container">
+                <!-- Legal Card -->
+                <div class="entry-card legal-card" onclick="confirmCreation('legal')">
+                    <div class="entry-card-bg" style="background-image: url('img/legal.png');"></div>
+                    <div class="entry-card-overlay"></div>
+                    <div class="entry-card-body">
+                        <div class="entry-badge legal-badge">
+                            <i class="fa-solid fa-plane-arrival"></i> Legal
+                        </div>
+                        <h3>Flughafen Los Santos</h3>
+                        <p class="entry-desc">Reguläre Einreise über den Flughafen mit voller Identifikation und Startgeld.</p>
+                        <ul class="entry-features">
+                            <li><i class="fa-solid fa-check text-success"></i> Startkapital (Bank & Bargeld)</li>
+                            <li><i class="fa-solid fa-check text-success"></i> Personalausweis & Dokumente</li>
+                            <li><i class="fa-solid fa-check text-success"></i> Smartphone & Führerschein</li>
+                            <li><i class="fa-solid fa-check text-success"></i> Normale Spawnauswahl</li>
+                        </ul>
+                        <button class="btn btn-entry btn-legal">
+                            Legale Einreise <i class="fa-solid fa-arrow-right"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Illegal Card -->
+                <div class="entry-card illegal-card" onclick="confirmCreation('illegal')">
+                    <div class="entry-card-bg" style="background-image: url('img/illegal.png');"></div>
+                    <div class="entry-card-overlay"></div>
+                    <div class="entry-card-body">
+                        <div class="entry-badge illegal-badge">
+                            <i class="fa-solid fa-skull-crossbones"></i> Illegal
+                        </div>
+                        <h3>Küste von Cayo Perico</h3>
+                        <p class="entry-desc">Gefährliche Schmuggelroute ohne Ausweispapiere und ohne Vermögen.</p>
+                        <ul class="entry-features">
+                            <li><i class="fa-solid fa-xmark text-danger"></i> Kein Startgeld (0$)</li>
+                            <li><i class="fa-solid fa-xmark text-danger"></i> Keine Papiere & Ausweis</li>
+                            <li><i class="fa-solid fa-xmark text-danger"></i> Kein Smartphone</li>
+                            <li><i class="fa-solid fa-bolt text-warning"></i> Aufwachen am Strand von Cayo</li>
+                        </ul>
+                        <button class="btn btn-entry btn-illegal">
+                            Illegale Einreise <i class="fa-solid fa-arrow-right"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="modal-footer-back">
+                <button type="button" class="btn btn-secondary" id="btn-back-to-form">
+                    <i class="fa-solid fa-chevron-left"></i> Zurück zur Dateneingabe
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Deletion Modal -->
+    <div class="modal" id="delete-modal">
+        <div class="modal-content">
+            <h2>Charakter löschen</h2>
+            <p style="margin-bottom: 1rem; color: #aaa;">Bitte gib den Namen <strong style="color: white;" id="delete-char-name"></strong> ein, um den Charakter endgültig zu löschen.</p>
+            <form id="delete-form">
+                <div class="form-group">
+                    <label>Charaktername</label>
+                    <input type="text" id="delete-confirm-name" required placeholder="Vorname Nachname" autocomplete="off">
+                </div>
+                
+                <div class="form-actions">
+                    <button type="button" class="btn btn-secondary" id="btn-cancel-delete">Abbrechen</button>
+                    <button type="submit" class="btn btn-primary" id="btn-confirm-delete" disabled style="background: rgba(239, 68, 68, 0.8);">Löschen</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="js/script.js"></script>
+</body>
+</html>

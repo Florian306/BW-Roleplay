@@ -1,0 +1,321 @@
+if not lib then print('^1ox_lib must be started before this resource.^0') return end
+lib.locale()
+
+---@class Handler : OxClass
+local Handler = require 'modules.handler'
+local Settings <const> = lib.load('data.vehicle')
+local Units <const> = Settings.units == 'mph' and 2.23694 or 3.6
+
+local burningVehicles = {}
+local smokingVehicles = {}
+
+---@param vehicle number
+local function startThread(vehicle)
+    if not vehicle then return end
+    if not Handler or Handler:isActive() then return end
+
+    Handler:setActive(true)
+
+    local oxfuel = Handler:isFuelOx()
+    local electric = Handler:isElectric()
+    local class = Handler:getClass()
+    local model = Handler:getModel()
+
+    CreateThread(function()
+        while (cache.vehicle == vehicle) and (cache.seat == -1) do
+
+            -- Retrieve latest vehicle data
+            local engine, body, speed = Handler:setData({
+                ['engine'] = GetVehicleEngineHealth(vehicle),
+                ['body'] = GetVehicleBodyHealth(vehicle),
+                ['speed'] = GetEntitySpeed(vehicle) * Units
+            })
+
+            -- Prevent negative engine health & driveability handler (engine)
+            if engine <= 0 then
+                -- Don't clamp if vehicle is already burning (fire thread manages this)
+                if engine < -100.0 and not burningVehicles[vehicle] then
+                    SetVehicleEngineHealth(cache.vehicle, -100.0)
+                end
+
+                if IsVehicleDriveable(vehicle, true) then
+                    SetVehicleUndriveable(vehicle, true)
+                end
+            end
+
+            -- Prevent negative body health
+            if body < 0 then
+                SetVehicleBodyHealth(cache.vehicle, 0.0)
+            end
+
+            -- Driveability handler (fuel)
+            if not electric and class ~= 14 then
+                local fuel = oxfuel and Entity(vehicle).state.fuel or GetVehicleFuelLevel(vehicle)
+
+                if fuel <= 7 then
+                    if IsVehicleDriveable(vehicle, true) then
+                        SetVehicleUndriveable(vehicle, true)
+                    end
+                end
+            end
+
+            -- Reduce torque after half-life
+            if not Handler:isLimited() and engine < 500 then
+                Handler:setLimited(true)
+
+                CreateThread(function()
+                    while cache.vehicle == vehicle and cache.seat == -1 do
+                        local engineLevel = Handler:getData('engine')
+                        if engineLevel >= 500 then break end
+
+                        SetVehicleCheatPowerIncrease(vehicle, (engineLevel + 500) / 1100)
+                        Wait(1)
+                    end
+
+                    Handler:setLimited(false)
+                end)
+            end
+
+            -- Prevent rotation controls while flipped/airborne
+            if Settings.regulated[class] and not Settings.exclusions[model] then
+                local roll, airborne = 0.0, false
+
+                if speed < 2.0 then
+                    roll = GetEntityRoll(vehicle)
+                else
+                    airborne = IsEntityInAir(vehicle)
+                end
+
+                if (roll > 75.0 or roll < -75.0) or airborne then
+                    if Handler:canControl() then
+                        Handler:setControl(false)
+
+                        CreateThread(function()
+                            while not Handler:canControl() and cache.seat == -1 do
+                                DisableControlAction(2, 59, true) -- Disable left/right
+                                DisableControlAction(2, 60, true) -- Disable up/down
+                                Wait(1)
+                            end
+
+                            if not Handler:canControl() then Handler:setControl(true) end
+                        end)
+                    end
+                else
+                    if not Handler:canControl() then Handler:setControl(true) end
+                end
+            end
+
+            Wait(300)
+        end
+
+        Handler:setActive(false)
+
+        -- Retrigger thread if admin spawns a new vehicle while in one
+        if cache.vehicle and cache.seat == -1 then
+            startThread(cache.vehicle)
+        end
+    end)
+end
+
+CreateThread(function()
+    while true do
+        Wait(1000)
+        local vehicles = GetGamePool('CVehicle')
+        for i = 1, #vehicles do
+            local vehicle = vehicles[i]
+            if DoesEntityExist(vehicle) then
+                local engine = GetVehicleEngineHealth(vehicle)
+                local class = GetVehicleClass(vehicle)
+                -- Avoid running on non-motorized/air vehicles
+                if class ~= 13 and class ~= 21 and class ~= 16 and class ~= 15 and class ~= 14 then
+                    -- Engine is critically damaged and starts to burn
+                    if engine <= 150.0 then
+                        -- Turn off smoke if it was smoking, since it is now burning
+                        if smokingVehicles[vehicle] then
+                            StopParticleFxLooped(smokingVehicles[vehicle], 0)
+                            smokingVehicles[vehicle] = nil
+                        end
+
+                        if not burningVehicles[vehicle] then
+                            -- Prevent native petrol tank explosion so we control the timing
+                            SetVehicleCanEngineOperateOnFire(vehicle, true)
+                            SetDisableVehiclePetrolTankFires(vehicle, true)
+                            SetEntityProofs(vehicle, false, false, false, false, false, false, false, false)
+                            -- -100 triggers native fire without wrecking the car (allows entry)
+                            SetVehicleEngineHealth(vehicle, -100.0)
+
+                            RequestNamedPtfxAsset("core")
+                            while not HasNamedPtfxAssetLoaded("core") do Wait(10) end
+                            UseParticleFxAssetNextCall("core")
+                            local smokeFx = StartParticleFxLoopedOnEntity("veh_engine_smoke", vehicle, 0.0, 0.0, 0.5, 0.0, 0.0, 0.0, 10.0, false, false, false)
+
+                            burningVehicles[vehicle] = {
+                                startTime = GetGameTimer(),
+                                explosionTime = math.random(120000, 240000), -- Random between 2 and 4 minutes
+                                smoke = smokeFx,
+                                exploded = false
+                            }
+                        else
+                            local data = burningVehicles[vehicle]
+                            if not data.exploded then
+                                local elapsed = GetGameTimer() - data.startTime
+
+                                -- Keep engine at fire threshold (not wrecked state)
+                                SetVehicleEngineHealth(vehicle, -100.0)
+
+                                -- Random explosion after 2 to 4 minutes
+                                if elapsed >= data.explosionTime then
+                                    data.exploded = true
+                                    SetVehicleCanEngineOperateOnFire(vehicle, false)
+                                    SetDisableVehiclePetrolTankFires(vehicle, false)
+                                    if data.smoke then StopParticleFxLooped(data.smoke, 0) end
+                                    local coords2 = GetEntityCoords(vehicle)
+                                    AddExplosion(coords2.x, coords2.y, coords2.z, 2, 5.0, true, false, 1.0)
+                                    SetVehicleEngineHealth(vehicle, -4000.0)
+                                end
+                            end
+                        end
+                    -- Engine is damaged but not yet burning (smoke stage)
+                    elseif engine <= 400.0 and engine > 150.0 then
+                        if not smokingVehicles[vehicle] then
+                            RequestNamedPtfxAsset("core")
+                            while not HasNamedPtfxAssetLoaded("core") do Wait(10) end
+                            UseParticleFxAsset("core")
+                            -- Spawn 2 stacked thick smoke instances on entity (follows car)
+                            smokingVehicles[vehicle] = StartParticleFxLoopedOnEntity("veh_engine_smoke", vehicle, 0.0, 0.0, 0.5, 0.0, 0.0, 0.0, 7.0, false, false, false)
+                        end
+
+                        if burningVehicles[vehicle] then
+                            local data = burningVehicles[vehicle]
+                            SetVehicleCanEngineOperateOnFire(vehicle, false)
+                            SetDisableVehiclePetrolTankFires(vehicle, false)
+                            if data.smoke then StopParticleFxLooped(data.smoke, 0) end
+                            if data.smoke2 then StopParticleFxLooped(data.smoke2, 0) end
+                            if data.center then StopParticleFxLooped(data.center, 0) end
+                            if data.back then StopParticleFxLooped(data.back, 0) end
+                            burningVehicles[vehicle] = nil
+                        end
+                    -- Engine is healthy
+                    else
+                        if burningVehicles[vehicle] then
+                            local data = burningVehicles[vehicle]
+                            SetVehicleCanEngineOperateOnFire(vehicle, false)
+                            SetDisableVehiclePetrolTankFires(vehicle, false)
+                            burningVehicles[vehicle] = nil
+                        end
+                        if smokingVehicles[vehicle] then
+                            StopParticleFxLooped(smokingVehicles[vehicle], 0)
+                            smokingVehicles[vehicle] = nil
+                        end
+                    end
+                end
+            end
+        end
+
+        -- Cleanup nonexistent entities
+        for vehicle, fxData in pairs(burningVehicles) do
+            if not DoesEntityExist(vehicle) then
+                burningVehicles[vehicle] = nil
+            end
+        end
+        for vehicle, fx in pairs(smokingVehicles) do
+            if not DoesEntityExist(vehicle) then
+                StopParticleFxLooped(fx, 0)
+                smokingVehicles[vehicle] = nil
+            end
+        end
+    end
+end)
+
+---@param victim number
+---@param weapon number | string
+AddEventHandler('entityDamaged', function(victim, _, weapon, _)
+    if not Handler or not Handler:isActive() then return end
+    if victim ~= cache.vehicle then return end
+    if GetWeapontypeGroup(weapon) ~= 0 then return end
+    if Handler:getClass() == 14 then return end
+
+    -- Damage handler (skip if vehicle is already burning to preserve fire state)
+    if burningVehicles[cache.vehicle] then return end
+    local bodyDiff = Handler:getData('body') - GetVehicleBodyHealth(cache.vehicle)
+    if bodyDiff > 0 then
+
+        -- Calculate latest damage
+        local bodyDamage = bodyDiff * Settings.globalmultiplier * Settings.classmultiplier[Handler:getClass()]
+        local newEngine = GetVehicleEngineHealth(cache.vehicle) - bodyDamage
+
+        -- Update engine health
+        if newEngine > 0 and newEngine ~= Handler:getData('engine') then
+            SetVehicleEngineHealth(cache.vehicle, newEngine)
+        else
+            SetVehicleEngineHealth(cache.vehicle, 0.0)
+        end
+    end
+
+    -- Impact handler
+    local speedDiff = Handler:getData('speed') - (GetEntitySpeed(cache.vehicle) *  Units)
+    if speedDiff >= Settings.threshold.speed then
+
+        -- Handle wheel loss
+        if Settings.breaktire then
+            if bodyDiff >= Settings.threshold.health then
+                math.randomseed(GetGameTimer())
+                Handler:breakTire(cache.vehicle, math.random(0, 1))
+            end
+        end
+
+        -- Handle heavy impact (disable vehicle)
+        if speedDiff >= Settings.threshold.heavy then
+            SetVehicleUndriveable(cache.vehicle, true)
+            SetVehicleEngineHealth(cache.vehicle, 0.0)
+            SetVehicleEngineOn(cache.vehicle, false, true, false)
+        end
+    end
+end)
+
+---@param fixtype string
+---@return boolean | nil success
+lib.callback.register('vehiclehandler:basicfix', function(fixtype)
+    if not Handler then return end
+    return Handler:basicfix(fixtype)
+end)
+
+---@return boolean | nil success
+lib.callback.register('vehiclehandler:basicwash', function()
+    if not Handler then return end
+    return Handler:basicwash()
+end)
+
+---@return boolean | nil success
+lib.callback.register('vehiclehandler:adminfix', function()
+    if not Handler or not Handler:isActive() then return end
+    return Handler:adminfix()
+end)
+
+---@return boolean | nil success
+lib.callback.register('vehiclehandler:adminwash', function()
+    if not Handler or not Handler:isActive() then return end
+    return Handler:adminwash()
+end)
+
+---@param newlevel number
+---@return boolean | nil success
+lib.callback.register('vehiclehandler:adminfuel', function(newlevel)
+    if not Handler or not Handler:isActive() then return end
+    return Handler:adminfuel(newlevel)
+end)
+
+---@param seat number
+lib.onCache('seat', function(seat)
+    if seat == -1 then
+        startThread(cache.vehicle)
+    end
+end)
+
+CreateThread(function()
+    Handler = Handler:new()
+
+    if cache.seat == -1 then
+        startThread(cache.vehicle)
+    end
+end)

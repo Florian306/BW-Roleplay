@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Street Deal Negotiation</title>
+    <!-- Outfit & FontAwesome -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="negotiation-container">
+        <!-- Header -->
+        <div class="deal-header">
+            <i class="fa-solid fa-handshake-simple deal-icon"></i>
+            <div class="deal-title-wrapper">
+                <h2>Straßengeschäft</h2>
+                <p>Verhandle den Drogenpreis mit dem Kunden</p>
+            </div>
+        </div>
+
+        <!-- Content -->
+        <div class="deal-content">
+            <!-- Left Info Panel -->
+            <div class="info-panel">
+                <div class="info-group">
+                    <span class="info-label"><i class="fa-solid fa-cannabis"></i> Produkt</span>
+                    <span id="drug-name" class="info-value">Amnesia Weed</span>
+                </div>
+                <div class="info-group">
+                    <span class="info-label"><i class="fa-solid fa-weight-hanging"></i> Menge</span>
+                    <span id="drug-amount" class="info-value">5g</span>
+                </div>
+                <div class="info-group">
+                    <span class="info-label"><i class="fa-solid fa-coins"></i> Marktpreis</span>
+                    <span id="market-price" class="info-value">540 €/g</span>
+                </div>
+            </div>
+
+            <!-- Right Slider & Chance Panel -->
+            <div class="negotiate-panel">
+                <div class="price-input-wrapper">
+                    <div class="price-header">
+                        <span>Preis pro Gramm</span>
+                        <span id="price-per-gram-display">540 €</span>
+                    </div>
+                    <input type="range" id="price-slider" min="1" max="1500" value="540">
+                </div>
+
+                <div class="stats-row">
+                    <div class="stat-card">
+                        <span class="stat-label">Gesamtsumme</span>
+                        <span id="total-price-display" class="stat-value">2.700 €</span>
+                    </div>
+                    
+                    <div class="stat-card chance-card">
+                        <span class="stat-label">Zustimmungschance</span>
+                        <div class="chance-indicator-wrapper">
+                            <span id="chance-percentage" class="stat-value chance-high">100%</span>
+                            <div class="chance-bar-container">
+                                <div id="chance-bar" class="chance-bar-fill chance-high-bg" style="width: 100%"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer Actions -->
+        <div class="deal-footer">
+            <button id="cancel-btn" class="btn btn-secondary">
+                <i class="fa-solid fa-ban"></i> Ablehnen <span class="key-hint">ESC</span>
+            </button>
+            <button id="offer-btn" class="btn btn-primary">
+                <i class="fa-solid fa-check"></i> Deal anbieten <span class="key-hint">ENTER</span>
+            </button>
+        </div>
+    </div>
+
+    <div id="delivery-container" style="display: none;">
+        <!-- Header -->
+        <div class="deal-header">
+            <i class="fa-solid fa-truck-ramp-box deal-icon"></i>
+            <div class="deal-title-wrapper">
+                <h2>Großlieferung</h2>
+                <p>Übergebe die Ware an den Abnehmer</p>
+            </div>
+        </div>
+
+        <!-- Content -->
+        <div class="deal-content">
+            <!-- Left Info Panel -->
+            <div class="info-panel">
+                <div class="info-group">
+                    <span class="info-label"><i class="fa-solid fa-box"></i> Produkt</span>
+                    <span id="del-drug-name" class="info-value">-</span>
+                </div>
+                <div class="info-group">
+                    <span class="info-label"><i class="fa-solid fa-list-check"></i> Anforderung</span>
+                    <span id="del-required" class="info-value">0 / 0</span>
+                </div>
+                <div class="info-group">
+                    <span class="info-label"><i class="fa-solid fa-clock"></i> Zeit</span>
+                    <span id="del-time" class="info-value">-</span>
+                </div>
+                <div class="info-group">
+                    <span class="info-label"><i class="fa-solid fa-wallet"></i> Gesamtbelohnung</span>
+                    <span id="del-reward" class="info-value">-</span>
+                </div>
+            </div>
+
+            <!-- Right Slider -->
+            <div class="negotiate-panel">
+                <div class="price-input-wrapper">
+                    <div class="price-header">
+                        <span>Abgabemenge</span>
+                        <span id="del-amount-display">0</span>
+                    </div>
+                    <input type="range" id="del-slider" min="1" max="100" value="1">
+                </div>
+
+                <div class="stats-row">
+                    <div class="stat-card" style="width: 100%;">
+                        <span class="stat-label">Fortschritt nach Abgabe</span>
+                        <div class="chance-indicator-wrapper">
+                            <div class="chance-bar-container" style="width: 100%;">
+                                <div id="del-progress-bar" class="chance-bar-fill chance-high-bg" style="width: 0%"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer Actions -->
+        <div class="deal-footer">
+            <button id="del-cancel-btn" class="btn btn-secondary">
+                <i class="fa-solid fa-ban"></i> Abbrechen <span class="key-hint">ESC</span>
+            </button>
+            <button id="del-submit-btn" class="btn btn-primary">
+                <i class="fa-solid fa-check"></i> Ware übergeben <span class="key-hint">ENTER</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Crack Stove / Cooker UI -->
+    <div id="stove-container" style="display: none;">
+
+        <!-- Dashboard Header -->
+        <div class="stove-header">
+            <div class="stove-header-left">
+                <div class="stove-logo-icon"><i class="fa-solid fa-flask-vial"></i></div>
+                <div>
+                    <div class="stove-title">CRACK-REAKTOR</div>
+                    <div class="stove-subtitle" id="stove-status-text">SYSTEM OFFLINE</div>
+                </div>
+            </div>
+            
+            <!-- Dual Telemetry Gauges -->
+            <div class="stove-gauges">
+                <div class="gauge-box">
+                    <span class="gauge-lbl"><i class="fa-solid fa-temperature-high"></i> TEMP</span>
+                    <div class="gauge-num"><span id="stove-temp-value">20</span><small>°C</small></div>
+                </div>
+                <div class="gauge-box">
+                    <span class="gauge-lbl"><i class="fa-solid fa-gauge"></i> DRUCK</span>
+                    <div class="gauge-num"><span id="pressure-val-num">0</span><small>PSI</small></div>
+                </div>
+                <div class="stove-status-indicator" id="stove-status-dot"></div>
+            </div>
+        </div>
+
+        <!-- Main Body: Split into Oven Reactor (Left) & Ingredient Station (Right) -->
+        <div class="stove-main-grid">
+
+            <!-- LEFT: 3D Oven Chamber & Progress -->
+            <div class="stove-col oven-col">
+                <div class="oven-shell">
+                    <div class="oven-inner" id="oven-chamber-box">
+                        <div class="oven-grill" id="oven-coils">
+                            <div class="grill-bar"></div>
+                            <div class="grill-bar"></div>
+                            <div class="grill-bar"></div>
+                        </div>
+                        <div class="oven-pot" id="oven-pot-visual" style="display:none;">
+                            <i class="fa-solid fa-dumpster-fire"></i>
+                        </div>
+                    </div>
+                    <!-- Klappe (Door) -->
+                    <div class="oven-door-panel door-closed" id="oven-door-hatch">
+                        <div class="door-window-frame">
+                            <div class="door-window-glass" id="door-window-glass"></div>
+                        </div>
+                        <div class="door-grip"></div>
+                    </div>
+                </div>
+
+                <!-- Dual Status Bars: Temperature & Pressure -->
+                <div class="dual-bars-wrapper">
+                    <div class="bar-group">
+                        <span class="bar-label">HITZE</span>
+                        <div class="temp-track">
+                            <div class="temp-track-fill" id="stove-temp-bar"></div>
+                        </div>
+                    </div>
+                    <div class="bar-group">
+                        <span class="bar-label">DRUCK</span>
+                        <div class="pressure-track">
+                            <div id="pressure-bar" class="pressure-fill"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- RIGHT: Controls & Ingredients -->
+            <div class="stove-col controls-col">
+                
+                <!-- Heat Presets Grid -->
+                <div class="section-box">
+                    <div class="section-title"><i class="fa-solid fa-fire"></i> LEISTUNGSSTUFE (<span id="stove-heat-display">0%</span>)</div>
+                    <div class="heat-preset-grid">
+                        <button class="preset-key active" data-heat="0" id="preset-0">OFF</button>
+                        <button class="preset-key" data-heat="40" id="preset-40">LOW</button>
+                        <button class="preset-key" data-heat="65" id="preset-65">MID</button>
+                        <button class="preset-key" data-heat="100" id="preset-100">MAX</button>
+                    </div>
+                </div>
+
+                <!-- Ingredients Selection -->
+                <div class="section-box">
+                    <div class="section-title"><i class="fa-solid fa-boxes-stacked"></i> MISCHUNG</div>
+                    <div class="ingredient-grid">
+                        <div class="ingredient-card">
+                            <span class="ing-name coke-color"><i class="fa-solid fa-cannabis"></i> KOKAIN</span>
+                            <div class="ing-stepper">
+                                <button class="step-key" id="coke-minus-btn" disabled>-</button>
+                                <span id="coke-amount-display" class="ing-val">2g</span>
+                                <button class="step-key" id="coke-plus-btn" disabled>+</button>
+                            </div>
+                        </div>
+                        <div class="ingredient-card">
+                            <span class="ing-name soda-color"><i class="fa-solid fa-flask"></i> NATRON</span>
+                            <div class="ing-stepper">
+                                <button class="step-key" id="soda-minus-btn" disabled>-</button>
+                                <span id="soda-amount-display" class="ing-val">1g</span>
+                                <button class="step-key" id="soda-plus-btn" disabled>+</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Progress Bar -->
+                <div class="cook-prog-section">
+                    <div class="prog-header">
+                        <span><i class="fa-solid fa-spinner fa-spin" id="cook-spinner" style="display:none;"></i> FORTSCHRITT</span>
+                        <span id="stove-cook-progress-text">0%</span>
+                    </div>
+                    <div class="prog-track">
+                        <div id="stove-cook-progress-bar" class="prog-fill"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ACTION CONTROL HUB (Bottom Bar) -->
+        <div class="stove-action-hub">
+            <button id="stove-power-btn" class="hub-btn hub-power" title="Hauptschalter Power">
+                <i class="fa-solid fa-power-off"></i>
+                <span>POWER</span>
+            </button>
+            <button id="oven-door-btn" class="hub-btn hub-door" disabled title="Ofenklappe">
+                <i class="fa-solid fa-door-closed" id="door-icon"></i>
+                <span>KLAPPE</span>
+            </button>
+            <button id="valve-btn" class="hub-btn hub-valve" disabled title="Druck ablassen">
+                <i class="fa-solid fa-wind"></i>
+                <span>ENTLÜFTEN</span>
+            </button>
+            <button id="cool-btn" class="hub-btn hub-cool" disabled title="Kühlmittel einspritzen (-40°C)">
+                <i class="fa-solid fa-droplet"></i>
+                <span>KÜHLEN</span>
+            </button>
+            <button id="stir-btn" class="hub-btn hub-stir" disabled title="Umrühren">
+                <i class="fa-solid fa-rotate-right" id="stir-icon"></i>
+                <span>RÜHREN</span>
+            </button>
+            <button id="catalyst-btn" class="hub-btn hub-catalyst" disabled title="Katalysator Boost (+15% Fortschritt)">
+                <i class="fa-solid fa-flask-pulse"></i>
+                <span>BOOST</span>
+            </button>
+            <button id="stove-add-ingredients-btn" class="hub-btn hub-cook" disabled title="Kochen">
+                <i class="fa-solid fa-fire-flame-curved"></i>
+                <span>KOCHEN</span>
+            </button>
+            <button id="emergency-btn" class="hub-btn hub-emergency" title="NOT-AUS">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+                <span>NOT-AUS</span>
+            </button>
+        </div>
+
+        <!-- Footer -->
+        <div class="stove-footer">
+            <button id="stove-cancel-btn" class="footer-btn cancel-btn">
+                <i class="fa-solid fa-xmark"></i> Abbrechen
+            </button>
+            <button id="stove-finish-btn" class="footer-btn finish-btn" disabled>
+                <i class="fa-solid fa-box-open"></i> Entnehmen
+            </button>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

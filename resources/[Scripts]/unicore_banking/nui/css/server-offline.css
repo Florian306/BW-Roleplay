@@ -1,0 +1,79 @@
+/* ============================================================================
+   Bank Server Offline Screen
+   ============================================================================ */
+
+.server-offline-screen {
+    text-align: center;
+    padding: 40px 20px;
+}
+
+.offline-icon {
+    margin-bottom: 24px;
+    animation: pulse 2s ease-in-out infinite;
+}
+
+@keyframes pulse {
+
+    0%,
+    100% {
+        opacity: 1;
+        transform: scale(1);
+    }
+
+    50% {
+        opacity: 0.7;
+        transform: scale(1.05);
+    }
+}
+
+.offline-title {
+    font-size: 28px;
+    font-weight: 800;
+    margin-bottom: 16px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.offline-message {
+    font-size: 16px;
+    color: rgba(255, 255, 255, 0.8);
+    margin-bottom: 32px;
+    line-height: 1.6;
+}
+
+.offline-details {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 12px;
+    padding: 20px;
+    margin-top: 24px;
+}
+
+.offline-reason,
+.offline-since,
+.offline-duration {
+    font-size: 14px;
+    color: rgba(255, 255, 255, 0.7);
+    margin: 8px 0;
+}
+
+.offline-reason {
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.9);
+}
+
+.offline-duration {
+    color: #F59E0B;
+    font-weight: 600;
+    margin-top: 12px;
+}
+
+/* Hide secondary cancel button on offline modal */
+.modal-btn-secondary {
+    display: none !important;
+}
+
+/* Center the primary button */
+.modal-footer {
+    justify-content: center !important;
+}

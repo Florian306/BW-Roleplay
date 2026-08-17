@@ -1,0 +1,331 @@
+/* ============================================================================
+   ATM TYCOON MANAGEMENT UI - PREMIUM CENTERED DESIGN
+   (No backdrop-filter - FiveM compatible)
+   ============================================================================ */
+
+#atmTycoonUI {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%) scale(0.92);
+    width: 820px;
+    max-width: 92vw;
+    /* No fixed height - auto height based on content */
+    background: linear-gradient(145deg, rgba(18, 18, 24, 0.97) 0%, rgba(14, 14, 20, 0.98) 100%);
+    border: 1px solid rgba(108, 93, 211, 0.35);
+    border-radius: 24px;
+    box-shadow:
+        0 40px 100px rgba(0, 0, 0, 0.7),
+        0 0 0 1px rgba(255, 255, 255, 0.04),
+        inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    z-index: 10001;
+    display: none;
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+    overflow: hidden;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+/* Subtle top glow */
+#atmTycoonUI::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 220px;
+    background: radial-gradient(ellipse at 40% 0%, rgba(16, 185, 129, 0.12) 0%, rgba(108, 93, 211, 0.06) 50%, transparent 80%);
+    pointer-events: none;
+    z-index: 0;
+}
+
+#atmTycoonUI.active {
+    display: flex;
+    opacity: 1;
+    pointer-events: auto;
+    transform: translate(-50%, -50%) scale(1);
+}
+
+/* ---- Sidebar ---- */
+#atmTycoonUI .atm-sidebar {
+    width: 230px;
+    flex-shrink: 0;
+    background: linear-gradient(180deg, rgba(10, 10, 14, 0.7) 0%, rgba(8, 8, 11, 0.85) 100%);
+    border-right: 1px solid rgba(255, 255, 255, 0.06);
+    padding: 36px 28px;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    z-index: 1;
+}
+
+#atmTycoonUI .atm-logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 40px;
+    padding-bottom: 28px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+#atmTycoonUI .atm-logo-icon {
+    width: 40px;
+    height: 40px;
+    background: linear-gradient(135deg, rgba(16, 185, 129, 0.25) 0%, rgba(5, 150, 105, 0.2) 100%);
+    border: 1px solid rgba(16, 185, 129, 0.4);
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #10B981;
+    font-size: 18px;
+}
+
+#atmTycoonUI .atm-logo-text {
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 2.5px;
+    color: rgba(255, 255, 255, 0.45);
+    line-height: 1.3;
+}
+
+#atmTycoonUI .atm-nav-item {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 18px;
+    border-radius: 14px;
+    font-size: 14px;
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.55);
+    cursor: pointer;
+    transition: all 0.2s ease;
+    margin-bottom: 6px;
+}
+
+#atmTycoonUI .atm-nav-item.active {
+    background: linear-gradient(135deg, rgba(16, 185, 129, 0.18) 0%, rgba(16, 185, 129, 0.08) 100%);
+    color: #10B981;
+    border: 1px solid rgba(16, 185, 129, 0.3);
+}
+
+#atmTycoonUI .atm-nav-item i {
+    width: 20px;
+    text-align: center;
+    font-size: 16px;
+}
+
+/* ---- Main Content ---- */
+#atmTycoonUI .atm-content {
+    flex: 1;
+    padding: 36px 40px;
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+}
+
+#atmTycoonUI .atm-close-btn {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    color: rgba(255, 255, 255, 0.5);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-size: 15px;
+    transition: all 0.2s ease;
+    z-index: 10;
+}
+
+#atmTycoonUI .atm-close-btn:hover {
+    background: rgba(239, 68, 68, 0.15);
+    border-color: rgba(239, 68, 68, 0.3);
+    color: #ef4444;
+    transform: rotate(90deg);
+}
+
+#atmTycoonUI .atm-page-header {
+    margin-bottom: 28px;
+}
+
+#atmTycoonUI .atm-page-header h2 {
+    font-size: 28px;
+    font-weight: 800;
+    color: #fff;
+    margin: 0 0 6px 0;
+    background: linear-gradient(135deg, #fff 0%, rgba(255, 255, 255, 0.75) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+#atmTycoonUI .atm-page-header p {
+    font-size: 13px;
+    font-weight: 500;
+    color: rgba(255, 255, 255, 0.45);
+    margin: 0;
+}
+
+/* ---- Stats Grid ---- */
+#atmTycoonUI .atm-stats-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 28px;
+}
+
+#atmTycoonUI .atm-stat-card {
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    border-radius: 16px;
+    padding: 22px 24px;
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.2s;
+}
+
+#atmTycoonUI .atm-stat-card:hover {
+    border-color: rgba(255, 255, 255, 0.14);
+}
+
+#atmTycoonUI .atm-stat-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 2px;
+    border-radius: 16px 16px 0 0;
+}
+
+#atmTycoonUI .atm-stat-card.green::before {
+    background: linear-gradient(90deg, #10B981, #059669);
+}
+
+#atmTycoonUI .atm-stat-card.purple::before {
+    background: linear-gradient(90deg, #6C5DD3, #8B5CF6);
+}
+
+#atmTycoonUI .atm-stat-label {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    color: rgba(255, 255, 255, 0.4);
+    margin-bottom: 10px;
+}
+
+#atmTycoonUI .atm-stat-value {
+    font-size: 30px;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+}
+
+#atmTycoonUI .atm-stat-value.green {
+    color: #10B981;
+}
+
+#atmTycoonUI .atm-stat-value.purple {
+    color: #8B5CF6;
+}
+
+#atmTycoonUI .atm-stat-icon {
+    position: absolute;
+    right: 20px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 36px;
+    opacity: 0.06;
+}
+
+/* ---- Action Buttons ---- */
+#atmTycoonUI .atm-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 12px;
+}
+
+#atmTycoonUI .atm-action-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 16px 10px;
+    border-radius: 14px;
+    border: none;
+    font-size: 14px;
+    font-weight: 700;
+    font-family: 'Inter', sans-serif;
+    cursor: pointer;
+    transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+    overflow: hidden;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+#atmTycoonUI .atm-action-btn::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.12) 0%, transparent 100%);
+    opacity: 0;
+    transition: opacity 0.2s;
+}
+
+#atmTycoonUI .atm-action-btn:hover::before {
+    opacity: 1;
+}
+
+#atmTycoonUI .atm-action-btn:hover {
+    transform: translateY(-3px);
+}
+
+#atmTycoonUI .atm-action-btn:active {
+    transform: translateY(-1px);
+}
+
+#atmTycoonUI .atm-action-btn.fill {
+    background: linear-gradient(135deg, #10B981 0%, #059669 100%);
+    color: #fff;
+    box-shadow: 0 8px 24px rgba(16, 185, 129, 0.35);
+}
+
+#atmTycoonUI .atm-action-btn.fill:hover {
+    box-shadow: 0 12px 32px rgba(16, 185, 129, 0.5);
+}
+
+#atmTycoonUI .atm-action-btn.withdraw {
+    background: rgba(255, 255, 255, 0.07);
+    color: rgba(255, 255, 255, 0.85);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+#atmTycoonUI .atm-action-btn.withdraw:hover {
+    background: rgba(255, 255, 255, 0.12);
+    border-color: rgba(255, 255, 255, 0.2);
+    color: #fff;
+}
+
+#atmTycoonUI .atm-action-btn.fee {
+    background: linear-gradient(135deg, #F59E0B 0%, #D97706 100%);
+    color: #fff;
+    box-shadow: 0 8px 24px rgba(245, 158, 11, 0.3);
+}
+
+#atmTycoonUI .atm-action-btn.fee:hover {
+    box-shadow: 0 12px 32px rgba(245, 158, 11, 0.45);
+}
+
+#atmTycoonUI .atm-action-btn i {
+    font-size: 16px;
+}
