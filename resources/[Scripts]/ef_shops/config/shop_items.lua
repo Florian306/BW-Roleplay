@@ -38,6 +38,7 @@ local ITEMS = {
 		{ name = 'cleaningkit', price = 25, defaultStock = 100, category = 'Werkzeuge' },
 		{ name = 'repairkit', price = 250, defaultStock = 50, category = 'Werkzeuge' },
 		{ name = 'tirekit', price = 250, defaultStock = 50, category = 'Werkzeuge' },
+		{ name = 'carjack', price = 100, defaultStock = 20, category = 'Werkzeuge' },
 		{ name = 'advancedrepairkit', price = 500, defaultStock = 20, category = 'Werkzeuge' },
 		{ name = 'binoculars', price = 50, defaultStock = 10, category = 'Werkzeuge' },
 		{ name = 'bottle', price = 5, defaultStock = 200, category = 'Werkzeuge' },

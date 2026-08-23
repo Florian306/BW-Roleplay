@@ -337,6 +337,14 @@ return {
             event = 'bw_spray:useRemover'
         }
     },
+    
+    ['carjack'] = {
+        label = 'Wagenheber',
+        weight = 2500,
+        stack = false,
+        close = true,
+        description = 'Ein hydraulischer Wagenheber. Wird benötigt, um Reifen zu wechseln.',
+    },
 
     ['weaponlicense'] = {
         label = 'Waffenschein',
@@ -416,7 +424,7 @@ return {
         label = 'Ersatzreifen',
         weight = 10000,
         description = 'Ein Notrad, um einen platten Reifen zu ersetzen. Nur bis 80 km/h zugelassen.',
-        client = {
+        server = {
             export = 'bw_repairkits.tirekit'
         },
     },

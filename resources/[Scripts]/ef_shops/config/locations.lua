@@ -167,10 +167,7 @@ return {
 			rewardMin = 500,
 			rewardMax = 1500,
 		},
-		openHours = {
-			open = 8, -- 08:00 Uhr
-			close = 20, -- 20:00 Uhr
-		},
+
 		coords = {
 			vector4(46.52, -1749.55, 29.64, 50.82),
 			vector4(2745.87, 3468.98, 55.67, 247.08),

@@ -173,7 +173,7 @@ brokenParts.forEach(part => {
 // ---------------------------
 // Phase 2: Screws
 // ---------------------------
-const screws = document.querySelectorAll('.screw');
+const screws = document.querySelectorAll('#phase-screws .screw');
 const screwdriver = document.getElementById('screwdriver');
 let activeScrew = null;
 const screwsData = Array.from(screws).map(el => ({

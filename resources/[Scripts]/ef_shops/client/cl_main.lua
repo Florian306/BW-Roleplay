@@ -54,8 +54,8 @@ local function openShop(data)
 	:: continue ::
 
 	local isSunday = lib.callback.await("EF-Shops:Server:IsSunday", false)
-	if isSunday and data.type ~= "gasstation" then
-		lib.notify({ title = "Ruhetag", description = "Dieser Shop hat sonntags geschlossen. Nur Tankstellen haben geöffnet.", type = "error" })
+	if isSunday and data.type ~= "gasstation" and data.type ~= "hardware" then
+		lib.notify({ title = "Ruhetag", description = "Dieser Shop hat sonntags geschlossen. Nur Tankstellen und Baumärkte haben geöffnet.", type = "error" })
 		return
 	end
 

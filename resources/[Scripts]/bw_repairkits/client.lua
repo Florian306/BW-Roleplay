@@ -104,23 +104,28 @@ end)
 local spareTires = {}
 
 local function getClosestBurstTire(vehicle, coords)
-    local minDistance = 2.0
+    local minDistance = 3.0
     local closestTire = nil
     
     local tireBones = {
-        [0] = 'wheel_lf',
-        [1] = 'wheel_rf',
-        [2] = 'wheel_lm1',
-        [3] = 'wheel_rm1',
-        [4] = 'wheel_lr',
-        [5] = 'wheel_rr',
-        [45] = 'wheel_lm2',
-        [47] = 'wheel_rm2'
+        [0] = {'wheel_lf', 'wheel_f'},
+        [1] = {'wheel_rf'},
+        [2] = {'wheel_lm1'},
+        [3] = {'wheel_rm1'},
+        [4] = {'wheel_lr', 'wheel_r'},
+        [5] = {'wheel_rr'},
+        [45] = {'wheel_lm2'},
+        [47] = {'wheel_rm2'}
     }
 
-    for idx, boneName in pairs(tireBones) do
-        if IsVehicleTyreBurst(vehicle, idx, false) then
-            local boneIdx = GetEntityBoneIndexByName(vehicle, boneName)
+    for idx, bones in pairs(tireBones) do
+        if IsVehicleTyreBurst(vehicle, idx, false) or IsVehicleTyreBurst(vehicle, idx, true) then
+            local boneIdx = -1
+            for _, boneName in ipairs(bones) do
+                boneIdx = GetEntityBoneIndexByName(vehicle, boneName)
+                if boneIdx ~= -1 then break end
+            end
+            
             if boneIdx ~= -1 then
                 local bonePos = GetWorldPositionOfEntityBone(vehicle, boneIdx)
                 local dist = #(coords - bonePos)
@@ -132,18 +137,33 @@ local function getClosestBurstTire(vehicle, coords)
         end
     end
 
+    -- Fallback: If we couldn't find a bone but a tire is burst, just return the first burst tire we find
+    if not closestTire then
+        for idx, _ in pairs(tireBones) do
+            if IsVehicleTyreBurst(vehicle, idx, false) or IsVehicleTyreBurst(vehicle, idx, true) then
+                closestTire = idx
+                break
+            end
+        end
+    end
+
     return closestTire
 end
 
-lib.callback.register('bw_repairkits:client:useTireKit', function(itemType)
-    local ped = cache.ped
-    if not ped then return false end
+lib.callback.register('bw_repairkits:client:useTireKit', function(item)
+    local hasJack = exports.ox_inventory:Search('count', 'carjack')
+    if hasJack == 0 then
+        lib.notify({ title = 'Fehlendes Werkzeug', description = 'Du brauchst einen Wagenheber, um das Auto anzuheben!', type = 'error' })
+        return false
+    end
 
+    local ped = cache.ped
     local coords = GetEntityCoords(ped)
-    local vehicle = lib.getClosestVehicle(coords, 3.0, false)
-    if not vehicle or vehicle == 0 then
+    local vehicle = GetClosestVehicle(coords.x, coords.y, coords.z, 5.0, 0, 71)
+
+    if vehicle == 0 then
         lib.notify({ title = 'Reifenwechsel', description = 'Kein Fahrzeug in der Nähe!', type = 'error' })
-        return false 
+        return false
     end
 
     local burstTire = getClosestBurstTire(vehicle, coords)
@@ -154,10 +174,31 @@ lib.callback.register('bw_repairkits:client:useTireKit', function(itemType)
 
     LocalPlayer.state:set("inv_busy", true, true)
     
-    local tireBone = ({[0] = 'wheel_lf', [1] = 'wheel_rf', [2] = 'wheel_lm1', [3] = 'wheel_rm1', [4] = 'wheel_lr', [5] = 'wheel_rr', [45] = 'wheel_lm2', [47] = 'wheel_rm2'})[burstTire]
-    local boneIdx = GetEntityBoneIndexByName(vehicle, tireBone)
-    local bonePos = GetWorldPositionOfEntityBone(vehicle, boneIdx)
-    TaskTurnPedToFaceCoord(ped, bonePos.x, bonePos.y, bonePos.z, 1000)
+    local tireBones = {
+        [0] = {'wheel_lf', 'wheel_f'},
+        [1] = {'wheel_rf'},
+        [2] = {'wheel_lm1'},
+        [3] = {'wheel_rm1'},
+        [4] = {'wheel_lr', 'wheel_r'},
+        [5] = {'wheel_rr'},
+        [45] = {'wheel_lm2'},
+        [47] = {'wheel_rm2'}
+    }
+    
+    local boneIdx = -1
+    if tireBones[burstTire] then
+        for _, boneName in ipairs(tireBones[burstTire]) do
+            boneIdx = GetEntityBoneIndexByName(vehicle, boneName)
+            if boneIdx ~= -1 then break end
+        end
+    end
+    
+    if boneIdx ~= -1 then
+        local bonePos = GetWorldPositionOfEntityBone(vehicle, boneIdx)
+        TaskTurnPedToFaceCoord(ped, bonePos.x, bonePos.y, bonePos.z, 1000)
+    else
+        TaskTurnPedToFaceEntity(ped, vehicle, 1000)
+    end
     Wait(1000)
 
     lib.requestAnimDict('anim@amb@clubhouse@tutorial@bkr_tut_ig3@', 1000)
@@ -173,12 +214,80 @@ lib.callback.register('bw_repairkits:client:useTireKit', function(itemType)
     local success = Citizen.Await(activeRepairPromise)
 
     ClearPedTasks(ped)
+    FreezeEntityPosition(vehicle, false)
 
     if success then
-        SetVehicleTyreFixed(vehicle, burstTire)
+        if not NetworkHasControlOfEntity(vehicle) then
+            NetworkRequestControlOfEntity(vehicle)
+            local timeout = 2000
+            while not NetworkHasControlOfEntity(vehicle) and timeout > 0 do
+                Wait(100)
+                timeout = timeout - 100
+            end
+        end
+
+        -- Save current states
+        local engineHealth = GetVehicleEngineHealth(vehicle)
+        local bodyHealth = GetVehicleBodyHealth(vehicle)
+        local fuelLevel = GetVehicleFuelLevel(vehicle)
         
-        if not spareTires[vehicle] then spareTires[vehicle] = {} end
-        spareTires[vehicle][burstTire] = true
+        -- Save other burst tires
+        local brokenTires = {}
+        for i = 0, 7 do
+            if i ~= burstTire and IsVehicleTyreBurst(vehicle, i, false) then
+                brokenTires[i] = IsVehicleTyreBurst(vehicle, i, true)
+            end
+        end
+        for i = 45, 47 do
+            if i ~= burstTire and IsVehicleTyreBurst(vehicle, i, false) then
+                brokenTires[i] = IsVehicleTyreBurst(vehicle, i, true)
+            end
+        end
+
+        -- Save broken windows
+        local brokenWindows = {}
+        for i = 0, 13 do
+            if not IsVehicleWindowIntact(vehicle, i) then
+                brokenWindows[i] = true
+            end
+        end
+
+        -- Save missing doors
+        local missingDoors = {}
+        for i = 0, 7 do
+            if IsVehicleDoorDamaged(vehicle, i) then
+                missingDoors[i] = true
+            end
+        end
+
+        SetVehicleFixed(vehicle)
+        
+        -- Restore states
+        SetVehicleEngineHealth(vehicle, engineHealth)
+        SetVehicleBodyHealth(vehicle, bodyHealth)
+        SetVehicleFuelLevel(vehicle, fuelLevel)
+
+        -- Re-burst other tires
+        for i, completely in pairs(brokenTires) do
+            SetVehicleTyreBurst(vehicle, i, completely, 1000.0)
+        end
+
+        -- Smash windows again
+        for i, _ in pairs(brokenWindows) do
+            SmashVehicleWindow(vehicle, i)
+        end
+
+        -- Break doors again
+        for i, _ in pairs(missingDoors) do
+            SetVehicleDoorBroken(vehicle, i, true)
+        end
+        
+        local plate = GetVehicleNumberPlateText(vehicle)
+        if plate then
+            plate = string.match(plate, "^%s*(.-)%s*$")
+            if not spareTires[plate] then spareTires[plate] = {} end
+            spareTires[plate][burstTire] = true
+        end
         
         lib.notify({ title = 'Reifen gewechselt', description = 'Notrad montiert! Fahr nicht schneller als 80 km/h!', type = 'success' })
     end
@@ -222,16 +331,20 @@ CreateThread(function()
         if ped then
             local vehicle = GetVehiclePedIsIn(ped, false)
             if vehicle ~= 0 and GetPedInVehicleSeat(vehicle, -1) == ped then
-                if spareTires[vehicle] then
-                    for tireIdx, hasSpare in pairs(spareTires[vehicle]) do
-                        if hasSpare then
-                            sleep = 100
-                            -- 22.2 m/s = approx 80 km/h
-                            local speed = GetEntitySpeed(vehicle)
-                            if speed > 23.0 then
-                                SetVehicleTyreBurst(vehicle, tireIdx, true, 1000.0)
-                                spareTires[vehicle][tireIdx] = nil 
-                                lib.notify({ title = 'Reifen geplatzt', description = 'Du bist zu schnell mit dem Notrad gefahren!', type = 'error' })
+                local plate = GetVehicleNumberPlateText(vehicle)
+                if plate then
+                    plate = string.match(plate, "^%s*(.-)%s*$")
+                    if spareTires[plate] then
+                        for tireIdx, hasSpare in pairs(spareTires[plate]) do
+                            if hasSpare then
+                                sleep = 100
+                                -- 22.0 m/s = approx 79 km/h
+                                local speed = GetEntitySpeed(vehicle)
+                                if speed > 22.0 then
+                                    SetVehicleTyreBurst(vehicle, tireIdx, true, 1000.0)
+                                    spareTires[plate][tireIdx] = nil 
+                                    lib.notify({ title = 'Reifen geplatzt', description = 'Du bist zu schnell mit dem Notrad gefahren!', type = 'error' })
+                                end
                             end
                         end
                     end
@@ -249,4 +362,74 @@ RegisterNUICallback('repairResult', function(data, cb)
         activeRepairPromise = nil
     end
     cb('ok')
+end)
+
+-- Realistischer Schaden beim Fahren auf der Felge
+CreateThread(function()
+    while true do
+        local sleep = 1000
+        local ped = cache.ped
+        if ped then
+            local vehicle = GetVehiclePedIsIn(ped, false)
+            if vehicle ~= 0 and GetPedInVehicleSeat(vehicle, -1) == ped then
+                local hasRim = false
+                
+                -- Check standard tires
+                for i = 0, 7 do
+                    if IsVehicleTyreBurst(vehicle, i, true) then
+                        hasRim = true
+                        break
+                    end
+                end
+                
+                -- Check additional tires
+                if not hasRim then
+                    for i = 45, 47 do
+                        if IsVehicleTyreBurst(vehicle, i, true) then
+                            hasRim = true
+                            break
+                        end
+                    end
+                end
+                
+                if hasRim then
+                    local speed = GetEntitySpeed(vehicle)
+                    -- If driving faster than ~18 km/h on a rim
+                    if speed > 5.0 then
+                        sleep = 2000
+                        
+                        -- Damage engine slightly
+                        local engineHealth = GetVehicleEngineHealth(vehicle)
+                        if engineHealth > 100.0 then
+                            SetVehicleEngineHealth(vehicle, engineHealth - math.random(10, 25))
+                        end
+                        
+                        -- Damage body
+                        local bodyHealth = GetVehicleBodyHealth(vehicle)
+                        if bodyHealth > 100.0 then
+                            SetVehicleBodyHealth(vehicle, bodyHealth - math.random(5, 15))
+                        end
+                        
+                        -- Stutter/Stall effect at higher speeds (random chance)
+                        if math.random(1, 100) <= 15 and speed > 10.0 then
+                            SetVehicleEngineOn(vehicle, false, true, true)
+                            Wait(800)
+                            SetVehicleEngineOn(vehicle, true, true, false)
+                            lib.notify({ title = 'Fahrzeugschaden', description = 'Deine Achse nimmt massiven Schaden!', type = 'warning' })
+                        end
+                        
+                        -- Axle snap event: If vehicle is already heavily damaged, chance to break axle
+                        if engineHealth < 300.0 and speed > 10.0 then
+                            if math.random(1, 100) <= 10 then
+                                SetVehicleEngineHealth(vehicle, -4000.0)
+                                SetVehicleUndriveable(vehicle, true)
+                                lib.notify({ title = 'Totalschaden', description = 'KRACK! Deine Achse ist gebrochen. Hier geht gar nichts mehr!', type = 'error' })
+                            end
+                        end
+                    end
+                end
+            end
+        end
+        Wait(sleep)
+    end
 end)
