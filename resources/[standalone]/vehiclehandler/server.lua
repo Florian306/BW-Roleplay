@@ -18,19 +18,19 @@ if GetResourceState('ox_inventory') == 'started' then
         end
     end)
 
-    exports('repairkit', function(event, item, inventory)
-        if event == 'usingItem' then
-            local success = lib.callback.await('vehiclehandler:basicfix', inventory.id, 'smallkit')
-            if success then return else return false end
-        end
-    end)
+--    exports('repairkit', function(event, item, inventory)
+--        if event == 'usingItem' then
+--            local success = lib.callback.await('vehiclehandler:basicfix', inventory.id, 'smallkit')
+--            if success then return else return false end
+--        end
+--    end)
 
-    exports('advancedrepairkit', function(event, item, inventory)
-        if event == 'usingItem' then
-            local success = lib.callback.await('vehiclehandler:basicfix', inventory.id, 'bigkit')
-            if success then return else return false end
-        end
-    end)
+--    exports('advancedrepairkit', function(event, item, inventory)
+--        if event == 'usingItem' then
+--            local success = lib.callback.await('vehiclehandler:basicfix', inventory.id, 'bigkit')
+--            if success then return else return false end
+--        end
+--    end)
 end
 
 lib.callback.register('vehiclehandler:sync', function()
