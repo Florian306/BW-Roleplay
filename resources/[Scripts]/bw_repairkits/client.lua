@@ -101,6 +101,93 @@ lib.callback.register('bw_repairkits:client:useRepairKit', function(itemType)
     return success
 end)
 
+local spareTires = {}
+
+local function getClosestBurstTire(vehicle, coords)
+    local minDistance = 2.0
+    local closestTire = nil
+    
+    local tireBones = {
+        [0] = 'wheel_lf',
+        [1] = 'wheel_rf',
+        [2] = 'wheel_lm1',
+        [3] = 'wheel_rm1',
+        [4] = 'wheel_lr',
+        [5] = 'wheel_rr',
+        [45] = 'wheel_lm2',
+        [47] = 'wheel_rm2'
+    }
+
+    for idx, boneName in pairs(tireBones) do
+        if IsVehicleTyreBurst(vehicle, idx, false) then
+            local boneIdx = GetEntityBoneIndexByName(vehicle, boneName)
+            if boneIdx ~= -1 then
+                local bonePos = GetWorldPositionOfEntityBone(vehicle, boneIdx)
+                local dist = #(coords - bonePos)
+                if dist < minDistance then
+                    minDistance = dist
+                    closestTire = idx
+                end
+            end
+        end
+    end
+
+    return closestTire
+end
+
+lib.callback.register('bw_repairkits:client:useTireKit', function(itemType)
+    local ped = cache.ped
+    if not ped then return false end
+
+    local coords = GetEntityCoords(ped)
+    local vehicle = lib.getClosestVehicle(coords, 3.0, false)
+    if not vehicle or vehicle == 0 then
+        lib.notify({ title = 'Reifenwechsel', description = 'Kein Fahrzeug in der Nähe!', type = 'error' })
+        return false 
+    end
+
+    local burstTire = getClosestBurstTire(vehicle, coords)
+    if not burstTire then
+        lib.notify({ title = 'Reifenwechsel', description = 'Du stehst an keinem kaputten Reifen!', type = 'error' })
+        return false
+    end
+
+    LocalPlayer.state:set("inv_busy", true, true)
+    
+    local tireBone = ({[0] = 'wheel_lf', [1] = 'wheel_rf', [2] = 'wheel_lm1', [3] = 'wheel_rm1', [4] = 'wheel_lr', [5] = 'wheel_rr', [45] = 'wheel_lm2', [47] = 'wheel_rm2'})[burstTire]
+    local boneIdx = GetEntityBoneIndexByName(vehicle, tireBone)
+    local bonePos = GetWorldPositionOfEntityBone(vehicle, boneIdx)
+    TaskTurnPedToFaceCoord(ped, bonePos.x, bonePos.y, bonePos.z, 1000)
+    Wait(1000)
+
+    lib.requestAnimDict('anim@amb@clubhouse@tutorial@bkr_tut_ig3@', 1000)
+    TaskPlayAnim(ped, 'anim@amb@clubhouse@tutorial@bkr_tut_ig3@', 'machinic_loop_mechandplayer', 8.0, -8.0, -1, 1, 0, false, false, false)
+
+    activeRepairPromise = promise.new()
+    SetNuiFocus(true, true)
+    SendNUIMessage({
+        action = 'startTireMinigame',
+        time = 45
+    })
+
+    local success = Citizen.Await(activeRepairPromise)
+
+    ClearPedTasks(ped)
+
+    if success then
+        SetVehicleTyreFixed(vehicle, burstTire)
+        
+        if not spareTires[vehicle] then spareTires[vehicle] = {} end
+        spareTires[vehicle][burstTire] = true
+        
+        lib.notify({ title = 'Reifen gewechselt', description = 'Notrad montiert! Fahr nicht schneller als 80 km/h!', type = 'success' })
+    end
+
+    LocalPlayer.state:set("inv_busy", false, true)
+
+    return success
+end)
+
 -- Dynamische Drosselung der Motorleistung basierend auf Engine Health
 CreateThread(function()
     while true do
@@ -120,6 +207,34 @@ CreateThread(function()
                     if multiplier < 0.1 then multiplier = 0.1 end
                     
                     SetVehicleEngineTorqueMultiplier(vehicle, multiplier)
+                end
+            end
+        end
+        Wait(sleep)
+    end
+end)
+
+-- Tire speed limit thread
+CreateThread(function()
+    while true do
+        local sleep = 1000
+        local ped = cache.ped
+        if ped then
+            local vehicle = GetVehiclePedIsIn(ped, false)
+            if vehicle ~= 0 and GetPedInVehicleSeat(vehicle, -1) == ped then
+                if spareTires[vehicle] then
+                    for tireIdx, hasSpare in pairs(spareTires[vehicle]) do
+                        if hasSpare then
+                            sleep = 100
+                            -- 22.2 m/s = approx 80 km/h
+                            local speed = GetEntitySpeed(vehicle)
+                            if speed > 23.0 then
+                                SetVehicleTyreBurst(vehicle, tireIdx, true, 1000.0)
+                                spareTires[vehicle][tireIdx] = nil 
+                                lib.notify({ title = 'Reifen geplatzt', description = 'Du bist zu schnell mit dem Notrad gefahren!', type = 'error' })
+                            end
+                        end
+                    end
                 end
             end
         end

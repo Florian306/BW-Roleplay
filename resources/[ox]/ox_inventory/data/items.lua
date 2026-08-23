@@ -410,7 +410,15 @@ return {
         consume = 1,
         server = {
             export = 'bw_repairkits.advancedrepairkit'
-        }
+        },
+    },
+    ['tirekit'] = {
+        label = 'Ersatzreifen',
+        weight = 10000,
+        description = 'Ein Notrad, um einen platten Reifen zu ersetzen. Nur bis 80 km/h zugelassen.',
+        client = {
+            export = 'bw_repairkits.tirekit'
+        },
     },
 
     ['diamond_ring'] = {

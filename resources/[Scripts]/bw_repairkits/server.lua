@@ -26,3 +26,14 @@ exports('advancedrepairkit', function(event, item, inventory)
         end
     end
 end)
+
+exports('tirekit', function(event, item, inventory)
+    if event == 'usingItem' then
+        local success = lib.callback.await('bw_repairkits:client:useTireKit', inventory.id, 'tirekit')
+        if success then
+            return true
+        else
+            return false
+        end
+    end
+end)

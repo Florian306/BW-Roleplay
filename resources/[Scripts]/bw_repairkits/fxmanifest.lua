@@ -23,5 +23,7 @@ files {
     'html/index.html',
     'html/style.css',
     'html/script.js',
-    'html/engine.jpg'
+    'html/engine.jpg',
+    'html/wheel.jpg',
+    'html/tire.jpg'
 }

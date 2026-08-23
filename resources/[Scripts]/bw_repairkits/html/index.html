@@ -8,7 +8,7 @@
 </head>
 <body>
     <div id="minigame-container" style="display: none;">
-        <div class="engine-bg"></div>
+        <div id="bg-layer" class="engine-bg"></div>
         <div class="header">
             <h1 id="title">Motor reparieren</h1>
             <p id="instruction">Entferne die Motorabdeckung!</p>
@@ -71,6 +71,30 @@
                 <div class="port-target" data-color="blue" style="top: 95%; right: 20px;"></div>
             </div>
         </div>
+
+        <!-- Tire Phase 1 & 4: Screws -->
+        <div id="phase-tire-screws" class="phase-container" style="display: none;">
+            <!-- 5 lug nuts in a circle pattern -->
+            <div class="screw tire-screw" style="top: 30%; left: 50%;" data-id="1"><div class="screw-progress"></div><div class="screw-head"></div></div>
+            <div class="screw tire-screw" style="top: 45%; left: 35%;" data-id="2"><div class="screw-progress"></div><div class="screw-head"></div></div>
+            <div class="screw tire-screw" style="top: 45%; right: 35%;" data-id="3"><div class="screw-progress"></div><div class="screw-head"></div></div>
+            <div class="screw tire-screw" style="bottom: 30%; left: 40%;" data-id="4"><div class="screw-progress"></div><div class="screw-head"></div></div>
+            <div class="screw tire-screw" style="bottom: 30%; right: 40%;" data-id="5"><div class="screw-progress"></div><div class="screw-head"></div></div>
+            <div id="tire-screwdriver"></div>
+        </div>
+
+        <!-- Tire Phase 2: Remove Old Tire -->
+        <div id="phase-tire-remove" class="phase-container" style="display: none;">
+            <div id="old-tire" class="tire-prop draggable-tire" style="top: 50%; left: 50%;"></div>
+            <div id="old-tire-target" class="tire-target" style="bottom: 10%; right: 10%;">Alt-Reifen hier ablegen</div>
+        </div>
+
+        <!-- Tire Phase 3: Place New Tire -->
+        <div id="phase-tire-place" class="phase-container" style="display: none;">
+            <div id="new-tire" class="tire-prop draggable-tire" style="bottom: 10%; left: 10%;"></div>
+            <div id="new-tire-target" class="tire-target" style="top: 50%; left: 50%; border-radius: 50%;">Neuen Reifen montieren</div>
+        </div>
+
     </div>
     
     <script src="script.js"></script>

@@ -41,6 +41,10 @@ body {
     z-index: 0;
 }
 
+.engine-bg.tire-mode {
+    background-image: url('wheel.jpg');
+}
+
 .header {
     position: absolute;
     top: 20px;
@@ -165,9 +169,8 @@ body {
 }
 
 /* Phase 2: Screws */
-#phase-screws {
+#phase-screws, #phase-tire-screws {
     cursor: none;
-    /* Hide default cursor when screwdriver is active */
 }
 
 .screw {
@@ -228,7 +231,7 @@ body {
     box-shadow: 0 0 5px rgba(0, 0, 0, 0.5);
 }
 
-#screwdriver {
+#screwdriver, #tire-screwdriver {
     position: absolute;
     width: 30px;
     height: 120px;
@@ -248,7 +251,7 @@ body {
     display: none;
 }
 
-#screwdriver::after {
+#screwdriver::after, #tire-screwdriver::after {
     content: '';
     position: absolute;
     bottom: -30px;
@@ -259,7 +262,7 @@ body {
     background: #aaa;
 }
 
-#phase-screws:hover #screwdriver {
+#phase-screws:hover #screwdriver, #phase-tire-screws:hover #tire-screwdriver {
     display: block;
 }
 
@@ -349,4 +352,43 @@ body {
 
 .port.connected::after {
     border: 3px solid white;
+}
+
+/* Tire Minigame Specifics */
+.tire-prop {
+    position: absolute;
+    width: 350px;
+    height: 350px;
+    background-image: url('tire.jpg');
+    background-size: cover;
+    background-position: center;
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    cursor: grab;
+    z-index: 50;
+    box-shadow: 0 15px 40px rgba(0, 0, 0, 0.9), inset 0 0 50px rgba(0,0,0,0.8);
+    transition: box-shadow 0.2s;
+}
+
+.tire-prop:active {
+    cursor: grabbing;
+    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.9);
+}
+
+.tire-target {
+    position: absolute;
+    width: 350px;
+    height: 350px;
+    border: 4px dashed rgba(255, 255, 255, 0.5);
+    transform: translate(-50%, -50%);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    color: white;
+    font-size: 24px;
+    font-weight: bold;
+    background: rgba(0, 0, 0, 0.3);
+    z-index: 10;
+    text-shadow: 0 2px 5px rgba(0,0,0,1);
 }
