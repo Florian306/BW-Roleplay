@@ -151,7 +151,7 @@ CreateThread(function()
 
                             burningVehicles[vehicle] = {
                                 startTime = GetGameTimer(),
-                                explosionTime = math.random(120000, 240000), -- Random between 2 and 4 minutes
+                                explosionTime = math.random(600000, 900000), -- Random between 10 and 15 minutes
                                 smoke = smokeFx,
                                 exploded = false
                             }

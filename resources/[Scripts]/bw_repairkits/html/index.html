@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Repair Minigame - Advanced</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="minigame-container" style="display: none;">
+        <div class="engine-bg"></div>
+        <div class="header">
+            <h1 id="title">Motor reparieren</h1>
+            <p id="instruction">Entferne die Motorabdeckung!</p>
+            <div class="timer-bar">
+                <div id="timer-fill"></div>
+            </div>
+        </div>
+
+        <!-- Phase 0: Remove Cover -->
+        <div id="phase-cover" class="phase-container">
+            <div id="engine-cover">V8 TURBO</div>
+        </div>
+
+        <!-- Phase 1: Remove Broken Parts -->
+        <div id="phase-parts" class="phase-container" style="display: none;">
+            <div class="broken-part" style="top: 30%; left: 35%;" data-id="1"></div>
+            <div class="broken-part" style="top: 50%; left: 45%;" data-id="2"></div>
+            <div class="broken-part" style="top: 70%; left: 35%;" data-id="3"></div>
+            <div class="broken-part" style="top: 40%; right: 35%;" data-id="4"></div>
+            <div class="broken-part" style="top: 60%; right: 40%;" data-id="5"></div>
+        </div>
+
+        <!-- Phase 2: Screws -->
+        <div id="phase-screws" class="phase-container" style="display: none;">
+            <div class="screw" style="top: 25%; left: 30%;" data-id="1">
+                <div class="screw-progress"></div>
+                <div class="screw-head"></div>
+            </div>
+            <div class="screw" style="top: 25%; right: 30%;" data-id="2">
+                <div class="screw-progress"></div>
+                <div class="screw-head"></div>
+            </div>
+            <div class="screw" style="bottom: 25%; left: 30%;" data-id="3">
+                <div class="screw-progress"></div>
+                <div class="screw-head"></div>
+            </div>
+            <div class="screw" style="bottom: 25%; right: 30%;" data-id="4">
+                <div class="screw-progress"></div>
+                <div class="screw-head"></div>
+            </div>
+            <!-- Custom screwdriver cursor -->
+            <div id="screwdriver"></div>
+        </div>
+
+        <!-- Phase 3: Cables -->
+        <div id="phase-cables" class="phase-container" style="display: none;">
+            <svg id="cables-svg"></svg>
+            <div class="cable-ports left-ports">
+                <div class="port" data-color="red" style="top: 15%; left: 20px;"></div>
+                <div class="port" data-color="blue" style="top: 35%; left: 20px;"></div>
+                <div class="port" data-color="green" style="top: 55%; left: 20px;"></div>
+                <div class="port" data-color="yellow" style="top: 75%; left: 20px;"></div>
+                <div class="port" data-color="purple" style="top: 95%; left: 20px;"></div>
+            </div>
+            <div class="cable-ports right-ports">
+                <div class="port-target" data-color="purple" style="top: 15%; right: 20px;"></div>
+                <div class="port-target" data-color="green" style="top: 35%; right: 20px;"></div>
+                <div class="port-target" data-color="yellow" style="top: 55%; right: 20px;"></div>
+                <div class="port-target" data-color="red" style="top: 75%; right: 20px;"></div>
+                <div class="port-target" data-color="blue" style="top: 95%; right: 20px;"></div>
+            </div>
+        </div>
+    </div>
+    
+    <script src="script.js"></script>
+</body>
+</html>

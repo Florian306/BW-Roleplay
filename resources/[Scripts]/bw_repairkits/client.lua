@@ -1,5 +1,7 @@
 if not lib then print('^1ox_lib must be started before this resource.^0') return end
 
+local activeRepairPromise = nil
+
 local function getFixData(vehicle)
     if not vehicle or vehicle == 0 then return end
     
@@ -63,18 +65,14 @@ lib.callback.register('bw_repairkits:client:useRepairKit', function(itemType)
 
     TaskStartScenarioInPlace(ped, "PROP_HUMAN_BUM_BIN", 0, true)
 
-    local success = lib.progressCircle({
-        duration = time,
-        label = label,
-        position = 'bottom',
-        useWhileDead = false,
-        canCancel = true,
-        disable = {
-            car = true,
-            move = true,
-            combat = true
-        }
+    activeRepairPromise = promise.new()
+    SetNuiFocus(true, true)
+    SendNUIMessage({
+        action = 'startMinigame',
+        time = (itemType == 'repairkit') and 60 or 90
     })
+
+    local success = Citizen.Await(activeRepairPromise)
 
     ClearPedTasks(ped)
     SetVehicleDoorShut(vehicle, hoodIndex, false)
@@ -101,4 +99,39 @@ lib.callback.register('bw_repairkits:client:useRepairKit', function(itemType)
     LocalPlayer.state:set("inv_busy", false, true)
 
     return success
+end)
+
+-- Dynamische Drosselung der Motorleistung basierend auf Engine Health
+CreateThread(function()
+    while true do
+        local sleep = 1000
+        local ped = cache.ped
+        if ped then
+            local vehicle = GetVehiclePedIsIn(ped, false)
+            if vehicle ~= 0 and GetPedInVehicleSeat(vehicle, -1) == ped then
+                local engineHealth = GetVehicleEngineHealth(vehicle)
+                -- Nur drosseln, wenn der Motor unter 800 Leben ist (z.B. nach Reparaturkit 350/500)
+                if engineHealth < 800.0 and engineHealth > 0.0 then
+                    sleep = 0
+                    -- Berechne Multiplikator: bei 350 Leben ca. 43% Leistung, bei 500 Leben ca. 62% Leistung
+                    local multiplier = (engineHealth / 800.0)
+                    
+                    if multiplier > 1.0 then multiplier = 1.0 end
+                    if multiplier < 0.1 then multiplier = 0.1 end
+                    
+                    SetVehicleEngineTorqueMultiplier(vehicle, multiplier)
+                end
+            end
+        end
+        Wait(sleep)
+    end
+end)
+
+RegisterNUICallback('repairResult', function(data, cb)
+    SetNuiFocus(false, false)
+    if activeRepairPromise then
+        activeRepairPromise:resolve(data.success)
+        activeRepairPromise = nil
+    end
+    cb('ok')
 end)

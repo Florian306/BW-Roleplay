@@ -398,11 +398,19 @@ return {
     ['repairkit'] = {
         label = 'Reparaturkit',
         weight = 2500,
+        consume = 1,
+        server = {
+            export = 'bw_repairkits.repairkit'
+        }
     },
 
     ['advancedrepairkit'] = {
         label = 'Erweitertes Reparaturkit',
         weight = 4000,
+        consume = 1,
+        server = {
+            export = 'bw_repairkits.advancedrepairkit'
+        }
     },
 
     ['diamond_ring'] = {
