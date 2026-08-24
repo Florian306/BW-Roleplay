@@ -777,18 +777,54 @@ RegisterNetEvent('bw_mechanicjob:client:useOBDScannerEvent', function()
             })
         end
 
-        local shopItems = {
-            { name = 'car_engineblock', label = 'Motorblock', price = 8000, icon = 'fas fa-car-side' },
-            { name = 'car_axle', label = 'Antriebswelle', price = 5000, icon = 'fas fa-cogs' },
-            { name = 'car_clutch', label = 'Kupplung', price = 4000, icon = 'fas fa-compact-disc' },
-            { name = 'car_body', label = 'Karosserie', price = 3500, icon = 'fas fa-car' },
-            { name = 'car_radiator', label = 'Kühler', price = 3000, icon = 'fas fa-fan' },
-            { name = 'car_fueltank', label = 'Kraftstofftank', price = 3000, icon = 'fas fa-gas-pump' },
-            { name = 'car_brakes', label = 'Bremsen', price = 2500, icon = 'fas fa-circle-notch' },
-            { name = 'motor_oil', label = 'Motoröl', price = 250, icon = 'fas fa-oil-can' },
-            { name = 'oil_filter', label = 'Ölfilter', price = 150, icon = 'fas fa-filter' },
-            { name = 'obd_scanner', label = 'OBD Scanner', price = 5000, icon = 'fas fa-tablet-alt' }
+        local shopItemMeta = {
+            car_engineblock = { label = 'Motorblock', icon = 'fas fa-car-side' },
+            car_axle = { label = 'Antriebswelle', icon = 'fas fa-cogs' },
+            car_clutch = { label = 'Kupplung', icon = 'fas fa-compact-disc' },
+            car_body = { label = 'Karosserie', icon = 'fas fa-car' },
+            car_radiator = { label = 'Kühler', icon = 'fas fa-fan' },
+            car_fueltank = { label = 'Kraftstofftank', icon = 'fas fa-gas-pump' },
+            car_brakes = { label = 'Bremsen', icon = 'fas fa-circle-notch' },
+            motor_oil = { label = 'Motoröl', icon = 'fas fa-oil-can' },
+            oil_filter = { label = 'Ölfilter', icon = 'fas fa-filter' },
+            obd_scanner = { label = 'OBD Scanner', icon = 'fas fa-tablet-alt' }
         }
+
+        local shopItems = {}
+        local file = LoadResourceFile('ef_shops', 'config/shop_items.lua')
+        if file then
+            local func = load(file)
+            if func then
+                local shopItemsData = func()
+                if shopItemsData and shopItemsData.mechanic then
+                    for _, item in ipairs(shopItemsData.mechanic) do
+                        local meta = shopItemMeta[item.name] or { label = item.name, icon = 'fas fa-box' }
+                        table.insert(shopItems, {
+                            name = item.name,
+                            price = item.price,
+                            label = meta.label,
+                            icon = meta.icon
+                        })
+                    end
+                end
+            end
+        end
+        
+        -- Fallback to hardcoded if ef_shops fails
+        if #shopItems == 0 then
+            shopItems = {
+                { name = 'car_engineblock', label = 'Motorblock', price = 8000, icon = 'fas fa-car-side' },
+                { name = 'car_axle', label = 'Antriebswelle', price = 5000, icon = 'fas fa-cogs' },
+                { name = 'car_clutch', label = 'Kupplung', price = 4000, icon = 'fas fa-compact-disc' },
+                { name = 'car_body', label = 'Karosserie', price = 3500, icon = 'fas fa-car' },
+                { name = 'car_radiator', label = 'Kühler', price = 3000, icon = 'fas fa-fan' },
+                { name = 'car_fueltank', label = 'Kraftstofftank', price = 3000, icon = 'fas fa-gas-pump' },
+                { name = 'car_brakes', label = 'Bremsen', price = 2500, icon = 'fas fa-circle-notch' },
+                { name = 'motor_oil', label = 'Motoröl', price = 250, icon = 'fas fa-oil-can' },
+                { name = 'oil_filter', label = 'Ölfilter', price = 150, icon = 'fas fa-filter' },
+                { name = 'obd_scanner', label = 'OBD Scanner', price = 5000, icon = 'fas fa-tablet-alt' }
+            }
+        end
         
         local societyBalance = lib.callback.await('bw_mechanicjob:server:GetSocietyBalance', false)
 
