@@ -265,7 +265,7 @@ Config.StashNeedsKey                   = false -- [EDIT] true | false
 --   'none','esx_society','ap-government','qb-management','qb-banking',
 --   'Renewed-Banking','okokBanking','zpx-banking','tgg-banking','crm-banking', 'tgiann-bank'
 --──────────────────────────────────────────────────────────────────────────────
-Config.Society                         = 'Renewed-Banking' -- [EDIT] Pick from list above.
+Config.Society                         = 'unicore_banking' -- [EDIT] Pick from list above.
 Config.SocietyCommision                = 0.3           -- [EDIT] 0.30 = 30% of house price to company.
 
 -- Fees / Taxes (pure functions for clarity)
