@@ -84,7 +84,7 @@ local function scrapVehicle()
     end
 
     if cache.seat ~= -1 then
-        return exports.qbx_core:Notify(locale('error.not_driver'), 'error')
+        return exports.qbx_core:Notify("Du musst der Fahrer sein!", 'error')
     end
 
     local netId = NetworkGetNetworkIdFromEntity(vehicle)
@@ -98,7 +98,7 @@ local function scrapVehicle()
     
     if lib.progressBar({
         duration = scrapTime,
-        label = locale('text.scrap_vehicle'),
+        label = 'Zerlege Fahrzeug...',
         useWhileDead = false,
         canCancel = true,
         disable = {
@@ -146,7 +146,7 @@ end
 local function deliverZones()
     local function onEnter()
         if cache.vehicle and not isBusy and currentMission then
-            lib.showTextUI(locale('text.disassemble_vehicle'))
+            lib.showTextUI('[E] Fahrzeug zerlegen')
         end
     end
 

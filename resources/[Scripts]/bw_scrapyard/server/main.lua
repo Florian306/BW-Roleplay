@@ -60,7 +60,12 @@ lib.callback.register('bw_scrapyard:server:scrapVehicle', function(source, netId
     -- Give mechanic parts rewards
     for _ = 1, math.random(1, 3) do
         local item = config.items[math.random(1, #config.items)]
-        exports.ox_inventory:AddItem(source, item, 1)
+        local condition = math.random(20, 80)
+        local metadata = {
+            description = ('Gebrauchtes Ersatzteil vom Schrottplatz (%d%% Zustand)'):format(condition),
+            durability = condition
+        }
+        exports.ox_inventory:AddItem(source, item, 1, metadata)
         Wait(100)
     end
     
