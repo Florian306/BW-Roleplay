@@ -1,3 +1,4 @@
+lib.locale()
 local config = require 'config.client'
 local isBusy = false
 local currentMission = nil

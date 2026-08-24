@@ -1,21 +1,26 @@
 {
     "error": {
-        "scrap_owned": "You can't scrap player owned vehicles.",
-        "cannot_scrap": "This vehicle cannot be scrapped.",
-        "not_driver": "You are not the driver",
-        "scrap_vehicle": "You are not allowed to scrap vehicles now",
-        "canceled": "Canceled"
+        "not_driver": "Du musst der Fahrer sein!",
+        "already_active": "Du hast bereits einen aktiven Auftrag!",
+        "cooldown": "Du musst noch %s Minuten warten!",
+        "not_target_vehicle": "Das ist nicht das Zielfahrzeug!",
+        "scrap_failed": "Fehler beim Zerlegen.",
+        "no_mission": "Du hast keinen aktiven Auftrag!",
+        "vehicle_not_found": "Fahrzeug konnte nicht gefunden werden.",
+        "not_logged_in": "Nicht eingeloggt",
+        "no_mission_available": "Kein Auftrag verfügbar."
+    },
+    "success": {
+        "mission_canceled": "Auftrag abgebrochen.",
+        "vehicle_scrapped": "Fahrzeug erfolgreich zerlegt!",
+        "vehicle_located": "Fahrzeug geortet! Es wurde auf deinem GPS markiert."
     },
     "text": {
-        "disassemble_vehicle": "[E] - Disassemble Vehicle",
-        "email_list": "[E] - E-mail Vehicle List",
-        "email_list_target": "E-mail Vehicle List",
-        "scrap_vehicle": "Scrapping Vehicle",
-        "email_sent": "You will receive the list by email in a few seconds"
-    },
-    "email": {
-        "sender": "Turner's Auto Wrecking",
-        "subject": "Vehicle List",
-        "message": "You can only scrap a limited number of vehicles..<br />You can keep everything you scrap for yourself as long as you don't bother me.<br /><br /><strong>Vehicle List:</strong><br />"
+        "scrap_vehicle": "Zerlege Fahrzeug...",
+        "disassemble_vehicle": "[E] Fahrzeug zerlegen",
+        "target_blip": "Ziel-Fahrzeug (Schrottplatz)",
+        "request_mission": "Auftrag anfordern",
+        "cancel_mission": "Auftrag abbrechen",
+        "used_part": "Gebrauchtes Ersatzteil vom Schrottplatz (%d%% Zustand)"
     }
 }

@@ -1,3 +1,4 @@
+lib.locale()
 local config = require 'config.server'
 
 local activeMissions = {}
