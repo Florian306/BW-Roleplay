@@ -334,7 +334,7 @@ local function repairPart(part)
     exports.scully_emotemenu:playEmoteByCommand('mechanic')
     
     -- Minigame (Skillcheck)
-    local success = lib.skillCheck({'easy', 'easy', {areaSize = 60, speedMultiplier = 1.5}, 'hard'}, {'w', 'a', 's', 'd'})
+    local success = lib.skillCheck({'easy', 'easy', 'medium'}, {'w', 'a', 's', 'd'})
     if not success then
         exports.scully_emotemenu:cancelEmote()
         exports.qbx_core:Notify("Verdammt, das war knapp! Probier es nochmal.", "error")
@@ -529,7 +529,7 @@ RegisterNetEvent('bw_mechanicjob:client:usePartItem', function(part, condition, 
     exports.scully_emotemenu:playEmoteByCommand('mechanic')
     
     -- Minigame (Skillcheck)
-    local success = lib.skillCheck({'easy', 'easy', {areaSize = 60, speedMultiplier = 1.5}, 'hard'}, {'w', 'a', 's', 'd'})
+    local success = lib.skillCheck({'easy', 'easy', 'medium'}, {'w', 'a', 's', 'd'})
     if not success then
         exports.scully_emotemenu:cancelEmote()
         exports.qbx_core:Notify("Verdammt, das war knapp! Probier es nochmal.", "error")
