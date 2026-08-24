@@ -2,6 +2,20 @@ local config = require 'config.server'
 local sharedConfig = require 'config.shared'
 local vehicleStatus = {}
 local vehicleDrivingDistance = {}
+
+MySQL.ready(function()
+    MySQL.query([[
+        CREATE TABLE IF NOT EXISTS `mechanic_history` (
+            `id` int(11) NOT NULL AUTO_INCREMENT,
+            `plate` varchar(50) NOT NULL,
+            `mechanic_name` varchar(100) NOT NULL,
+            `part_repaired` varchar(50) NOT NULL,
+            `date` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            PRIMARY KEY (`id`)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+    ]])
+end)
+
 local stash = {
     id = 'mechanicstash',
     label = locale('labels.stash'),
@@ -66,11 +80,21 @@ lib.callback.register('qbx_mechanicjob:server:checkForItems', function(source, p
     return amount >= amountRequired
 end)
 
-RegisterNetEvent('bw_mechanicjob:server:consumeItem', function(part)
+RegisterNetEvent('bw_mechanicjob:server:consumeItem', function(part, plate)
     local src = source
     local itemName = sharedConfig.repairCostAmount[part].item
     local amountRequired = sharedConfig.repairCostAmount[part].costs
     exports.ox_inventory:RemoveItem(src, itemName, amountRequired)
+    
+    if plate then
+        local Player = exports.qbx_core:GetPlayer(src)
+        if Player then
+            local mechanicName = Player.PlayerData.charinfo.firstname .. ' ' .. Player.PlayerData.charinfo.lastname
+            MySQL.insert('INSERT INTO mechanic_history (plate, mechanic_name, part_repaired) VALUES (?, ?, ?)', {
+                plate, mechanicName, part
+            })
+        end
+    end
 end)
 
 -- Events
@@ -355,4 +379,10 @@ RegisterNetEvent('bw_mechanicjob:server:BuyPart', function(itemName, price)
     else
         TriggerClientEvent('ox_lib:notify', src, { type = 'error', description = 'Nicht genug Geld in der Firmenkasse!' })
     end
+end)
+
+lib.callback.register('bw_mechanicjob:server:GetHistory', function(source, plate)
+    if not plate then return {} end
+    local result = MySQL.query.await('SELECT mechanic_name, part_repaired, date FROM mechanic_history WHERE plate = ? ORDER BY date DESC LIMIT 20', {plate})
+    return result or {}
 end)

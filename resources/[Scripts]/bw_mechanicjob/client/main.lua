@@ -348,10 +348,10 @@ local function repairPart(part)
         disable = { move = true, car = true, combat = true, mouse = false }
     }) then
         exports.scully_emotemenu:cancelEmote()
-        TriggerServerEvent('bw_mechanicjob:server:consumeItem', part)
-        
         local veh = sharedConfig.plates[closestPlate].AttachedVehicle
         local plate = qbx.getVehiclePlate(veh)
+        TriggerServerEvent('bw_mechanicjob:server:consumeItem', part, plate)
+        
         if part == "engine" then
             SetVehicleEngineHealth(veh, sharedConfig.maxStatusValues[part])
             TriggerServerEvent("vehiclemod:server:updatePart", plate, "engine", sharedConfig.maxStatusValues[part])
@@ -827,6 +827,7 @@ RegisterNetEvent('bw_mechanicjob:client:useOBDScannerEvent', function()
         end
         
         local societyBalance = lib.callback.await('bw_mechanicjob:server:GetSocietyBalance', false)
+        local history = lib.callback.await('bw_mechanicjob:server:GetHistory', false, plate)
 
         SetNuiFocus(true, true)
         SendNUIMessage({
@@ -834,7 +835,8 @@ RegisterNetEvent('bw_mechanicjob:client:useOBDScannerEvent', function()
             plate = plate,
             parts = partsData,
             shopItems = shopItems,
-            societyBalance = societyBalance
+            societyBalance = societyBalance,
+            history = history
         })
     end
 end)

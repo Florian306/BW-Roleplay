@@ -31,6 +31,9 @@
                 <button class="tab-btn" data-target="shop">
                     <i class="fas fa-shopping-cart"></i> Teile-Katalog
                 </button>
+                <button class="tab-btn" data-target="history">
+                    <i class="fas fa-history"></i> Historie
+                </button>
             </div>
             
             <div class="tablet-content">
@@ -88,6 +91,18 @@
                     </div>
                     <div class="parts-grid" id="shopList">
                         <!-- Shop items will be injected here -->
+                    </div>
+                </div>
+
+                <!-- History Tab -->
+                <div class="tab-pane" id="history">
+                    <div class="history-header">
+                        <h3>Service-Heft</h3>
+                        <p>Kennzeichen: <span id="historyPlate">---</span></p>
+                    </div>
+                    <div class="history-list" id="historyList">
+                        <!-- History items will be injected here -->
+                        <div class="no-history">Lese Daten aus...</div>
                     </div>
                 </div>
             </div>

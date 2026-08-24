@@ -148,7 +148,47 @@ window.addEventListener('message', (event) => {
                 });
             });
         }
+        // Populate History
+        const historyList = document.getElementById('historyList');
+        document.getElementById('historyPlate').innerText = data.plate || 'Unbekannt';
         
+        if (data.history && data.history.length > 0) {
+            historyList.innerHTML = '';
+            
+            data.history.forEach(entry => {
+                // Convert part name to readable label
+                const partLabels = {
+                    engine: 'Motor',
+                    body: 'Karosserie',
+                    radiator: 'Kühler',
+                    axle: 'Antriebswelle',
+                    brakes: 'Bremsen',
+                    clutch: 'Kupplung',
+                    fuel: 'Kraftstofftank',
+                    oil: 'Motoröl'
+                };
+                
+                const partName = partLabels[entry.part_repaired] || entry.part_repaired;
+                const dateObj = new Date(entry.date);
+                const dateStr = dateObj.toLocaleDateString('de-DE') + ' ' + dateObj.toLocaleTimeString('de-DE', {hour: '2-digit', minute:'2-digit'});
+                
+                const historyHtml = `
+                    <div class="history-item">
+                        <div class="history-info">
+                            <span class="history-part">Reparatur: ${partName}</span>
+                            <span class="history-mechanic"><i class="fas fa-wrench"></i> ${entry.mechanic_name}</span>
+                        </div>
+                        <div class="history-date">
+                            <i class="far fa-clock"></i> ${dateStr}
+                        </div>
+                    </div>
+                `;
+                historyList.insertAdjacentHTML('beforeend', historyHtml);
+            });
+        } else {
+            historyList.innerHTML = '<div class="no-history">Noch keine Reparaturen für dieses Fahrzeug vermerkt.</div>';
+        }
+
         // Reset to first tab
         document.querySelector('.tab-btn[data-target="diagnostics"]').click();
     }
