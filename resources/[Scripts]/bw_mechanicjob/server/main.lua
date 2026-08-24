@@ -315,3 +315,44 @@ RegisterNetEvent('bw_mechanicjob:server:SendBill', function(targetId, amount, re
         end
     end
 end)
+
+lib.callback.register('bw_mechanicjob:server:GetSocietyBalance', function(source)
+    local balance = 0
+    if GetResourceState('unicore_banking') == 'started' then
+        balance = exports.unicore_banking:GetAccountBalance('mechanic')
+    elseif GetResourceState('qbx_management') == 'started' then
+        balance = exports['qbx_management']:GetAccount('mechanic')
+    end
+    return balance or 0
+end)
+
+RegisterNetEvent('bw_mechanicjob:server:BuyPart', function(itemName, price)
+    local src = source
+    local Player = exports.qbx_core:GetPlayer(src)
+    if not Player or Player.PlayerData.job.name ~= 'mechanic' then return end
+    
+    local balance = 0
+    local paid = false
+    
+    -- Check society balance and deduct
+    if GetResourceState('unicore_banking') == 'started' then
+        balance = exports.unicore_banking:GetAccountBalance('mechanic')
+        if balance >= price then
+            exports.unicore_banking:RemoveMoney('mechanic', price, 'Einkauf: ' .. itemName)
+            paid = true
+        end
+    elseif GetResourceState('qbx_management') == 'started' then
+        balance = exports['qbx_management']:GetAccount('mechanic')
+        if balance >= price then
+            exports['qbx_management']:RemoveMoney('mechanic', price)
+            paid = true
+        end
+    end
+    
+    if paid then
+        exports.ox_inventory:AddItem(src, itemName, 1)
+        TriggerClientEvent('ox_lib:notify', src, { type = 'success', description = 'Teil erfolgreich bestellt!' })
+    else
+        TriggerClientEvent('ox_lib:notify', src, { type = 'error', description = 'Nicht genug Geld in der Firmenkasse!' })
+    end
+end)

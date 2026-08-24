@@ -777,11 +777,28 @@ RegisterNetEvent('bw_mechanicjob:client:useOBDScannerEvent', function()
             })
         end
 
+        local shopItems = {
+            { name = 'car_engineblock', label = 'Motorblock', price = 8000, icon = 'fas fa-car-side' },
+            { name = 'car_axle', label = 'Antriebswelle', price = 5000, icon = 'fas fa-cogs' },
+            { name = 'car_clutch', label = 'Kupplung', price = 4000, icon = 'fas fa-compact-disc' },
+            { name = 'car_body', label = 'Karosserie', price = 3500, icon = 'fas fa-car' },
+            { name = 'car_radiator', label = 'Kühler', price = 3000, icon = 'fas fa-fan' },
+            { name = 'car_fueltank', label = 'Kraftstofftank', price = 3000, icon = 'fas fa-gas-pump' },
+            { name = 'car_brakes', label = 'Bremsen', price = 2500, icon = 'fas fa-circle-notch' },
+            { name = 'motor_oil', label = 'Motoröl', price = 250, icon = 'fas fa-oil-can' },
+            { name = 'oil_filter', label = 'Ölfilter', price = 150, icon = 'fas fa-filter' },
+            { name = 'obd_scanner', label = 'OBD Scanner', price = 5000, icon = 'fas fa-tablet-alt' }
+        }
+        
+        local societyBalance = lib.callback.await('bw_mechanicjob:server:GetSocietyBalance', false)
+
         SetNuiFocus(true, true)
         SendNUIMessage({
             action = 'openTablet',
             plate = plate,
-            parts = partsData
+            parts = partsData,
+            shopItems = shopItems,
+            societyBalance = societyBalance
         })
     end
 end)
@@ -795,6 +812,13 @@ RegisterNUICallback('sendBill', function(data, cb)
     if data.target and data.amount and data.reason then
         TriggerServerEvent('bw_mechanicjob:server:SendBill', data.target, data.amount, data.reason)
         exports.qbx_core:Notify("Rechnung gesendet!", "success")
+    end
+    cb('ok')
+end)
+
+RegisterNUICallback('buyPart', function(data, cb)
+    if data.item and data.price then
+        TriggerServerEvent('bw_mechanicjob:server:BuyPart', data.item, data.price)
     end
     cb('ok')
 end)

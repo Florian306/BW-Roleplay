@@ -28,6 +28,9 @@
                 <button class="tab-btn" data-target="billing">
                     <i class="fas fa-file-invoice-dollar"></i> Rechnung erstellen
                 </button>
+                <button class="tab-btn" data-target="shop">
+                    <i class="fas fa-shopping-cart"></i> Teile-Katalog
+                </button>
             </div>
             
             <div class="tablet-content">
@@ -74,6 +77,17 @@
                         <button class="submit-bill-btn" id="submitBillBtn">
                             <i class="fas fa-paper-plane"></i> Rechnung senden
                         </button>
+                    </div>
+                </div>
+
+                <!-- Shop Tab -->
+                <div class="tab-pane" id="shop">
+                    <div class="shop-header">
+                        <h3>Großhändler Bestellung</h3>
+                        <span class="society-balance">Firmenkasse: <span id="societyBalance">...</span>€</span>
+                    </div>
+                    <div class="parts-grid" id="shopList">
+                        <!-- Shop items will be injected here -->
                     </div>
                 </div>
             </div>

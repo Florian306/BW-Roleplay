@@ -105,6 +105,50 @@ window.addEventListener('message', (event) => {
             });
         }, 100);
         
+        // Populate Shop
+        if (data.shopItems) {
+            const shopList = document.getElementById('shopList');
+            shopList.innerHTML = '';
+            
+            document.getElementById('societyBalance').innerText = data.societyBalance || 0;
+            
+            data.shopItems.forEach(item => {
+                const itemHtml = `
+                    <div class="shop-item">
+                        <div class="shop-item-name">
+                            <i class="${item.icon || 'fas fa-box'}"></i> ${item.label}
+                        </div>
+                        <div class="shop-item-bottom">
+                            <span class="shop-item-price">$${item.price}</span>
+                            <button class="buy-btn" data-item="${item.name}" data-price="${item.price}">
+                                Kaufen
+                            </button>
+                        </div>
+                    </div>
+                `;
+                shopList.insertAdjacentHTML('beforeend', itemHtml);
+            });
+            
+            // Add listeners to buy buttons
+            document.querySelectorAll('.buy-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const itemName = e.target.getAttribute('data-item');
+                    const itemPrice = e.target.getAttribute('data-price');
+                    
+                    fetch(`https://${GetParentResourceName()}/buyPart`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json; charset=UTF-8',
+                        },
+                        body: JSON.stringify({
+                            item: itemName,
+                            price: parseInt(itemPrice)
+                        })
+                    });
+                });
+            });
+        }
+        
         // Reset to first tab
         document.querySelector('.tab-btn[data-target="diagnostics"]').click();
     }
