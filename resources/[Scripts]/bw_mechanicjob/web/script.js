@@ -69,7 +69,7 @@ window.addEventListener('message', (event) => {
         
         const parts = data.parts || [];
         
-        parts.forEach(part => {
+        parts.forEach((part, index) => {
             // Determine colors
             let statusClass = 'status-good';
             let bgClass = 'status-good-bg';
@@ -86,24 +86,59 @@ window.addEventListener('message', (event) => {
                 <div class="part-card">
                     <div class="part-header">
                         <span class="part-name"><i class="${part.icon || 'fas fa-cogs'}"></i> ${part.label}</span>
-                        <span class="part-value ${statusClass}">${part.percentage}%</span>
+                        <span class="part-value status-unknown" id="val-${index}">???</span>
                     </div>
                     <div class="progress-bg">
-                        <div class="progress-bar ${bgClass}" style="width: 0%"></div>
+                        <div class="progress-bar status-unknown-bg" id="bar-${index}" style="width: 100%"></div>
                     </div>
+                    <button class="diagnose-btn" id="btn-${index}" data-index="${index}" data-perc="${part.percentage}" data-status="${statusClass}" data-bg="${bgClass}">
+                        <i class="fas fa-search"></i> Prüfen
+                    </button>
                 </div>
             `;
             
             partsList.insertAdjacentHTML('beforeend', cardHtml);
         });
         
-        // Trigger animations after a tiny delay
-        setTimeout(() => {
-            const bars = document.querySelectorAll('.progress-bar');
-            bars.forEach((bar, index) => {
-                bar.style.width = parts[index].percentage + '%';
+        // Add click listeners to diagnose buttons
+        document.querySelectorAll('.diagnose-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                const targetBtn = e.currentTarget;
+                const index = targetBtn.getAttribute('data-index');
+                const perc = targetBtn.getAttribute('data-perc');
+                const statusClass = targetBtn.getAttribute('data-status');
+                const bgClass = targetBtn.getAttribute('data-bg');
+                
+                // Set loading state
+                targetBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Prüfe...';
+                targetBtn.disabled = true;
+                targetBtn.style.opacity = '0.7';
+                
+                // Simulate diagnostics delay (1.5 seconds)
+                setTimeout(() => {
+                    // Update UI
+                    const valEl = document.getElementById(`val-${index}`);
+                    const barEl = document.getElementById(`bar-${index}`);
+                    
+                    valEl.innerText = `${perc}%`;
+                    valEl.className = `part-value ${statusClass}`;
+                    
+                    barEl.style.width = '0%'; // Reset to 0 for animation
+                    barEl.className = `progress-bar ${bgClass}`;
+                    
+                    // Trigger reflow for animation
+                    void barEl.offsetWidth;
+                    
+                    barEl.style.width = `${perc}%`;
+                    
+                    // Change button to success
+                    targetBtn.innerHTML = '<i class="fas fa-check"></i> Geprüft';
+                    targetBtn.style.background = 'rgba(16, 185, 129, 0.2)';
+                    targetBtn.style.color = '#10b981';
+                    targetBtn.style.borderColor = 'rgba(16, 185, 129, 0.5)';
+                }, 1500);
             });
-        }, 100);
+        });
         
         // Populate Shop
         if (data.shopItems) {
