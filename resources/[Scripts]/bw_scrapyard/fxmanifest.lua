@@ -1,7 +1,7 @@
 fx_version 'cerulean'
 game 'gta5'
 
-description 'QBX_Scrapyard'
+description 'BW_Scrapyard'
 repository 'https://github.com/Qbox-project/qbx_scrapyard'
 version '1.0.0'
 

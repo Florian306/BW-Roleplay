@@ -1,0 +1,239 @@
+local config = require 'config.client'
+local isBusy = false
+local currentMission = nil
+local missionBlip = nil
+
+local function cleanupMission()
+    if missionBlip then
+        RemoveBlip(missionBlip)
+        missionBlip = nil
+    end
+    currentMission = nil
+end
+
+local function setLocationsBlip()
+    if not config.useBlips then return end
+    local value = config.locations.main
+    local blip = AddBlipForCoord(value.coords.x, value.coords.y, value.coords.z)
+    SetBlipSprite(blip, value.blipIcon)
+    SetBlipDisplay(blip, 4)
+    SetBlipScale(blip, 0.8)
+    SetBlipAsShortRange(blip, true)
+    SetBlipColour(blip, 9)
+    BeginTextCommandSetBlipName('STRING')
+    AddTextComponentSubstringPlayerName(value.blipName)
+    EndTextCommandSetBlipName(blip)
+
+    local deliverValue = config.locations.deliver
+    local deliverBlip = AddBlipForCoord(deliverValue.coords.x, deliverValue.coords.y, deliverValue.coords.z)
+    SetBlipSprite(deliverBlip, deliverValue.blipIcon)
+    SetBlipDisplay(deliverBlip, 4)
+    SetBlipScale(deliverBlip, 0.8)
+    SetBlipAsShortRange(deliverBlip, true)
+    SetBlipColour(deliverBlip, 9)
+    BeginTextCommandSetBlipName('STRING')
+    AddTextComponentSubstringPlayerName(deliverValue.blipName)
+    EndTextCommandSetBlipName(deliverBlip)
+end
+
+local function AlertPolice()
+    local veh = cache.vehicle
+    if veh then
+        -- qs-dispatch generic vehicle theft alert
+        TriggerServerEvent('qs-dispatch:server:CreateDispatchCall', {
+            job = { 'police', 'sheriff', 'lssd', 'sasp' },
+            callLocation = GetEntityCoords(cache.ped),
+            callCode = { code = '10-90', snippet = 'Fahrzeugdiebstahl' },
+            message = 'Fahrzeugdiebstahl gemeldet',
+            flashes = false,
+            image = nil,
+            blip = {
+                sprite = 225,
+                color = 1,
+                scale = 1.2,
+                text = 'Fahrzeugdiebstahl',
+                flashes = true,
+                time = 5000,
+            }
+        })
+    end
+end
+
+local function scrapVehicleAnim(time)
+    time = time / 1000
+    lib.playAnim(cache.ped, 'mp_car_bomb', 'car_bomb_mechanic', 3.0, 3.0, -1, 16, 0, false, false, false)
+    local openingDoor = true
+    CreateThread(function()
+        while openingDoor do
+            lib.playAnim(cache.ped, 'mp_car_bomb', 'car_bomb_mechanic', 3.0, 3.0, -1, 16, 0, false, false, false)
+            Wait(2000)
+            time = time - 2
+            if time <= 0 or not isBusy then
+                openingDoor = false
+                StopAnimTask(cache.ped, 'mp_car_bomb', 'car_bomb_mechanic', 1.0)
+            end
+        end
+    end)
+end
+
+local function scrapVehicle()
+    local vehicle = cache.vehicle
+    if not vehicle or isBusy then return end
+    if not currentMission then
+        return exports.qbx_core:Notify("Du hast keinen aktiven Auftrag!", 'error')
+    end
+
+    if cache.seat ~= -1 then
+        return exports.qbx_core:Notify(locale('error.not_driver'), 'error')
+    end
+
+    local netId = NetworkGetNetworkIdFromEntity(vehicle)
+    if currentMission.netId ~= netId then
+        return exports.qbx_core:Notify("Das ist nicht das Zielfahrzeug!", 'error')
+    end
+
+    isBusy = true
+    local scrapTime = math.random(28000, 37000)
+    scrapVehicleAnim(scrapTime)
+    
+    if lib.progressBar({
+        duration = scrapTime,
+        label = locale('text.scrap_vehicle'),
+        useWhileDead = false,
+        canCancel = true,
+        disable = {
+            move = true,
+            car = true,
+            mouse = false,
+            combat = true
+        }
+    }) then
+        local success = lib.callback.await('bw_scrapyard:server:scrapVehicle', false, netId)
+        if success then
+            exports.qbx_core:Notify("Fahrzeug erfolgreich zerlegt!", 'success')
+            cleanupMission()
+        else
+            exports.qbx_core:Notify("Fehler beim Zerlegen.", 'error')
+        end
+    end
+    isBusy = false
+end
+
+local function requestMission()
+    if currentMission then
+        exports.qbx_core:Notify("Du hast bereits einen aktiven Auftrag!", 'error')
+        return
+    end
+
+    local success, result = lib.callback.await('bw_scrapyard:server:requestMission', false)
+    if success and result then
+        currentMission = result
+        exports.qbx_core:Notify("Fahrzeug geortet! Es wurde auf deinem GPS markiert.", 'success')
+
+        missionBlip = AddBlipForCoord(result.location.x, result.location.y, result.location.z)
+        SetBlipSprite(missionBlip, 225)
+        SetBlipColour(missionBlip, 1)
+        SetBlipRoute(missionBlip, true)
+        SetBlipRouteColour(missionBlip, 1)
+        BeginTextCommandSetBlipName("STRING")
+        AddTextComponentString("Ziel-Fahrzeug (Schrottplatz)")
+        EndTextCommandSetBlipName(missionBlip)
+    else
+        exports.qbx_core:Notify(result or "Kein Auftrag verfügbar.", 'error')
+    end
+end
+
+local function deliverZones()
+    local function onEnter()
+        if cache.vehicle and not isBusy and currentMission then
+            lib.showTextUI(locale('text.disassemble_vehicle'))
+        end
+    end
+
+    local function onExit()
+        lib.hideTextUI()
+    end
+
+    local function inside()
+        if IsControlJustPressed(0, 38) and not isBusy and currentMission then
+            lib.hideTextUI()
+            scrapVehicle()
+        end
+    end
+
+    lib.zones.box({
+        coords = config.locations.deliver.coords,
+        size = vec3(4, 4, 4),
+        rotation = 77.63,
+        debug = config.debugPoly,
+        inside = inside,
+        onEnter = onEnter,
+        onExit = onExit
+    })
+end
+
+local function listZone()
+    local model = config.locations.main.pedModel
+    local coords = config.locations.main.coords
+    lib.requestModel(model, 5000)
+    local pedList = CreatePed(4, model, coords.x, coords.y, coords.z - 1, coords.w, false, true)
+    SetModelAsNoLongerNeeded(model)
+    FreezeEntityPosition(pedList, true)
+    SetEntityInvincible(pedList, true)
+    SetBlockingOfNonTemporaryEvents(pedList, true)
+
+    exports.ox_target:addLocalEntity(pedList, {
+        {
+            name = 'scrapyard_mission',
+            label = 'Auftrag anfordern',
+            icon = 'fas fa-clipboard-list',
+            distance = 1.5,
+            onSelect = requestMission,
+            canInteract = function()
+                return not currentMission
+            end,
+        },
+        {
+            name = 'scrapyard_cancel',
+            label = 'Auftrag abbrechen',
+            icon = 'fas fa-times',
+            distance = 1.5,
+            onSelect = function()
+                local success = lib.callback.await('bw_scrapyard:server:cancelMission', false)
+                if success then
+                    exports.qbx_core:Notify("Auftrag abgebrochen.", 'success')
+                    cleanupMission()
+                end
+            end,
+            canInteract = function()
+                return currentMission ~= nil
+            end,
+        }
+    })
+end
+
+local function init()
+    setLocationsBlip()
+    deliverZones()
+    listZone()
+end
+
+RegisterNetEvent('QBCore:Client:OnPlayerLoaded', function()
+    init()
+end)
+
+CreateThread(function()
+    init()
+end)
+
+-- Detect entering mission vehicle to call cops
+lib.onCache('vehicle', function(value)
+    if value and currentMission then
+        local netId = NetworkGetNetworkIdFromEntity(value)
+        if netId == currentMission.netId then
+            if math.random(1, 100) <= 50 then -- 50% chance for police alert
+                AlertPolice()
+            end
+        end
+    end
+end)
