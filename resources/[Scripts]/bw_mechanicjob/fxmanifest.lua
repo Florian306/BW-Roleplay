@@ -27,8 +27,13 @@ server_scripts {
 files {
     'locales/*.json',
     'config/client.lua',
-    'config/shared.lua'
+    'config/shared.lua',
+    'web/index.html',
+    'web/style.css',
+    'web/script.js'
 }
+
+ui_page 'web/index.html'
 
 provide 'qb-mechanicjob'
 lua54 'yes'

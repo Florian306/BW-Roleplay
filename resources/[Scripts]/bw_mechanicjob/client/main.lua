@@ -748,6 +748,53 @@ RegisterNetEvent('bw_mechanicjob:client:useOBDScannerEvent', function()
             TriggerServerEvent("vehiclemod:server:setupVehicleStatus", plate, GetVehicleEngineHealth(vehicle), GetVehicleBodyHealth(vehicle))
             Wait(500)
         end
-        OpenVehicleStatusMenu(plate)
+        local partsData = {}
+        local icons = {
+            engine = 'fas fa-car-side',
+            body = 'fas fa-car',
+            radiator = 'fas fa-fan',
+            axle = 'fas fa-cogs',
+            brakes = 'fas fa-circle-notch',
+            clutch = 'fas fa-compact-disc',
+            fuel = 'fas fa-gas-pump',
+            oil = 'fas fa-oil-can'
+        }
+        
+        for partName, label in pairs(config.partLabels) do
+            local maxVal = sharedConfig.maxStatusValues[partName] or 100.0
+            local currentVal = VehicleStatus[plate][partName] or maxVal
+            
+            local percentage = math.ceil(currentVal)
+            if percentage > 100 then
+                percentage = math.ceil(currentVal / 10)
+            end
+            
+            table.insert(partsData, {
+                name = partName,
+                label = label,
+                percentage = percentage,
+                icon = icons[partName] or 'fas fa-cogs'
+            })
+        end
+
+        SetNuiFocus(true, true)
+        SendNUIMessage({
+            action = 'openTablet',
+            plate = plate,
+            parts = partsData
+        })
     end
+end)
+
+RegisterNUICallback('closeTablet', function(data, cb)
+    SetNuiFocus(false, false)
+    cb('ok')
+end)
+
+RegisterNUICallback('sendBill', function(data, cb)
+    if data.target and data.amount and data.reason then
+        TriggerServerEvent('bw_mechanicjob:server:SendBill', data.target, data.amount, data.reason)
+        exports.qbx_core:Notify("Rechnung gesendet!", "success")
+    end
+    cb('ok')
 end)

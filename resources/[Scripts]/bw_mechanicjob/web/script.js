@@ -1,0 +1,118 @@
+// Tab Switching Logic
+document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+        // Remove active class from all buttons and panes
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+        
+        // Add active class to clicked button and target pane
+        btn.classList.add('active');
+        const targetId = btn.getAttribute('data-target');
+        document.getElementById(targetId).classList.add('active');
+    });
+});
+
+// Close Tablet
+document.getElementById('closeBtn').addEventListener('click', () => {
+    document.getElementById('app').style.display = 'none';
+    fetch(`https://${GetParentResourceName()}/closeTablet`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json; charset=UTF-8',
+        },
+        body: JSON.stringify({})
+    });
+});
+
+// Submit Bill
+document.getElementById('submitBillBtn').addEventListener('click', () => {
+    const target = document.getElementById('billTarget').value;
+    const amount = document.getElementById('billAmount').value;
+    const reason = document.getElementById('billReason').value;
+    
+    if (!target || !amount || !reason) {
+        return; // We could add a nice notification here
+    }
+    
+    // Close tablet after sending bill
+    document.getElementById('app').style.display = 'none';
+    
+    fetch(`https://${GetParentResourceName()}/sendBill`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json; charset=UTF-8',
+        },
+        body: JSON.stringify({
+            target: parseInt(target),
+            amount: parseInt(amount),
+            reason: reason
+        })
+    });
+    
+    // Reset form
+    document.getElementById('billTarget').value = '';
+    document.getElementById('billAmount').value = '';
+    document.getElementById('billReason').value = '';
+});
+
+// NUI Message Listener
+window.addEventListener('message', (event) => {
+    const data = event.data;
+    
+    if (data.action === 'openTablet') {
+        document.getElementById('app').style.display = 'flex';
+        document.getElementById('vehiclePlate').innerText = data.plate || 'Unbekannt';
+        
+        // Populate Parts
+        const partsList = document.getElementById('partsList');
+        partsList.innerHTML = ''; // Clear old parts
+        
+        const parts = data.parts || [];
+        
+        parts.forEach(part => {
+            // Determine colors
+            let statusClass = 'status-good';
+            let bgClass = 'status-good-bg';
+            
+            if (part.percentage < 40) {
+                statusClass = 'status-bad';
+                bgClass = 'status-bad-bg';
+            } else if (part.percentage < 70) {
+                statusClass = 'status-ok';
+                bgClass = 'status-ok-bg';
+            }
+            
+            const cardHtml = `
+                <div class="part-card">
+                    <div class="part-header">
+                        <span class="part-name"><i class="${part.icon || 'fas fa-cogs'}"></i> ${part.label}</span>
+                        <span class="part-value ${statusClass}">${part.percentage}%</span>
+                    </div>
+                    <div class="progress-bg">
+                        <div class="progress-bar ${bgClass}" style="width: 0%"></div>
+                    </div>
+                </div>
+            `;
+            
+            partsList.insertAdjacentHTML('beforeend', cardHtml);
+        });
+        
+        // Trigger animations after a tiny delay
+        setTimeout(() => {
+            const bars = document.querySelectorAll('.progress-bar');
+            bars.forEach((bar, index) => {
+                bar.style.width = parts[index].percentage + '%';
+            });
+        }, 100);
+        
+        // Reset to first tab
+        document.querySelector('.tab-btn[data-target="diagnostics"]').click();
+    }
+});
+
+// Allow Escape key to close
+document.onkeyup = function (data) {
+    if (data.key === "Escape") {
+        document.getElementById('closeBtn').click();
+    }
+};

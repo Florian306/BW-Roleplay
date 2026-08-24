@@ -184,6 +184,8 @@ local partsMapping = {
     ['car_brakes'] = 'brakes',
     ['car_clutch'] = 'clutch',
     ['motor_oil'] = 'oil',
+    ['car_body'] = 'body',
+    ['car_fueltank'] = 'fuel',
 }
 
 for itemName, part in pairs(partsMapping) do
@@ -278,5 +280,38 @@ lib.addCommand('firemechanic', {
         end
     else
         TriggerClientEvent('QBCore:Notify', source, "You Cannot Do This!", "error")
+    end
+end)
+RegisterNetEvent('bw_mechanicjob:server:SendBill', function(targetId, amount, reason)
+    local src = source
+    local Player = exports.qbx_core:GetPlayer(src)
+    
+    if not Player or Player.PlayerData.job.name ~= 'mechanic' then return end
+    
+    local Target = exports.qbx_core:GetPlayer(targetId)
+    if not Target then
+        TriggerClientEvent('ox_lib:notify', src, { type = 'error', description = 'Spieler nicht gefunden!' })
+        return
+    end
+    
+    if GetResourceState('qs-smartphone') == 'started' then
+        -- qs-smartphone billing
+        TriggerEvent('qs-smartphone:server:sendNewAppBill', src, targetId, amount, reason, 'mechanic')
+        TriggerClientEvent('ox_lib:notify', src, { type = 'success', description = 'Rechnung erfolgreich versendet!' })
+    else
+        -- Fallback: direct deduction
+        if Target.Functions.RemoveMoney('bank', amount, 'mechanic-bill') then
+            -- Try to add to society
+            if GetResourceState('unicore_banking') == 'started' then
+                exports.unicore_banking:AddMoney('mechanic', amount, 'Rechnung: ' .. reason)
+            elseif GetResourceState('qbx_management') == 'started' then
+                exports['qbx_management']:AddMoney('mechanic', amount)
+            end
+            TriggerClientEvent('ox_lib:notify', src, { type = 'success', description = 'Rechnung bezahlt!' })
+            TriggerClientEvent('ox_lib:notify', targetId, { type = 'inform', description = 'Rechnung über $' .. amount .. ' bezahlt.' })
+        else
+            TriggerClientEvent('ox_lib:notify', src, { type = 'error', description = 'Der Kunde hat nicht genug Geld!' })
+            TriggerClientEvent('ox_lib:notify', targetId, { type = 'error', description = 'Du hast nicht genug Geld für die Mechaniker-Rechnung!' })
+        end
     end
 end)
