@@ -114,7 +114,11 @@ lib.callback.register('qbx_garages:server:spawnVehicle', function (source, vehic
         end
     end
 
-    TriggerClientEvent('vehiclekeys:client:SetOwner', source, playerVehicle.props.plate)
+    if GetResourceState('qs-vehiclekeys') == 'started' then
+        exports['qs-vehiclekeys']:GiveKeys(source, veh)
+    else
+        TriggerClientEvent('vehiclekeys:client:SetOwner', source, playerVehicle.props.plate)
+    end
 
     Entity(veh).state:set('vehicleid', vehicleId, false)
     setVehicleStateToOut(vehicleId, veh, playerVehicle.modelName)
