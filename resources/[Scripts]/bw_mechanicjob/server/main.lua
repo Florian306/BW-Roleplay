@@ -94,8 +94,15 @@ RegisterNetEvent('vehiclemod:server:setupVehicleStatus', function(plate, engineH
             axle = sharedConfig.maxStatusValues.axle,
             brakes = sharedConfig.maxStatusValues.brakes,
             clutch = sharedConfig.maxStatusValues.clutch,
-            fuel = sharedConfig.maxStatusValues.fuel
+            fuel = sharedConfig.maxStatusValues.fuel,
+            oil = sharedConfig.maxStatusValues.oil
         }
+
+    for k, v in pairs(sharedConfig.maxStatusValues) do
+        if statusInfo[k] == nil then
+            statusInfo[k] = v
+        end
+    end
 
     vehicleStatus[plate] = statusInfo
     TriggerClientEvent("vehiclemod:client:setVehicleStatus", -1, plate, statusInfo)
