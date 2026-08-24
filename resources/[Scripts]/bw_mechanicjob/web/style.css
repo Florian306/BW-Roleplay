@@ -8,7 +8,7 @@
 }
 
 body {
-    background-color: transparent; /* FiveM NUI background */
+    background: transparent !important; /* FiveM NUI background */
     display: flex;
     justify-content: center;
     align-items: center;
@@ -352,3 +352,42 @@ body {
 ::-webkit-scrollbar-thumb:hover {
     background: rgba(100, 116, 139, 1);
 }
+
+/* Device Frame */
+.device-frame {
+    width: 860px;
+    height: 610px;
+    background: #111;
+    border-radius: 40px;
+    padding: 30px;
+    position: relative;
+    box-shadow: 
+        inset 0 0 10px rgba(255,255,255,0.1),
+        0 30px 60px -15px rgba(0,0,0,0.8),
+        0 0 0 2px #333;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    animation: slideUp 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.device-camera {
+    position: absolute;
+    left: 15px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 12px;
+    height: 12px;
+    background: #000;
+    border-radius: 50%;
+    box-shadow: inset 0 0 3px rgba(255,255,255,0.2);
+}
+
+.tablet-container {
+    width: 100%;
+    height: 100%;
+    border-radius: 12px; /* inner screen radius */
+    /* the rest of tablet container properties are unchanged but remove animation from it */
+    animation: none !important;
+}
+
