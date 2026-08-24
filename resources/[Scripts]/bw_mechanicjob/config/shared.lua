@@ -24,8 +24,8 @@ return {
             costs = 1,
         },
         body = {
-            item = 'plastic',
-            costs = 5,
+            item = 'car_body',
+            costs = 1,
         },
         radiator = {
             item = 'car_radiator',
@@ -44,8 +44,8 @@ return {
             costs = 1,
         },
         fuel = {
-            item = 'plastic',
-            costs = 5,
+            item = 'car_fueltank',
+            costs = 1,
         },
         oil = {
             item = 'motor_oil',
