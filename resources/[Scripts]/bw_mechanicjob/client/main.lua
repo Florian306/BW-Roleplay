@@ -649,18 +649,18 @@ end
 registerLiftMenu()
 registerVehicleListMenu()
 
-lib.callback.register('bw_mechanicjob:client:useOBDScanner', function()
+RegisterNetEvent('bw_mechanicjob:client:useOBDScannerEvent', function()
     local ped = cache.ped
     if QBX.PlayerData.job.type ~= 'mechanic' then
         exports.qbx_core:Notify("Du hast keine Ahnung, wie dieses Gerät funktioniert.", "error")
-        return false
+        return
     end
     
     local coords = GetEntityCoords(ped)
     local vehicle = lib.getClosestVehicle(coords, 3.0, false)
     if not vehicle then
         exports.qbx_core:Notify("Kein Fahrzeug in der Nähe.", "error")
-        return false
+        return
     end
 
     TaskStartScenarioInPlace(ped, "WORLD_HUMAN_STAND_MOBILE", 0, true)
@@ -682,7 +682,5 @@ lib.callback.register('bw_mechanicjob:client:useOBDScanner', function()
             Wait(500)
         end
         OpenVehicleStatusMenu(plate)
-        return true
     end
-    return false
 end)

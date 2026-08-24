@@ -173,15 +173,8 @@ lib.cron.new('*/3 * * * *', function()
     end
 end)
 
-exports('obd_scanner', function(event, item, inventory)
-    if event == 'usingItem' then
-        local success = lib.callback.await('bw_mechanicjob:client:useOBDScanner', inventory.id)
-        if success then
-            return false -- Don't consume it
-        else
-            return false
-        end
-    end
+exports.qbx_core:CreateUseableItem('obd_scanner', function(source, item)
+    TriggerClientEvent('bw_mechanicjob:client:useOBDScannerEvent', source)
 end)
 
 -- Commands

@@ -252,7 +252,7 @@ Config.Tracker                  = {
 
 -- Vehicle diagnostic tool (check engine/health, window tint, etc.).
 Config.Diagnostic               = {
-    Enabled = true,
+    Enabled = false,
     NeedKey = false, -- Require keys to run a diagnostic.
     AllowedJobs = {  -- Jobs allowed to run diagnostics.
         mechanic = true,
