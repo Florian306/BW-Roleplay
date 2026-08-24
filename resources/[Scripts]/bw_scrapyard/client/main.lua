@@ -212,7 +212,10 @@ local function listZone()
     })
 end
 
+local hasInitialized = false
 local function init()
+    if hasInitialized then return end
+    hasInitialized = true
     setLocationsBlip()
     deliverZones()
     listZone()
@@ -231,6 +234,10 @@ lib.onCache('vehicle', function(value)
     if value and currentMission then
         local netId = NetworkGetNetworkIdFromEntity(value)
         if netId == currentMission.netId then
+            if missionBlip then
+                RemoveBlip(missionBlip)
+                missionBlip = nil
+            end
             if math.random(1, 100) <= 50 then -- 50% chance for police alert
                 AlertPolice()
             end
