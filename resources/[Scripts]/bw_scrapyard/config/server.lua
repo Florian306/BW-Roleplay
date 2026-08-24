@@ -7,7 +7,9 @@ return {
         'car_clutch',
         'car_engineblock',
         'motor_oil',
-        'oil_filter'
+        'oil_filter',
+        'car_body',
+        'car_fueltank'
     },
     spawnLocations = {
         vec4(-411.0, 1175.75, 325.85, 344.0), -- Vinewood Hills
