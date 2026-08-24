@@ -3342,5 +3342,20 @@ return {
         stack = true,
         close = true,
         description = 'Überdeckt den schlimmsten Gestank für eine kurze Zeit.'
+    },
+    ['car_body'] = {
+        label = 'Karosserieteil',
+        weight = 5000,
+        stack = true,
+        close = true,
+        description = 'Ersatzteil für die Karosserie'
+    },
+
+    ['car_fueltank'] = {
+        label = 'Fahrzeugtank',
+        weight = 3000,
+        stack = true,
+        close = true,
+        description = 'Ersatztank für ein Fahrzeug'
     }
 }
