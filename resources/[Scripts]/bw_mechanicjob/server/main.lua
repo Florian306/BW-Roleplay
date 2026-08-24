@@ -177,6 +177,27 @@ exports.qbx_core:CreateUseableItem('obd_scanner', function(source, item)
     TriggerClientEvent('bw_mechanicjob:client:useOBDScannerEvent', source)
 end)
 
+local partsMapping = {
+    ['car_engineblock'] = 'engine',
+    ['car_radiator'] = 'radiator',
+    ['car_axle'] = 'axle',
+    ['car_brakes'] = 'brakes',
+    ['car_clutch'] = 'clutch',
+    ['motor_oil'] = 'oil',
+}
+
+for itemName, part in pairs(partsMapping) do
+    exports.qbx_core:CreateUseableItem(itemName, function(source, item)
+        local condition = item.metadata and item.metadata.durability or 100
+        TriggerClientEvent('bw_mechanicjob:client:usePartItem', source, part, condition, item.slot, itemName)
+    end)
+end
+
+RegisterNetEvent('bw_mechanicjob:server:consumeSpecificItem', function(itemName, slot)
+    local src = source
+    exports.ox_inventory:RemoveItem(src, itemName, 1, nil, slot)
+end)
+
 -- Commands
 
 lib.addCommand('setvehiclestatus', {

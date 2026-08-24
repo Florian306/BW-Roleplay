@@ -509,6 +509,73 @@ AddEventHandler('onResourceStart', function(resource)
     end)
 end)
 
+RegisterNetEvent('bw_mechanicjob:client:usePartItem', function(part, condition, slot, itemName)
+    local player = exports.qbx_core:GetPlayerData()
+    if player.job.name ~= "mechanic" then
+        return exports.qbx_core:Notify("Du bist kein Mechaniker!", 'error')
+    end
+
+    local coords = GetEntityCoords(cache.ped)
+    local veh = lib.getClosestVehicle(coords, 3.0, false)
+    if not veh then
+        return exports.qbx_core:Notify("Kein Fahrzeug in der Nähe!", 'error')
+    end
+    
+    local distance = #(coords - GetEntityCoords(veh))
+    if distance > 4.0 then
+        return exports.qbx_core:Notify("Fahrzeug ist zu weit entfernt!", 'error')
+    end
+
+    exports.scully_emotemenu:playEmoteByCommand('mechanic')
+    
+    -- Minigame (Skillcheck)
+    local success = lib.skillCheck({'easy', 'easy', {areaSize = 60, speedMultiplier = 1.5}, 'hard'}, {'w', 'a', 's', 'd'})
+    if not success then
+        exports.scully_emotemenu:cancelEmote()
+        exports.qbx_core:Notify("Verdammt, das war knapp! Probier es nochmal.", "error")
+        return
+    end
+
+    if lib.progressBar({
+        duration = math.random(5000, 10000),
+        label = 'Baue ' .. (config.partLabels[part] or part) .. ' ein...',
+        canCancel = true,
+        disable = { move = true, car = true, combat = true, mouse = false }
+    }) then
+        exports.scully_emotemenu:cancelEmote()
+        TriggerServerEvent('bw_mechanicjob:server:consumeSpecificItem', itemName, slot)
+        
+        local plate = qbx.getVehiclePlate(veh)
+        local maxVal = sharedConfig.maxStatusValues[part] or 100
+        
+        -- Condition is out of 100 (e.g. 20-100).
+        -- We need to scale it to maxVal (Engine/Body are out of 1000, rest out of 100)
+        local newLevel = (condition / 100.0) * maxVal
+
+        if part == "engine" then
+            SetVehicleEngineHealth(veh, newLevel)
+            TriggerServerEvent("vehiclemod:server:updatePart", plate, "engine", newLevel)
+        elseif part == "body" then
+            -- body isn't in partsMapping right now, but just in case
+            local enhealth = GetVehicleEngineHealth(veh)
+            local realFuel = GetVehicleFuelLevel(veh)
+            SetVehicleBodyHealth(veh, newLevel)
+            TriggerServerEvent("vehiclemod:server:updatePart", plate, "body", newLevel)
+            SetVehicleFixed(veh)
+            SetVehicleEngineHealth(veh, enhealth)
+            if GetVehicleFuelLevel(veh) ~= realFuel then
+                SetVehicleFuelLevel(veh, realFuel)
+            end
+        else
+            TriggerServerEvent("vehiclemod:server:updatePart", plate, part, newLevel)
+        end
+        exports.qbx_core:Notify(locale('notifications.partrep', config.partLabels[part] or part))
+    else
+        exports.scully_emotemenu:cancelEmote()
+        exports.qbx_core:Notify(locale('notifications.rep_canceled'), "error")
+    end
+end)
+
 AddEventHandler('QBCore:Client:OnPlayerLoaded', function()
     createBlip()
     registerGarageZone()
