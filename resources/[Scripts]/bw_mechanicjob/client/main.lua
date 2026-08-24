@@ -828,6 +828,9 @@ RegisterNetEvent('bw_mechanicjob:client:useOBDScannerEvent', function()
         
         local societyBalance = lib.callback.await('bw_mechanicjob:server:GetSocietyBalance', false)
         local history = lib.callback.await('bw_mechanicjob:server:GetHistory', false, plate)
+        local tuevArchive = lib.callback.await('bw_mechanicjob:server:GetTuevArchive', false, plate)
+        local charinfo = exports.qbx_core:GetPlayerData().charinfo
+        local mechanicName = charinfo.firstname .. ' ' .. charinfo.lastname
 
         SetNuiFocus(true, true)
         SendNUIMessage({
@@ -836,12 +839,19 @@ RegisterNetEvent('bw_mechanicjob:client:useOBDScannerEvent', function()
             parts = partsData,
             shopItems = shopItems,
             societyBalance = societyBalance,
-            history = history
+            history = history,
+            tuevArchive = tuevArchive,
+            mechanicName = mechanicName
         })
     end
 end)
 
 RegisterNUICallback('closeTablet', function(data, cb)
+    SetNuiFocus(false, false)
+    cb('ok')
+end)
+
+RegisterNUICallback('closeTuev', function(data, cb)
     SetNuiFocus(false, false)
     cb('ok')
 end)
@@ -854,9 +864,34 @@ RegisterNUICallback('sendBill', function(data, cb)
     cb('ok')
 end)
 
+RegisterNUICallback('issueTuev', function(data, cb)
+    if data.plate then
+        TriggerServerEvent('bw_mechanicjob:server:issueTuev', data)
+        exports.qbx_core:Notify("TÜV Gutachten erfolgreich ausgestellt!", "success")
+    end
+    cb('ok')
+end)
+
+RegisterNUICallback('reIssueTuev', function(data, cb)
+    if data.plate then
+        TriggerServerEvent('bw_mechanicjob:server:issueTuev', data)
+        exports.qbx_core:Notify("Gutachten aus dem Archiv kopiert!", "success")
+    end
+    cb('ok')
+end)
+
 RegisterNUICallback('buyPart', function(data, cb)
     if data.item and data.price then
         TriggerServerEvent('bw_mechanicjob:server:BuyPart', data.item, data.price)
     end
     cb('ok')
+end)
+
+RegisterNetEvent('bw_mechanicjob:client:openTuev', function(metadata)
+    print("bw_mechanicjob:client:openTuev aufgerufen mit metadata:", json.encode(metadata))
+    SetNuiFocus(true, true)
+    SendNUIMessage({
+        action = 'openTuevDocument',
+        metadata = metadata
+    })
 end)

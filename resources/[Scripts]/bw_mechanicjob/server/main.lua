@@ -14,6 +14,23 @@ MySQL.ready(function()
             PRIMARY KEY (`id`)
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
     ]])
+    MySQL.query([[
+        CREATE TABLE IF NOT EXISTS `tuev_reports` (
+            `id` int(11) NOT NULL AUTO_INCREMENT,
+            `plate` varchar(50) NOT NULL,
+            `mechanic_name` varchar(100) NOT NULL,
+            `date` varchar(50) NOT NULL,
+            `expires` varchar(50) NOT NULL,
+            `brakes` varchar(50),
+            `engine` varchar(50),
+            `lights` BOOLEAN,
+            `emissions` BOOLEAN,
+            `notes` TEXT,
+            `passed` BOOLEAN DEFAULT TRUE,
+            PRIMARY KEY (`id`)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+    ]])
+    pcall(function() MySQL.query.await('ALTER TABLE tuev_reports ADD COLUMN passed BOOLEAN DEFAULT TRUE') end)
 end)
 
 local stash = {
@@ -73,6 +90,28 @@ lib.callback.register('qbx_mechanicjob:server:spawnVehicle', function(source, ve
 	return netId
 end)
 
+lib.callback.register('bw_mechanicjob:server:GetTuevArchive', function(source, plate)
+    if not plate then return {} end
+    local result = MySQL.query.await('SELECT * FROM tuev_reports WHERE plate = ? ORDER BY id DESC LIMIT 10', {plate})
+    return result or {}
+end)
+
+lib.callback.register('bw_mechanicjob:server:GetHistory', function(source, plate)
+    if not plate then return {} end
+    local result = MySQL.query.await('SELECT mechanic_name, part_repaired, date FROM mechanic_history WHERE plate = ? ORDER BY date DESC LIMIT 20', {plate})
+    return result or {}
+end)
+
+lib.callback.register('bw_mechanicjob:server:GetSocietyBalance', function(source)
+    local balance = 0
+    if GetResourceState('unicore_banking') == 'started' then
+        balance = exports.unicore_banking:GetAccountBalance('mechanic')
+    elseif GetResourceState('qbx_management') == 'started' then
+        balance = exports['qbx_management']:GetAccount('mechanic')
+    end
+    return balance or 0
+end)
+
 lib.callback.register('qbx_mechanicjob:server:checkForItems', function(source, part)
     local itemName = sharedConfig.repairCostAmount[part].item
     local amountRequired = sharedConfig.repairCostAmount[part].costs
@@ -95,6 +134,44 @@ RegisterNetEvent('bw_mechanicjob:server:consumeItem', function(part, plate)
             })
         end
     end
+end)
+
+RegisterNetEvent('bw_mechanicjob:server:issueTuev', function(data)
+    local src = source
+    local Player = exports.qbx_core:GetPlayer(src)
+    if not Player then return end
+    
+    local mechanicName = Player.PlayerData.charinfo.firstname .. ' ' .. Player.PlayerData.charinfo.lastname
+    local dateStr = os.date('%d.%m.%Y')
+    
+    -- Calculate expiry date (1 month from now)
+    local t = os.time()
+    t = t + (30 * 24 * 60 * 60) -- Add 30 days
+    local expiresStr = os.date('%d.%m.%Y', t)
+    
+    local passed = data.passed
+    if passed == nil then passed = true end
+    
+    local metadata = {
+        plate = data.plate,
+        mechanic_name = mechanicName,
+        date = dateStr,
+        expires = expiresStr,
+        brakes = data.brakes,
+        engine = data.engine,
+        lights = data.lights,
+        emissions = data.emissions,
+        notes = data.notes,
+        passed = passed,
+        description = 'Gutachten für Kennzeichen: ' .. data.plate
+    }
+    
+    -- Speichere in der Datenbank für das Archiv
+    MySQL.insert.await('INSERT INTO tuev_reports (plate, mechanic_name, date, expires, brakes, engine, lights, emissions, notes, passed) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)', {
+        data.plate, mechanicName, dateStr, expiresStr, data.brakes, data.engine, data.lights, data.emissions, data.notes, passed
+    })
+    
+    exports.ox_inventory:AddItem(src, 'tuev_bericht', 1, metadata)
 end)
 
 -- Events
@@ -218,6 +295,18 @@ for itemName, part in pairs(partsMapping) do
         TriggerClientEvent('bw_mechanicjob:client:usePartItem', source, part, condition, item.slot, itemName)
     end)
 end
+
+exports('tuev_bericht', function(event, item, inventory, slot, data)
+    if event == 'usingItem' then
+        -- Hole das komplette Item inkl. Metadaten direkt aus dem Inventar Slot
+        local slotData = exports.ox_inventory:GetSlot(inventory.id, slot)
+        local metadata = slotData and slotData.metadata or {}
+        
+        print("tuev_bericht ueber ox_inventory server export benutzt! source:", inventory.id, "slotData:", json.encode(slotData))
+        TriggerClientEvent('bw_mechanicjob:client:openTuev', inventory.id, metadata)
+        return false -- Verhindere, dass das Item verschwindet
+    end
+end)
 
 RegisterNetEvent('bw_mechanicjob:server:consumeSpecificItem', function(itemName, slot)
     local src = source

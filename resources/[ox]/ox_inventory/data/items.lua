@@ -318,6 +318,18 @@ return {
         }
     },
 
+    ['tuev_bericht'] = {
+        label = 'TÜV Gutachten',
+        weight = 10,
+        stack = false,
+        close = true,
+        consume = 0,
+        description = 'Ein offizielles Prüfgutachten der Hauptuntersuchung.',
+        server = {
+            export = 'bw_mechanicjob.tuev_bericht'
+        }
+    },
+
     ['water'] = {
         label = 'Wasser',
         weight = 500,

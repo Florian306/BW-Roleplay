@@ -6,6 +6,7 @@
     <title>OBD Scanner</title>
     <link rel="stylesheet" href="style.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Dancing+Script:wght@700&display=swap');</style>
 </head>
 <body>
     <div class="device-frame" id="app" style="display: none;">
@@ -33,6 +34,9 @@
                 </button>
                 <button class="tab-btn" data-target="history">
                     <i class="fas fa-history"></i> Historie
+                </button>
+                <button class="tab-btn" data-target="tuev">
+                    <i class="fas fa-clipboard-check"></i> TÜV-Gutachten
                 </button>
             </div>
             
@@ -105,7 +109,132 @@
                         <div class="no-history">Lese Daten aus...</div>
                     </div>
                 </div>
+
+                <!-- TUEV Tab -->
+                <div class="tab-pane" id="tuev">
+                    <div class="tuev-subtabs">
+                        <button class="tuev-subtab active" data-target="tuev-new">Neues Gutachten</button>
+                        <button class="tuev-subtab" data-target="tuev-archive">Fahrzeug-Akte</button>
+                    </div>
+
+                    <div id="tuev-new" class="tuev-subpane active">
+                        <div class="tuev-form">
+                            <h3>Hauptuntersuchung (HU)</h3>
+                            <p class="tuev-desc">Einige Werte wurden anhand der Fahrzeugdiagnose automatisch vorausgefüllt.</p>
+                            
+                            <div class="tuev-auto-stats" id="tuevAutoStats">
+                                <!-- Auto-filled stats here -->
+                            </div>
+
+                            <div class="tuev-checkboxes">
+                                <label class="tuev-check">
+                                    <input type="checkbox" id="tuevCheckLights"> Beleuchtung & Elektronik funktionsfähig
+                                </label>
+                                <label class="tuev-check">
+                                    <input type="checkbox" id="tuevCheckEmissions"> Abgasuntersuchung (AU) bestanden
+                                </label>
+                            </div>
+                            
+                            <div class="tuev-result-group" style="margin-top: 15px; padding: 10px; background: rgba(0,0,0,0.2); border-radius: 5px; border: 1px solid rgba(255,255,255,0.05);">
+                                <label style="display: block; margin-bottom: 8px; color: #94a3b8; font-size: 14px;">Gesamtergebnis:</label>
+                                <label style="margin-right: 15px; cursor: pointer;">
+                                    <input type="radio" name="tuevResult" value="passed" id="tuevPassed" checked> <span style="color: #10b981;">Bestanden</span>
+                                </label>
+                                <label style="cursor: pointer;">
+                                    <input type="radio" name="tuevResult" value="failed" id="tuevFailed"> <span style="color: #ef4444;">Nicht bestanden</span>
+                                </label>
+                            </div>
+
+                            <div class="form-group" style="margin-top: 15px;">
+                                <label for="tuevNotes">Prüfbericht (Mängel / Bemerkungen):</label>
+                                <div class="input-wrapper" style="height: auto;">
+                                    <textarea id="tuevNotes" placeholder="Keine Mängel festgestellt. Plakette erteilt." rows="3" style="width: 100%; background: transparent; border: none; color: #fff; padding: 10px; resize: vertical; outline: none; font-family: inherit;"></textarea>
+                                </div>
+                            </div>
+                            
+                            <div class="signature-section" style="margin-top: 20px; text-align: center; border-top: 1px dashed rgba(255,255,255,0.1); padding-top: 15px;">
+                                <label style="display: block; margin-bottom: 10px; color: #94a3b8; font-size: 14px;">Elektronische Unterschrift:</label>
+                                <div id="signatureBox" style="background: rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.05); border-radius: 8px; padding: 20px; display: inline-block; min-width: 300px;">
+                                    <button id="signBtn" style="background: #3b82f6; color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer; transition: 0.2s;"><i class="fas fa-pen-nib"></i> Hier klicken zum Unterschreiben</button>
+                                    <div id="signatureText" style="display: none; font-family: 'Dancing Script', cursive; font-size: 32px; color: #fff; transform: rotate(-3deg);"></div>
+                                </div>
+                            </div>
+
+                            <button id="issueTuevBtn" class="primary-btn" style="width: 100%; margin-top: 20px; padding: 15px;"><i class="fas fa-file-contract"></i> Gutachten erstellen & ausdrucken</button>
+                        </div>
+                    </div>
+
+                    <div id="tuev-archive" class="tuev-subpane" style="display: none;">
+                        <div class="tuev-archive-list" id="tuevArchiveList">
+                            <!-- Archive items here -->
+                        </div>
+                    </div>
+                </div>
             </div>
+        </div>
+    </div>
+
+    <!-- Official TUEV Document UI -->
+    <div class="tuev-document-wrapper" id="tuevDocUI" style="display: none;">
+        <div class="tuev-paper">
+            <div class="tuev-doc-header">
+                <div class="tuev-logo">TÜV SÜD</div>
+                <div class="tuev-title">
+                    <h1>Prüfbericht</h1>
+                    <h2>Hauptuntersuchung nach § 29 StVZO</h2>
+                </div>
+            </div>
+            
+            <div class="tuev-doc-content">
+                <div class="tuev-doc-row">
+                    <span class="label">Kennzeichen:</span>
+                    <span class="value" id="docPlate">LS-1234</span>
+                </div>
+                <div class="tuev-doc-row">
+                    <span class="label">Prüfdatum:</span>
+                    <span class="value" id="docDate">01.01.2026</span>
+                </div>
+                <div class="tuev-doc-row">
+                    <span class="label">Prüfer:</span>
+                    <span class="value" id="docMechanic">Max Mustermann</span>
+                </div>
+                <div class="tuev-doc-row">
+                    <span class="label">Nächste HU:</span>
+                    <span class="value" id="docExpiry">01.02.2026</span>
+                </div>
+
+                <div class="tuev-checklist">
+                    <h3>Ergebnis der Hauptuntersuchung:</h3>
+                    
+                    <div class="doc-check"><i class="fas fa-cogs" style="color:#555;"></i> Motor & Antrieb: <span id="docValEngine" style="font-weight:bold; margin-left:10px;">---</span></div>
+                    <div class="doc-check"><i class="fas fa-circle-notch" style="color:#555;"></i> Bremsanlage: <span id="docValBrakes" style="font-weight:bold; margin-left:10px;">---</span></div>
+                    
+                    <h4 style="margin-top: 15px; margin-bottom: 5px; color: #555;">Zusätzliche Prüfpunkte:</h4>
+                    <div class="doc-check"><i id="iconLights" class="far fa-square"></i> Beleuchtung & Elektronik</div>
+                    <div class="doc-check"><i id="iconEmissions" class="far fa-check-square"></i> Abgasuntersuchung (AU)</div>
+                </div>
+
+                <div class="tuev-notes">
+                    <h3>Bemerkungen:</h3>
+                    <p id="docNotes">Fahrzeug befindet sich in einem einwandfreien Zustand.</p>
+                </div>
+            </div>
+            
+            <div class="tuev-doc-footer">
+                <div class="tuev-signature">
+                    <div class="signature-text" id="docSignature" style="font-family: 'Brush Script MT', cursive, sans-serif; font-size: 24px; color: #1e3a8a; position: relative; top: 15px;">Max Mustermann</div>
+                    <div class="sign-line"></div>
+                    <p>Unterschrift Prüfer</p>
+                </div>
+                <div class="tuev-seal-container" id="tuevSealContainer">
+                    <img src="assets/tuev_plakette.png" alt="TÜV Plakette" class="tuev-plakette">
+                </div>
+                <div class="tuev-seal-container" id="tuevFailedSeal" style="display: none; border: 4px solid #ef4444; color: #ef4444; transform: rotate(-15deg); border-radius: 8px; padding: 5px 15px; font-weight: bold; font-size: 24px; justify-content: center; align-items: center;">
+                    NICHT BESTANDEN
+                </div>
+            </div>
+            
+            <button class="close-doc-btn" id="closeTuevDocBtn">Dokument schließen</button>
         </div>
     </div>
     

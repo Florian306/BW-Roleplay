@@ -8,6 +8,8 @@ version '1.0.0'
 
 ox_lib 'locale'
 
+export 'tuev_bericht'
+
 shared_scripts {
     '@ox_lib/init.lua',
     '@qbx_core/modules/lib.lua'
@@ -30,7 +32,8 @@ files {
     'config/shared.lua',
     'web/index.html',
     'web/style.css',
-    'web/script.js'
+    'web/script.js',
+    'web/assets/*.png'
 }
 
 ui_page 'web/index.html'
