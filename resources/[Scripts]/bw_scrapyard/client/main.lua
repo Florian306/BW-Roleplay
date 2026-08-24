@@ -80,16 +80,16 @@ local function scrapVehicle()
     local vehicle = cache.vehicle
     if not vehicle or isBusy then return end
     if not currentMission then
-        return exports.qbx_core:Notify("Du hast keinen aktiven Auftrag!", 'error')
+        return exports.qbx_core:Notify(locale('error.no_mission'), 'error')
     end
 
     if cache.seat ~= -1 then
-        return exports.qbx_core:Notify("Du musst der Fahrer sein!", 'error')
+        return exports.qbx_core:Notify(locale('error.not_driver'), 'error')
     end
 
     local netId = NetworkGetNetworkIdFromEntity(vehicle)
     if currentMission.netId ~= netId then
-        return exports.qbx_core:Notify("Das ist nicht das Zielfahrzeug!", 'error')
+        return exports.qbx_core:Notify(locale('error.not_target_vehicle'), 'error')
     end
 
     isBusy = true
@@ -98,7 +98,7 @@ local function scrapVehicle()
     
     if lib.progressBar({
         duration = scrapTime,
-        label = 'Zerlege Fahrzeug...',
+        label = locale('text.scrap_vehicle'),
         useWhileDead = false,
         canCancel = true,
         disable = {
@@ -110,10 +110,10 @@ local function scrapVehicle()
     }) then
         local success = lib.callback.await('bw_scrapyard:server:scrapVehicle', false, netId)
         if success then
-            exports.qbx_core:Notify("Fahrzeug erfolgreich zerlegt!", 'success')
+            exports.qbx_core:Notify(locale('success.vehicle_scrapped'), 'success')
             cleanupMission()
         else
-            exports.qbx_core:Notify("Fehler beim Zerlegen.", 'error')
+            exports.qbx_core:Notify(locale('error.scrap_failed'), 'error')
         end
     end
     isBusy = false
@@ -121,14 +121,14 @@ end
 
 local function requestMission()
     if currentMission then
-        exports.qbx_core:Notify("Du hast bereits einen aktiven Auftrag!", 'error')
+        exports.qbx_core:Notify(locale('error.already_active'), 'error')
         return
     end
 
     local success, result = lib.callback.await('bw_scrapyard:server:requestMission', false)
     if success and result then
         currentMission = result
-        exports.qbx_core:Notify("Fahrzeug geortet! Es wurde auf deinem GPS markiert.", 'success')
+        exports.qbx_core:Notify(locale('success.vehicle_located'), 'success')
 
         missionBlip = AddBlipForCoord(result.location.x, result.location.y, result.location.z)
         SetBlipSprite(missionBlip, 225)
@@ -136,17 +136,17 @@ local function requestMission()
         SetBlipRoute(missionBlip, true)
         SetBlipRouteColour(missionBlip, 1)
         BeginTextCommandSetBlipName("STRING")
-        AddTextComponentString("Ziel-Fahrzeug (Schrottplatz)")
+        AddTextComponentString(locale('text.target_blip'))
         EndTextCommandSetBlipName(missionBlip)
     else
-        exports.qbx_core:Notify(result or "Kein Auftrag verfügbar.", 'error')
+        exports.qbx_core:Notify(result or locale('error.no_mission_available'), 'error')
     end
 end
 
 local function deliverZones()
     local function onEnter()
         if cache.vehicle and not isBusy and currentMission then
-            lib.showTextUI('[E] Fahrzeug zerlegen')
+            lib.showTextUI(locale('text.disassemble_vehicle'))
         end
     end
 
@@ -185,7 +185,7 @@ local function listZone()
     exports.ox_target:addLocalEntity(pedList, {
         {
             name = 'scrapyard_mission',
-            label = 'Auftrag anfordern',
+            label = locale('text.request_mission'),
             icon = 'fas fa-clipboard-list',
             distance = 1.5,
             onSelect = requestMission,
@@ -195,13 +195,13 @@ local function listZone()
         },
         {
             name = 'scrapyard_cancel',
-            label = 'Auftrag abbrechen',
+            label = locale('text.cancel_mission'),
             icon = 'fas fa-times',
             distance = 1.5,
             onSelect = function()
                 local success = lib.callback.await('bw_scrapyard:server:cancelMission', false)
                 if success then
-                    exports.qbx_core:Notify("Auftrag abgebrochen.", 'success')
+                    exports.qbx_core:Notify(locale('success.mission_canceled'), 'success')
                     cleanupMission()
                 end
             end,

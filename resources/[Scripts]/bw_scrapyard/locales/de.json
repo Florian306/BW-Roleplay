@@ -1,23 +1,26 @@
 {
     "error": {
-        "smash_own": "Man kann kein Fahrzeug zertrümmern, dem es gehört.",
-        "cannot_scrap": "Dieses Fahrzeug kann nicht verschrottet werden.",
-        "not_driver": "Sie sind nicht der Fahrer",
-        "demolish_vehicle": "Sie dürfen jetzt keine Fahrzeuge demolieren",
-        "canceled": "Abgebrochen"
+        "not_driver": "Du musst der Fahrer sein!",
+        "already_active": "Du hast bereits einen aktiven Auftrag!",
+        "cooldown": "Du musst noch %s Minuten warten!",
+        "not_target_vehicle": "Das ist nicht das Zielfahrzeug!",
+        "scrap_failed": "Fehler beim Zerlegen.",
+        "no_mission": "Du hast keinen aktiven Auftrag!",
+        "vehicle_not_found": "Fahrzeug konnte nicht gefunden werden.",
+        "not_logged_in": "Nicht eingeloggt",
+        "no_mission_available": "Kein Auftrag verfügbar."
+    },
+    "success": {
+        "mission_canceled": "Auftrag abgebrochen.",
+        "vehicle_scrapped": "Fahrzeug erfolgreich zerlegt!",
+        "vehicle_located": "Fahrzeug geortet! Es wurde auf deinem GPS markiert."
     },
     "text": {
-        "scrapyard": "Schrottplatz",
-        "disassemble_vehicle": "[E] - Fahrzeug demontieren",
-        "disassemble_vehicle_target": "Fahrzeug demontieren",
-        "email_list": "[E] - E-Mail Fahrzeugliste",
-        "email_list_target": "E-Mail Fahrzeugliste",
-        "demolish_vehicle": "Fahrzeug demolieren",
-        "email_sent": "Sie erhalten die Liste in wenigen Sekunden per E-Mail"
-    },
-    "email": {
-        "sender": "Turner's Autoverschrottung",
-        "subject": "Fahrzeugliste",
-        "message": "Sie können nur eine bestimmte Anzahl von Fahrzeugen demolieren.<br />Du kannst alles, was du abreißt, für dich behalten, solange du mich nicht störst.<br /><br /><strong>Fahrzeugliste:</strong><br />"
+        "scrap_vehicle": "Zerlege Fahrzeug...",
+        "disassemble_vehicle": "[E] Fahrzeug zerlegen",
+        "target_blip": "Ziel-Fahrzeug (Schrottplatz)",
+        "request_mission": "Auftrag anfordern",
+        "cancel_mission": "Auftrag abbrechen",
+        "used_part": "Gebrauchtes Ersatzteil vom Schrottplatz (%d%% Zustand)"
     }
 }

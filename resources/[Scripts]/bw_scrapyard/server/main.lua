@@ -5,16 +5,16 @@ local playerCooldowns = {}
 
 lib.callback.register('bw_scrapyard:server:requestMission', function(source)
     local player = exports.qbx_core:GetPlayer(source)
-    if not player then return false, "Nicht eingeloggt" end
+    if not player then return false, locale('error.not_logged_in') end
     local cid = player.PlayerData.citizenid
 
     if activeMissions[cid] then
-        return false, "Du hast bereits einen aktiven Auftrag!"
+        return false, locale('error.already_active')
     end
 
     if playerCooldowns[cid] and os.time() < playerCooldowns[cid] then
         local remaining = math.ceil((playerCooldowns[cid] - os.time()) / 60)
-        return false, "Du musst noch " .. remaining .. " Minuten warten!"
+        return false, locale('error.cooldown'):format(remaining)
     end
 
     local randVehicleModel = config.vehicles[math.random(1, #config.vehicles)]
@@ -29,7 +29,7 @@ lib.callback.register('bw_scrapyard:server:requestMission', function(source)
     end
 
     if not DoesEntityExist(veh) then
-        return false, "Fahrzeug konnte nicht gefunden werden."
+        return false, locale('error.vehicle_not_found')
     end
 
     SetVehicleDoorsLocked(veh, 2)
@@ -62,7 +62,7 @@ lib.callback.register('bw_scrapyard:server:scrapVehicle', function(source, netId
         local item = config.items[math.random(1, #config.items)]
         local condition = math.random(20, 80)
         local metadata = {
-            description = ('Gebrauchtes Ersatzteil vom Schrottplatz (%d%% Zustand)'):format(condition),
+            description = locale('text.used_part'):format(condition),
             durability = condition
         }
         exports.ox_inventory:AddItem(source, item, 1, metadata)
