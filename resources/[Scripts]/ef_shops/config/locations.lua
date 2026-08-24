@@ -263,4 +263,22 @@ return {
 		shopItems = "blackmarket" -- Zieht Items aus der blackmarket-Tabelle
 		-- Kein blip-Eintrag! Dadurch komplett unsichtbar auf der Karte.
 	},
+	mechanic = {
+		label = "Teile-Großhandel",
+		target = { label = "Fahrzeugteile einkaufen", icon = "fas fa-wrench" },
+		model = `s_m_m_autoshop_01`, 
+		scenario = "WORLD_HUMAN_CLIPBOARD",
+		robbery = {
+			enabled = false,
+		},
+		jobs = { mechanic = 0 },
+		coords = {
+			vector4(-319.19, -133.90, 38.00, 180.0)
+		},
+		shopItems = "mechanic",
+		blip = {
+			sprite = 544,
+			color = 5,
+		}
+	},
 }

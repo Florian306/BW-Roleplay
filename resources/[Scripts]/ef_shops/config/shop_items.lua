@@ -119,6 +119,18 @@ local ITEMS = {
 		{ name = 'wildcherrysheet', price = 50, defaultStock = 50, category = 'Drogen-Zubehör' },
 		{ name = 'yinyangsheet', price = 50, defaultStock = 50, category = 'Drogen-Zubehör' },
 	},
+	mechanic = {
+		car_brakes = { price = 250, defaultStock = 100, category = 'Fahrzeugteile' },
+		car_radiator = { price = 300, defaultStock = 100, category = 'Fahrzeugteile' },
+		car_axle = { price = 500, defaultStock = 100, category = 'Fahrzeugteile' },
+		car_clutch = { price = 400, defaultStock = 100, category = 'Fahrzeugteile' },
+		car_engineblock = { price = 800, defaultStock = 50, category = 'Fahrzeugteile' },
+		motor_oil = { price = 50, defaultStock = 200, category = 'Schmierstoffe' },
+		oil_filter = { price = 30, defaultStock = 200, category = 'Fahrzeugteile' },
+		car_body = { price = 350, defaultStock = 100, category = 'Fahrzeugteile' },
+		car_fueltank = { price = 300, defaultStock = 100, category = 'Fahrzeugteile' },
+		obd_scanner = { price = 1500, defaultStock = 10, category = 'Werkzeuge' },
+	},
 }
 
 local newFormatItems = {}
