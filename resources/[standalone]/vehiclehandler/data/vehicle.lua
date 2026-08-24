@@ -2,11 +2,11 @@ return {
     units = 'kmh' ,             -- (mph, kmh)
     breaktire = true,           -- Enable/Disable breaking off vehicle wheel on impact
     threshold = {
-        health = 25.0,          -- Health difference needed to break off wheel (LastHealth - CurrentHealth)
-        speed  = 30.0,          -- Speed difference needed to break off wheel (LastSpeed - CurrentSpeed)
-        heavy  = 65.0,          -- Speed difference needed to disable vehicle instantly (LastSpeed - CurrentSpeed)
+        health = 50.0,          -- Health difference needed to break off wheel (LastHealth - CurrentHealth)
+        speed  = 50.0,          -- Speed difference needed to break off wheel (LastSpeed - CurrentSpeed)
+        heavy  = 90.0,          -- Speed difference needed to disable vehicle instantly (LastSpeed - CurrentSpeed)
     },
-    globalmultiplier = 35.0,    -- Base damage multiplier for all vehicles (lower value = less damage)
+    globalmultiplier = 10.0,    -- Base damage multiplier for all vehicles (lower value = less damage)
     classmultiplier = {         -- Add-on damage multiplier for vehicle classes
         [0] =   1.0,            -- 0: Compacts
                 1.0,            -- 1: Sedans

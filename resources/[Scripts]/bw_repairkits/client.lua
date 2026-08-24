@@ -59,6 +59,11 @@ lib.callback.register('bw_repairkits:client:useRepairKit', function(itemType)
         return false
     end
 
+    if Entity(vehicle).state.axleBroke then
+        lib.notify({ title = 'Totalschaden', description = 'Die Achse ist gebrochen! Ein einfaches Repairkit bringt hier gar nichts mehr.', type = 'error' })
+        return false
+    end
+
     LocalPlayer.state:set("inv_busy", true, true)
     
     SetVehicleDoorOpen(vehicle, hoodIndex, false, false)
@@ -372,6 +377,12 @@ CreateThread(function()
         if ped then
             local vehicle = GetVehiclePedIsIn(ped, false)
             if vehicle ~= 0 and GetPedInVehicleSeat(vehicle, -1) == ped then
+                
+                -- Reset axle state if fully repaired by mechanic/admin
+                if Entity(vehicle).state.axleBroke and GetVehicleEngineHealth(vehicle) > 900.0 then
+                    Entity(vehicle).state:set("axleBroke", false, true)
+                end
+
                 local hasRim = false
                 
                 -- Check standard tires
@@ -423,6 +434,7 @@ CreateThread(function()
                             if math.random(1, 100) <= 10 then
                                 SetVehicleEngineHealth(vehicle, -4000.0)
                                 SetVehicleUndriveable(vehicle, true)
+                                Entity(vehicle).state:set("axleBroke", true, true)
                                 lib.notify({ title = 'Totalschaden', description = 'KRACK! Deine Achse ist gebrochen. Hier geht gar nichts mehr!', type = 'error' })
                             end
                         end
