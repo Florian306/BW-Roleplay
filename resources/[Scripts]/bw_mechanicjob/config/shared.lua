@@ -7,6 +7,7 @@ return {
         brakes = 100,
         clutch = 100,
         fuel = 100,
+        oil = 100,
     },
     repairCost = {
         body = 'plastic',
@@ -15,35 +16,40 @@ return {
         brakes = 'iron',
         clutch = 'aluminum',
         fuel = 'plastic',
+        oil = 'plastic',
     },
     repairCostAmount = {
         engine = {
-            item = 'metalscrap',
-            costs = 2,
+            item = 'car_engineblock',
+            costs = 1,
         },
         body = {
             item = 'plastic',
-            costs = 3,
+            costs = 5,
         },
         radiator = {
-            item = 'steel',
-            costs = 5,
+            item = 'car_radiator',
+            costs = 1,
         },
         axle = {
-            item = 'aluminum',
-            costs = 7,
+            item = 'car_axle',
+            costs = 1,
         },
         brakes = {
-            item = 'copper',
-            costs = 5,
+            item = 'car_brakes',
+            costs = 1,
         },
         clutch = {
-            item = 'copper',
-            costs = 6,
+            item = 'car_clutch',
+            costs = 1,
         },
         fuel = {
             item = 'plastic',
             costs = 5,
+        },
+        oil = {
+            item = 'motor_oil',
+            costs = 1,
         },
     },
     plates = {

@@ -63,11 +63,14 @@ lib.callback.register('qbx_mechanicjob:server:checkForItems', function(source, p
     local itemName = sharedConfig.repairCostAmount[part].item
     local amountRequired = sharedConfig.repairCostAmount[part].costs
     local amount = exports.ox_inventory:Search(source, 'count', itemName)
-    local hasEnough = amount >= amountRequired
-    if hasEnough then
-        exports.ox_inventory:RemoveItem(source, itemName, amountRequired)
-    end
-    return hasEnough
+    return amount >= amountRequired
+end)
+
+RegisterNetEvent('bw_mechanicjob:server:consumeItem', function(part)
+    local src = source
+    local itemName = sharedConfig.repairCostAmount[part].item
+    local amountRequired = sharedConfig.repairCostAmount[part].costs
+    exports.ox_inventory:RemoveItem(src, itemName, amountRequired)
 end)
 
 -- Events
@@ -150,6 +153,28 @@ RegisterNetEvent('qb-vehicletuning:server:SetAttachedVehicle', function(k, veh)
 
     sharedConfig.plates[k].AttachedVehicle = veh
     TriggerClientEvent('qb-vehicletuning:client:SetAttachedVehicle', -1, veh, k)
+end)
+
+lib.cron.new('*/3 * * * *', function()
+    for _, plate in pairs(sharedConfig.plates) do
+        if plate.AttachedVehicle then
+            local veh = plate.AttachedVehicle
+            if not DoesEntityExist(veh) then
+                plate.AttachedVehicle = nil
+            end
+        end
+    end
+end)
+
+exports('obd_scanner', function(event, item, inventory)
+    if event == 'usingItem' then
+        local success = lib.callback.await('bw_mechanicjob:client:useOBDScanner', inventory.id)
+        if success then
+            return false -- Don't consume it
+        else
+            return false
+        end
+    end
 end)
 
 -- Commands

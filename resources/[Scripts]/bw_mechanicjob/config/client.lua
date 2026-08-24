@@ -10,6 +10,7 @@ return {
         brakes = locale('labels.brakes'),
         clutch = locale('labels.clutch'),
         fuel = locale('labels.fuel'),
+        oil = 'Motoröl',
     },
     vehicles = {
         flatbed = 'Flatbed',
@@ -49,5 +50,6 @@ return {
         'brakes',
         'clutch',
         'fuel',
+        'oil',
     }
 }

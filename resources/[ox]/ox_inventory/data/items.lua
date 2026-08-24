@@ -58,6 +58,70 @@ return {
         weight = 115,
     },
 
+    ['obd_scanner'] = {
+        label = 'OBD-Scanner',
+        weight = 300,
+        stack = false,
+        close = true,
+        description = 'Fahrzeug-Diagnosegerät für Mechaniker',
+    },
+
+    ['car_brakes'] = {
+        label = 'Bremsbeläge',
+        weight = 2500,
+        stack = true,
+        close = true,
+        description = 'Ersatz-Bremsbeläge für Fahrzeuge',
+    },
+
+    ['car_radiator'] = {
+        label = 'Fahrzeugkühler',
+        weight = 4000,
+        stack = true,
+        close = true,
+        description = 'Kühlsystem für den Motor',
+    },
+
+    ['car_axle'] = {
+        label = 'Antriebsachse',
+        weight = 6500,
+        stack = true,
+        close = true,
+        description = 'Eine stabile Antriebsachse',
+    },
+
+    ['car_clutch'] = {
+        label = 'Kupplungssatz',
+        weight = 3500,
+        stack = true,
+        close = true,
+        description = 'Vollständiger Kupplungssatz',
+    },
+
+    ['motor_oil'] = {
+        label = 'Motoröl',
+        weight = 1000,
+        stack = true,
+        close = true,
+        description = 'Hochwertiges 5W-30 Motoröl',
+    },
+
+    ['oil_filter'] = {
+        label = 'Ölfilter',
+        weight = 300,
+        stack = true,
+        close = true,
+        description = 'Filtert Verschmutzungen aus dem Motoröl',
+    },
+
+    ['car_engineblock'] = {
+        label = 'Motorblock',
+        weight = 15000,
+        stack = false,
+        close = true,
+        description = 'Ein massiver Ersatz-Motorblock',
+    },
+
     ['scissors'] = {
         label = 'Schere',
         weight = 100,

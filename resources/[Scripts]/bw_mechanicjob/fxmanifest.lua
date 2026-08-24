@@ -1,7 +1,8 @@
 fx_version 'cerulean'
 game 'gta5'
 
-description 'QBX_MechanicJob'
+name 'bw_mechanicjob'
+description 'BW Roleplay Mechanic Job'
 repository 'https://github.com/Qbox-project/qbx_mechanicjob'
 version '1.0.0'
 

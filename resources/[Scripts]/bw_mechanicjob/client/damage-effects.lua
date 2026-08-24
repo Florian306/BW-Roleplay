@@ -152,26 +152,45 @@ local function leakFuel(vehicle, plate)
     end
 end
 
+local function applyOilEffects(vehicle, plate)
+    local engineHealth = GetVehicleEngineHealth(vehicle)
+    if VehicleStatus[plate].oil <= 20 and VehicleStatus[plate].oil >= 10 then
+        SetVehicleEngineHealth(vehicle, engineHealth - 15.0)
+        exports.qbx_core:Notify("Der Motor läuft unrund, du brauchst dringend neues Öl!", "error")
+    elseif VehicleStatus[plate].oil < 10 then
+        SetVehicleEngineHealth(vehicle, engineHealth - 40.0)
+        exports.qbx_core:Notify("Der Motor nimmt massiven Schaden wegen Ölmangel!", "error")
+        if math.random(1, 100) <= 20 then
+            SetVehicleEngineOn(vehicle, false, false, true)
+            Wait(1000)
+            SetVehicleEngineOn(vehicle, true, false, true)
+        end
+    end
+end
+
 local function applyEffects(vehicle)
     local plate = qbx.getVehiclePlate(vehicle)
     local class = GetVehicleClass(vehicle)
     if class == 13 or class == 21 or class == 16 or class == 15 or class == 14 or not VehicleStatus[plate] then return end
 
     local chance = math.random(1, 100)
-    if VehicleStatus[plate].radiator <= 80 and (chance >= 1 and chance <= 20) then
+    if VehicleStatus[plate].radiator <= 80 and (chance >= 1 and chance <= 16) then
         applyRadiatorEffects(vehicle, plate)
 
-    elseif VehicleStatus[plate].axle <= 80 and (chance >= 21 and chance <= 40) then
+    elseif VehicleStatus[plate].axle <= 80 and (chance >= 17 and chance <= 32) then
         applyAxleEffects(vehicle, plate)
 
-    elseif VehicleStatus[plate].brakes <= 80 and (chance >= 41 and chance <= 60) then
+    elseif VehicleStatus[plate].brakes <= 80 and (chance >= 33 and chance <= 48) then
         applyBrakeEffects(vehicle, plate)
 
-    elseif VehicleStatus[plate].clutch <= 80 and (chance >= 61 and chance <= 80) then
+    elseif VehicleStatus[plate].clutch <= 80 and (chance >= 49 and chance <= 64) then
         applyClutchEffects(vehicle, plate)
 
-    elseif VehicleStatus[plate].fuel <= 80 and (chance >= 81 and chance <= 100) then
+    elseif VehicleStatus[plate].fuel <= 80 and (chance >= 65 and chance <= 80) then
         leakFuel(vehicle, plate)
+        
+    elseif VehicleStatus[plate].oil <= 20 and (chance >= 81 and chance <= 100) then
+        applyOilEffects(vehicle, plate)
     end
 end
 

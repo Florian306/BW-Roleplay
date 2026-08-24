@@ -332,18 +332,24 @@ local function repairPart(part)
     end
 
     exports.scully_emotemenu:playEmoteByCommand('mechanic')
+    
+    -- Minigame (Skillcheck)
+    local success = lib.skillCheck({'easy', 'easy', {areaSize = 60, speedMultiplier = 1.5}, 'hard'}, {'w', 'a', 's', 'd'})
+    if not success then
+        exports.scully_emotemenu:cancelEmote()
+        exports.qbx_core:Notify("Verdammt, das war knapp! Probier es nochmal.", "error")
+        return
+    end
+
     if lib.progressBar({
         duration = math.random(5000, 10000),
-        label = locale('labels.progress_bar', string.lower(config.partLabels[part])),
+        label = locale('labels.progress_bar', string.lower(config.partLabels[part] or part)),
         canCancel = true,
-        disable = {
-            move = true,
-            car = true,
-            combat = true,
-            mouse = false,
-        }
+        disable = { move = true, car = true, combat = true, mouse = false }
     }) then
         exports.scully_emotemenu:cancelEmote()
+        TriggerServerEvent('bw_mechanicjob:server:consumeItem', part)
+        
         local veh = sharedConfig.plates[closestPlate].AttachedVehicle
         local plate = qbx.getVehiclePlate(veh)
         if part == "engine" then
@@ -362,7 +368,7 @@ local function repairPart(part)
         else
             TriggerServerEvent("vehiclemod:server:updatePart", plate, part, sharedConfig.maxStatusValues[part])
         end
-        exports.qbx_core:Notify(locale('notifications.partrep', config.partLabels[part]))
+        exports.qbx_core:Notify(locale('notifications.partrep', config.partLabels[part] or part))
         Wait(250)
         OpenVehicleStatusMenu()
     else
@@ -394,8 +400,14 @@ local function openPartMenu(data)
     lib.showContext('part')
 end
 
-function OpenVehicleStatusMenu()
-    local plate = qbx.getVehiclePlate(sharedConfig.plates[closestPlate].AttachedVehicle)
+function OpenVehicleStatusMenu(customPlate)
+    local plate
+    if type(customPlate) == 'string' then
+        plate = customPlate
+    else
+        plate = qbx.getVehiclePlate(sharedConfig.plates[closestPlate].AttachedVehicle)
+    end
+    
     if not VehicleStatus[plate] then return end
 
     local options = {}
@@ -636,3 +648,41 @@ end
 
 registerLiftMenu()
 registerVehicleListMenu()
+
+lib.callback.register('bw_mechanicjob:client:useOBDScanner', function()
+    local ped = cache.ped
+    if QBX.PlayerData.job.type ~= 'mechanic' then
+        exports.qbx_core:Notify("Du hast keine Ahnung, wie dieses Gerät funktioniert.", "error")
+        return false
+    end
+    
+    local coords = GetEntityCoords(ped)
+    local vehicle = lib.getClosestVehicle(coords, 3.0, false)
+    if not vehicle then
+        exports.qbx_core:Notify("Kein Fahrzeug in der Nähe.", "error")
+        return false
+    end
+
+    TaskStartScenarioInPlace(ped, "WORLD_HUMAN_STAND_MOBILE", 0, true)
+    
+    local success = lib.progressBar({
+        duration = 3000,
+        label = 'Lese Fahrzeugdaten aus...',
+        useWhileDead = false,
+        canCancel = true,
+        disable = { car = true, move = true, combat = true }
+    })
+    
+    ClearPedTasks(ped)
+    
+    if success then
+        local plate = qbx.getVehiclePlate(vehicle)
+        if not VehicleStatus[plate] then
+            TriggerServerEvent("vehiclemod:server:setupVehicleStatus", plate, GetVehicleEngineHealth(vehicle), GetVehicleBodyHealth(vehicle))
+            Wait(500)
+        end
+        OpenVehicleStatusMenu(plate)
+        return true
+    end
+    return false
+end)
