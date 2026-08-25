@@ -186,7 +186,7 @@ CreateThread(function()
                             if LoadPtfxAsset("core") then
                                 UseParticleFxAssetNextCall("core")
                                 fireFx = StartParticleFxLoopedOnEntityBone(
-                                    "fire_veh_engine_box",
+                                    "fire_wrecked_plane",
                                     vehicle,
                                     0.0, 0.0, 0.1,
                                     0.0, 0.0, 0.0,
