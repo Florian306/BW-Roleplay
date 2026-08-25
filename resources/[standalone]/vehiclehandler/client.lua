@@ -165,19 +165,20 @@ CreateThread(function()
 
                             local engineBone = GetEngineBone(vehicle)
                             
-                            -- 1. Extrem dichter, schwarzer Heist-Rauch
+                            -- 1. Massiver schwarzer Plume-Qualm
                             local blackSmokeFx = nil
-                            if LoadPtfxAsset("scr_agencyheistb") then
-                                UseParticleFxAssetNextCall("scr_agencyheistb")
+                            if LoadPtfxAsset("scr_trevor3") then
+                                UseParticleFxAssetNextCall("scr_trevor3")
                                 blackSmokeFx = StartParticleFxLoopedOnEntityBone(
-                                    "scr_agency3b_smoke",
+                                    "scr_trev3_trailer_plume",
                                     vehicle,
-                                    0.0, 0.0, 0.5,    -- Leicht nach oben versetzt (Z = 0.5)
+                                    0.0, 0.0, 0.4,       -- Z-Offset leicht über Motorhaube
                                     0.0, 0.0, 0.0,
                                     engineBone,
-                                    2.5,              -- Skalierung für massives Volumen
+                                    1.8,                 -- 1.5 - 2.0 reicht hier völlig, da der Effekt riesig ist
                                     false, false, false
                                 )
+                                SetParticleFxLoopedColour(blackSmokeFx, 0.05, 0.05, 0.05, false)
                                 SetParticleFxLoopedAlpha(blackSmokeFx, 1.0)
                             end
 
@@ -191,7 +192,7 @@ CreateThread(function()
                                     0.0, 0.0, 0.1,
                                     0.0, 0.0, 0.0,
                                     engineBone,
-                                    1.5,
+                                    1.0,              -- Angepasstes Feuer (schlägt gezielt aus dem Motor)
                                     false, false, false
                                 )
                             end
@@ -228,17 +229,18 @@ CreateThread(function()
                     elseif engine <= 400.0 and engine > 150.0 then
                         if not smokingVehicles[vehicle] then
                             local engineBone = GetEngineBone(vehicle)
-                            if LoadPtfxAsset("scr_agencyheistb") then
-                                UseParticleFxAssetNextCall("scr_agencyheistb")
+                            if LoadPtfxAsset("scr_trevor3") then
+                                UseParticleFxAssetNextCall("scr_trevor3")
                                 local vehSmoke = StartParticleFxLoopedOnEntityBone(
-                                    "scr_agency3b_smoke",
+                                    "scr_trev3_trailer_plume",
                                     vehicle,
                                     0.0, 0.0, 0.4,
                                     0.0, 0.0, 0.0,
                                     engineBone,
-                                    1.2, -- Kleinere Vorstufe
+                                    1.2, -- Vorstufe etwas kleiner
                                     false, false, false
                                 )
+                                SetParticleFxLoopedColour(vehSmoke, 0.05, 0.05, 0.05, false)
                                 SetParticleFxLoopedAlpha(vehSmoke, 0.9)
                                 smokingVehicles[vehicle] = vehSmoke
                             end
