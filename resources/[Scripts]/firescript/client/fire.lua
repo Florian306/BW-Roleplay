@@ -87,6 +87,10 @@ function Fire:removeFlame(fireIndex, flameIndex)
 	self.active[fireIndex].flameCoords[flameIndex] = nil
 
 	if self.active[fireIndex] ~= nil and countElements(self.active[fireIndex].flames) < 1 then
+		if self.active[fireIndex].lodParticle then
+			StopParticleFxLooped(self.active[fireIndex].lodParticle, false)
+			RemoveParticleFx(self.active[fireIndex].lodParticle, true)
+		end
 		self.active[fireIndex] = nil
 		self.removed[fireIndex] = true
 	end
@@ -245,6 +249,20 @@ Citizen.CreateThread(
                             -- Set thick black smoke
                             SetParticleFxLoopedColour(Fire.active[fireIndex].flameParticles[flameIndex], 0.0, 0.0, 0.0)
                             
+                            -- LOD SMOKE LOGIC (Massive smoke column)
+                            if countElements(Fire.active[fireIndex].flameCoords) >= 50 and not Fire.active[fireIndex].lodSpawned then
+                                Fire.active[fireIndex].lodSpawned = true
+                                local firstCoords = Fire.active[fireIndex].flameCoords[1] or coords
+                                SetPtfxAssetNextCall("scr_agencyheistb")
+                                Fire.active[fireIndex].lodParticle = StartParticleFxLoopedAtCoord(
+                                    "scr_env_agency3b_smoke",
+                                    firstCoords.x, firstCoords.y, firstCoords.z + 10.0,
+                                    0.0, 0.0, 0.0,
+                                    25.0, false, false, false, false
+                                )
+                                SetParticleFxLoopedColour(Fire.active[fireIndex].lodParticle, 0.1, 0.1, 0.1)
+                            end
+                            
                             -- Start a thread to scale up the fire
                             Citizen.CreateThread(function()
                                 local particle1 = Fire.active[fireIndex].particles[flameIndex]
@@ -343,6 +361,20 @@ AddEventHandler('fireClient:requestSpreadCalc', function(fireIndex, flameIndex, 
         
         if hit and hit ~= 0 then
             targetCoords = endCoords
+            
+            -- Vehicle Explosions
+            if entityHit and entityHit ~= 0 and IsEntityAVehicle(entityHit) then
+                local engineHealth = GetVehicleEngineHealth(entityHit)
+                if engineHealth > 0.0 then
+                    SetVehicleEngineHealth(entityHit, engineHealth - 300.0)
+                    if engineHealth - 300.0 <= 0.0 then
+                        NetworkExplodeVehicle(entityHit, true, false, 0)
+                    end
+                else
+                    NetworkExplodeVehicle(entityHit, true, false, 0)
+                end
+            end
+            
             local flammableMaterials = {
                 [-461750719] = 6.0, -- Specific grass hash from user's map
                 [GetHashKey("DIRT")] = 4.0,
@@ -380,6 +412,26 @@ AddEventHandler('fireClient:requestSpreadCalc', function(fireIndex, flameIndex, 
         local rndSpread = math.random(100)
         if rndSpread <= finalChance then
             TriggerServerEvent('fireManager:command:submitSpreadCalc', fireIndex, targetCoords)
+        end
+        
+        -- Spot Fires / Funkenflug
+        -- Wenn starker Wind ist, besteht eine 5% Chance, dass ein Funke weit weggetragen wird
+        if windSpeed > 1.0 and math.random(100) <= 5 then
+            local emberDist = math.random(15, 30)
+            local emberTarget = vector3(coords.x + (windDirX * emberDist), coords.y + (windDirY * emberDist), coords.z + 10.0)
+            
+            Citizen.CreateThread(function()
+                local emberRay = StartShapeTestRay(emberTarget.x, emberTarget.y, emberTarget.z, emberTarget.x, emberTarget.y, emberTarget.z - 30.0, -1, PlayerPedId(), 0)
+                local eRetval, eHit, eEndCoords
+                repeat
+                    eRetval, eHit, eEndCoords = GetShapeTestResult(emberRay)
+                    Citizen.Wait(0)
+                until eRetval ~= 1
+                
+                if eHit and eHit ~= 0 then
+                    TriggerServerEvent('fireManager:command:submitSpreadCalc', fireIndex, eEndCoords)
+                end
+            end)
         end
     end)
 end)

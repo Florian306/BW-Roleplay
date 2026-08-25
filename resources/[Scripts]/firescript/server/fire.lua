@@ -44,6 +44,17 @@ function Fire:create(coords, maximumSpread, spreadChance, difficulty)
 				Citizen.Wait(3000) -- Increased interval slightly for realistic spread
 				local index, flames = highestIndex(self.active, fireIndex)
 				if flames ~= 0 and flames <= maximumSpread and self.active[fireIndex] ~= nil then
+					if flames >= 15 and not self.active[fireIndex].dispatchSent then
+						self.active[fireIndex].dispatchSent = true
+						-- Fallback Dispatch Alert (can be replaced with real dispatch system later)
+						TriggerClientEvent('ox_lib:notify', -1, {
+							title = 'LEITSTELLE: Großbrand',
+							description = 'Es wurde ein sich rasant ausbreitendes Feuer gemeldet!',
+							type = 'error',
+							duration = 15000,
+							icon = 'fire'
+						})
+					end
 					-- Vergrößerte Feuerfront für epische Waldbrände (30 Flammen statt 10)
 					local startK = math.max(1, index - 30)
 					for k = startK, index do
