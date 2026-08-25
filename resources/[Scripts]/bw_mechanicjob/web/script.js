@@ -102,36 +102,72 @@ window.addEventListener('message', (event) => {
         
         const parts = data.parts || [];
         
+        const categories = {
+            powertrain: { label: 'Motor & Antrieb', icon: 'fas fa-cogs', parts: [] },
+            chassis: { label: 'Fahrwerk & Bremsen', icon: 'fas fa-car-side', parts: [] },
+            electronics: { label: 'Elektronik', icon: 'fas fa-bolt', parts: [] },
+            fluids: { label: 'Flüssigkeiten', icon: 'fas fa-tint', parts: [] },
+            body: { label: 'Karosserie', icon: 'fas fa-car-crash', parts: [] },
+            other: { label: 'Sonstiges', icon: 'fas fa-wrench', parts: [] }
+        };
+
+        const partCategoryMap = {
+            engine: 'powertrain', radiator: 'powertrain', exhaust: 'powertrain', turbo: 'powertrain', fuelpump: 'powertrain',
+            fuel: 'powertrain', waterpump: 'powertrain', sparkplugs: 'powertrain', drivebelt: 'powertrain', airfilter: 'powertrain',
+            brakes: 'chassis', suspension: 'chassis', steering: 'chassis', axle: 'chassis', transmission: 'chassis', clutch: 'chassis',
+            oil: 'fluids',
+            electronics: 'electronics', battery: 'electronics', alternator: 'electronics',
+            body: 'body'
+        };
+        
         parts.forEach((part, index) => {
-            // Determine colors
-            let statusClass = 'status-good';
-            let bgClass = 'status-good-bg';
-            
-            if (part.percentage < 40) {
-                statusClass = 'status-bad';
-                bgClass = 'status-bad-bg';
-            } else if (part.percentage < 70) {
-                statusClass = 'status-ok';
-                bgClass = 'status-ok-bg';
-            }
-            
-            const cardHtml = `
-                <div class="part-card">
-                    <div class="part-header">
-                        <span class="part-name"><i class="${part.icon || 'fas fa-cogs'}"></i> ${part.label}</span>
-                        <span class="part-value status-unknown" id="val-${index}">???</span>
-                    </div>
-                    <div class="progress-bg">
-                        <div class="progress-bar status-unknown-bg" id="bar-${index}" style="width: 100%"></div>
-                    </div>
-                    <button class="diagnose-btn" id="btn-${index}" data-name="${part.name}" data-index="${index}" data-perc="${part.percentage}" data-status="${statusClass}" data-bg="${bgClass}">
-                        <i class="fas fa-search"></i> Prüfen
-                    </button>
-                </div>
-            `;
-            
-            partsList.insertAdjacentHTML('beforeend', cardHtml);
+            let catKey = partCategoryMap[part.name] || 'other';
+            categories[catKey].parts.push({part, index});
         });
+        
+        let html = '';
+        for (const key in categories) {
+            if (categories[key].parts.length > 0) {
+                html += `
+                    <div class="category-header">
+                        <i class="${categories[key].icon}"></i> ${categories[key].label}
+                    </div>
+                    <div class="parts-grid category-grid">
+                `;
+                categories[key].parts.forEach(p => {
+                    const part = p.part;
+                    const index = p.index;
+                    
+                    let statusClass = 'status-good';
+                    let bgClass = 'status-good-bg';
+                    
+                    if (part.percentage < 40) {
+                        statusClass = 'status-bad';
+                        bgClass = 'status-bad-bg';
+                    } else if (part.percentage < 70) {
+                        statusClass = 'status-ok';
+                        bgClass = 'status-ok-bg';
+                    }
+                    
+                    html += `
+                        <div class="part-card">
+                            <div class="part-header">
+                                <span class="part-name"><i class="${part.icon || 'fas fa-cogs'}"></i> ${part.label}</span>
+                                <span class="part-value status-unknown" id="val-${index}">???</span>
+                            </div>
+                            <div class="progress-bg">
+                                <div class="progress-bar status-unknown-bg" id="bar-${index}" style="width: 100%"></div>
+                            </div>
+                            <button class="diagnose-btn" id="btn-${index}" data-name="${part.name}" data-index="${index}" data-perc="${part.percentage}" data-status="${statusClass}" data-bg="${bgClass}">
+                                <i class="fas fa-search"></i> Prüfen
+                            </button>
+                        </div>
+                    `;
+                });
+                html += `</div>`;
+            }
+        }
+        partsList.innerHTML = html;
         
         // Add click listeners to diagnose buttons
         document.querySelectorAll('.diagnose-btn').forEach(btn => {

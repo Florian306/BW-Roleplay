@@ -7,9 +7,21 @@ return {
         'car_clutch',
         'car_engineblock',
         'motor_oil',
-        'oil_filter',
         'car_body',
-        'car_fueltank'
+        'car_fueltank',
+        'car_transmission',
+        'car_suspension',
+        'car_battery',
+        'car_alternator',
+        'car_sparkplugs',
+        'car_exhaust',
+        'car_steering',
+        'car_electronics',
+        'car_fuelpump',
+        'car_turbo',
+        'car_drivebelt',
+        'car_airfilter',
+        'car_waterpump'
     },
     spawnLocations = {
         vec4(-411.0, 1175.75, 325.85, 344.0), -- Vinewood Hills

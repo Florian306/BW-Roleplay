@@ -3369,5 +3369,174 @@ return {
         stack = true,
         close = true,
         description = 'Ersatztank für ein Fahrzeug'
+    },
+
+    ['car_engineblock'] = {
+        label = 'Motorblock',
+        weight = 50000,
+        description = 'Ein schwerer Motorblock für ein Fahrzeug.',
+        client = {
+            image = 'car_engineblock.png',
+        }
+    },
+    ['car_radiator'] = {
+        label = 'Kühler',
+        weight = 5000,
+        description = 'Ein Fahrzeugkühler.',
+        client = {
+            image = 'car_radiator.png',
+        }
+    },
+    ['car_axle'] = {
+        label = 'Fahrzeugachse',
+        weight = 15000,
+        description = 'Eine Achse für ein Fahrzeug.',
+        client = {
+            image = 'car_axle.png',
+        }
+    },
+    ['car_brakes'] = {
+        label = 'Bremsanlage',
+        weight = 8000,
+        description = 'Bremsen für ein Fahrzeug.',
+        client = {
+            image = 'car_brakes.png',
+        }
+    },
+    ['car_clutch'] = {
+        label = 'Kupplung',
+        weight = 6000,
+        description = 'Eine Kupplung für ein Fahrzeug.',
+        client = {
+            image = 'car_clutch.png',
+        }
+    },
+    ['car_body'] = {
+        label = 'Karosserieteile',
+        weight = 20000,
+        description = 'Karosserieteile für ein Fahrzeug.',
+        client = {
+            image = 'car_body.png',
+        }
+    },
+    ['car_fueltank'] = {
+        label = 'Kraftstofftank',
+        weight = 10000,
+        description = 'Ein Tank für ein Fahrzeug.',
+        client = {
+            image = 'car_fueltank.png',
+        }
+    },
+    ['motor_oil'] = {
+        label = 'Motoröl',
+        weight = 2000,
+        description = 'Hochwertiges Motoröl.',
+        client = {
+            image = 'motor_oil.png',
+        }
+    },
+    ['car_transmission'] = {
+        label = 'Getriebe',
+        weight = 30000,
+        description = 'Ein Fahrzeuggetriebe.',
+        client = {
+            image = 'car_transmission.png',
+        }
+    },
+    ['car_suspension'] = {
+        label = 'Federung',
+        weight = 12000,
+        description = 'Fahrzeugfederung/Stoßdämpfer.',
+        client = {
+            image = 'car_suspension.png',
+        }
+    },
+    ['car_battery'] = {
+        label = 'Autobatterie',
+        weight = 15000,
+        description = 'Eine 12V Autobatterie.',
+        client = {
+            image = 'car_battery.png',
+        }
+    },
+    ['car_alternator'] = {
+        label = 'Lichtmaschine',
+        weight = 7000,
+        description = 'Lichtmaschine für ein Auto.',
+        client = {
+            image = 'car_alternator.png',
+        }
+    },
+    ['car_sparkplugs'] = {
+        label = 'Zündkerzen',
+        weight = 500,
+        description = 'Ein Set Zündkerzen.',
+        client = {
+            image = 'car_sparkplugs.png',
+        }
+    },
+    ['car_exhaust'] = {
+        label = 'Auspuff',
+        weight = 8000,
+        description = 'Eine Auspuffanlage.',
+        client = {
+            image = 'car_exhaust.png',
+        }
+    },
+    ['car_steering'] = {
+        label = 'Lenkgetriebe',
+        weight = 10000,
+        description = 'Ein Lenkgetriebe.',
+        client = {
+            image = 'car_steering.png',
+        }
+    },
+    ['car_electronics'] = {
+        label = 'Fahrzeugelektronik',
+        weight = 2000,
+        description = 'Steuergerät und Elektronik.',
+        client = {
+            image = 'car_electronics.png',
+        }
+    },
+    ['car_fuelpump'] = {
+        label = 'Kraftstoffpumpe',
+        weight = 1500,
+        description = 'Eine Kraftstoffpumpe.',
+        client = {
+            image = 'car_fuelpump.png',
+        }
+    },
+    ['car_turbo'] = {
+        label = 'Turbolader',
+        weight = 6000,
+        description = 'Ein Turbolader.',
+        client = {
+            image = 'car_turbo.png',
+        }
+    },
+    ['car_drivebelt'] = {
+        label = 'Keilriemen',
+        weight = 800,
+        description = 'Ein Keilriemen.',
+        client = {
+            image = 'car_drivebelt.png',
+        }
+    },
+    ['car_airfilter'] = {
+        label = 'Luftfilter',
+        weight = 1000,
+        description = 'Ein Luftfilter.',
+        client = {
+            image = 'car_airfilter.png',
+        }
+    },
+    ['car_waterpump'] = {
+        label = 'Wasserpumpe',
+        weight = 3000,
+        description = 'Eine Wasserpumpe.',
+        client = {
+            image = 'car_waterpump.png',
+        }
     }
 }

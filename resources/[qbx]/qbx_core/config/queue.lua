@@ -63,11 +63,11 @@ return {
 
         local progressTextReplacements = {
             [1] = {
-                text = 'Warteschlange',
+                text = 'Queue',
                 color = 'good',
             },
             [playerColumn + 1] = {
-                text = 'Du',
+                text = 'You',
                 color = 'good',
             },
             [progressAmount + 2] = {
@@ -88,17 +88,15 @@ return {
             }
 
             local replacements = progressTextReplacements[i]
-            local colWidth = 'stretch'
             if replacements then
                 for k, v in pairs(replacements) do
                     textBlock[k] = v
                 end
-                colWidth = 'auto' -- Ensure text doesn't truncate
             end
 
             local column = {
                 type = 'Column',
-                width = colWidth,
+                width = 'stretch',
                 verticalContentAlignment = 'center',
                 items = {
                     textBlock,
@@ -114,14 +112,14 @@ return {
             body = {
                 {
                     type = 'TextBlock',
-                    text = 'Warteschlange',
+                    text = 'In Line',
                     horizontalAlignment = 'center',
                     size = 'large',
                     weight = 'bolder',
                 },
                 {
                     type = 'TextBlock',
-                    text = ('Verbinde mit %s'):format(serverName),
+                    text = ('Joining %s'):format(serverName),
                     spacing = 'none',
                     horizontalAlignment = 'center',
                     size = 'medium',

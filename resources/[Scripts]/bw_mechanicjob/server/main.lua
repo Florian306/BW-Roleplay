@@ -42,7 +42,13 @@ local stash = {
     groups = {mechanic = 0},
     coords = sharedConfig.locations.stash
 }
-exports.ox_inventory:RegisterStash(stash.id, stash.label, stash.slots, stash.weight, stash.owner, stash.groups, stash.coords)
+CreateThread(function()
+    while GetResourceState('ox_inventory') ~= 'started' do Wait(100) end
+    Wait(1000)
+    pcall(function()
+        exports.ox_inventory:RegisterStash(stash.id, stash.label, stash.slots, stash.weight, stash.owner, stash.groups, stash.coords)
+    end)
+end)
 
 -- Functions
 
@@ -287,6 +293,20 @@ local partsMapping = {
     ['motor_oil'] = 'oil',
     ['car_body'] = 'body',
     ['car_fueltank'] = 'fuel',
+    -- New items mapping
+    ['car_transmission'] = 'transmission',
+    ['car_suspension'] = 'suspension',
+    ['car_battery'] = 'battery',
+    ['car_alternator'] = 'alternator',
+    ['car_sparkplugs'] = 'sparkplugs',
+    ['car_exhaust'] = 'exhaust',
+    ['car_steering'] = 'steering',
+    ['car_electronics'] = 'electronics',
+    ['car_fuelpump'] = 'fuelpump',
+    ['car_turbo'] = 'turbo',
+    ['car_drivebelt'] = 'drivebelt',
+    ['car_airfilter'] = 'airfilter',
+    ['car_waterpump'] = 'waterpump',
 }
 
 for itemName, part in pairs(partsMapping) do

@@ -32,9 +32,8 @@ function Target.CanInteract(id, ...)
     if not interactData then return true end
     if interactData.ableToInteract == -1 then
         local cb = interactData.onInteract
-        local ok, canInteractStatus = pcall(cb, ...)
-        if not ok then canInteractStatus = true end -- on error, allow interaction
-        interactData.ableToInteract = (canInteractStatus ~= false and canInteractStatus ~= nil) and 1 or 0
+        local canInteractStatus = cb(...)
+        interactData.ableToInteract = canInteractStatus and 1 or 0
         SetTimeout(1000, function()
             interactData.ableToInteract = -1
         end)

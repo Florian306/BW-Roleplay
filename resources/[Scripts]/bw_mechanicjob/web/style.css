@@ -184,6 +184,25 @@ body {
     border: 1px solid rgba(251, 191, 36, 0.2);
 }
 
+.category-header {
+    background: linear-gradient(90deg, rgba(30, 41, 59, 0.8) 0%, rgba(30, 41, 59, 0) 100%);
+    padding: 8px 15px;
+    border-left: 3px solid #3b82f6;
+    margin-top: 25px;
+    margin-bottom: 15px;
+    font-weight: 600;
+    font-size: 16px;
+    color: #e2e8f0;
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.category-header i {
+    color: #3b82f6;
+}
+
 .parts-grid {
     display: grid;
     grid-template-columns: repeat(2, 1fr);

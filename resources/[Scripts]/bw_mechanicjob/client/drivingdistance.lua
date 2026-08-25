@@ -36,6 +36,10 @@ local function damageParts(multiplierRange, plate)
     for i = 1, #config.damageableParts do
         local partName = config.damageableParts[i]
         local randmultiplier = math.random(multiplierRange.min, multiplierRange.max) / 100
+        -- Apply realistic wear rates (e.g. oil degrades faster than engine block)
+        local wearRate = sharedConfig.partWearRates and sharedConfig.partWearRates[partName] or 1.0
+        randmultiplier = randmultiplier * wearRate
+        
         local newDamage = 0
         if currentData[partName] - randmultiplier >= 0 then
             newDamage = currentData[partName] - randmultiplier

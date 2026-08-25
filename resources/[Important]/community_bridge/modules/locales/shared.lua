@@ -1,5 +1,4 @@
 local ConvarLang = GetConvar("lang", "none")
-local warn = warn or function(str) print("^3[WARNING] " .. tostring(str) .. "^0") end
 local OXLang = GetConvar("ox:locale", "none")
 local QBXLang = GetConvar("qb_locale", "none")
 local txLang = GetConvar("txAdmin-locale", "none")

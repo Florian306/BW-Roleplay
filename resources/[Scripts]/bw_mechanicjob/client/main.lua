@@ -285,18 +285,25 @@ local function sendStatusMessage(statusList)
     if not statusList then return end
     local templateStart = '<div class="chat-message normal"><div class="chat-message-body"><strong>{0}:</strong><br><br> '
     local templateEnd = '</div></div>'
-    local templateMiddle = '<strong>'.. config.partLabels.engine ..' (engine):</strong> {1} <br><strong>'.. config.partLabels.body ..' (body):</strong> {2} <br><strong>'.. config.partLabels.radiator ..' (radiator):</strong> {3} <br><strong>'.. config.partLabels.axle ..' (axle):</strong> {4}<br><strong>'.. config.partLabels.brakes ..' (brakes):</strong> {5}<br><strong>'.. config.partLabels.clutch ..' (clutch):</strong> {6}<br><strong>'.. config.partLabels.fuel ..' (fuel):</strong> {7}'
+    
+    local middleStr = ""
+    for partName, label in pairs(config.partLabels) do
+        local maxVal = sharedConfig.maxStatusValues[partName] or 100.0
+        local currentVal = statusList[partName] or maxVal
+        local percentage = math.ceil(currentVal)
+        if percentage > 100 then
+            percentage = math.ceil(currentVal / 10)
+        end
+        local repairItemLabel = partName
+        if sharedConfig.repairCost[partName] and exports.ox_inventory:Items()[sharedConfig.repairCost[partName]] then
+            repairItemLabel = exports.ox_inventory:Items()[sharedConfig.repairCost[partName]].label
+        end
+        middleStr = middleStr .. '<strong>'.. label ..':</strong> ' .. percentage .. '% ('.. repairItemLabel ..')<br>'
+    end
+
     TriggerEvent('chat:addMessage', {
-        template = templateStart .. templateMiddle .. templateEnd,
-        args = {locale('labels.veh_status'),
-            qbx.math.round(statusList.engine) .. "/" .. sharedConfig.maxStatusValues.engine .. " ("..exports.ox_inventory:Items().advancedrepairkit.label..")",
-            qbx.math.round(statusList.body) .. "/" .. sharedConfig.maxStatusValues.body .. " ("..exports.ox_inventory:Items()[sharedConfig.repairCost.body].label..")",
-            qbx.math.round(statusList.radiator) .. "/" .. sharedConfig.maxStatusValues.radiator .. ".0 ("..exports.ox_inventory:Items()[sharedConfig.repairCost.radiator].label..")",
-            qbx.math.round(statusList.axle) .. "/" .. sharedConfig.maxStatusValues.axle .. ".0 ("..exports.ox_inventory:Items()[sharedConfig.repairCost.axle].label..")",
-            qbx.math.round(statusList.brakes) .. "/" .. sharedConfig.maxStatusValues.brakes .. ".0 ("..exports.ox_inventory:Items()[sharedConfig.repairCost.brakes].label..")",
-            qbx.math.round(statusList.clutch) .. "/" .. sharedConfig.maxStatusValues.clutch .. ".0 ("..exports.ox_inventory:Items()[sharedConfig.repairCost.clutch].label..")",
-            qbx.math.round(statusList.fuel) .. "/" .. sharedConfig.maxStatusValues.fuel .. ".0 ("..exports.ox_inventory:Items()[sharedConfig.repairCost.fuel].label..")"
-        }
+        template = templateStart .. middleStr .. templateEnd,
+        args = {locale('labels.veh_status')}
     })
 end
 
@@ -757,7 +764,20 @@ RegisterNetEvent('bw_mechanicjob:client:useOBDScannerEvent', function()
             brakes = 'fas fa-circle-notch',
             clutch = 'fas fa-compact-disc',
             fuel = 'fas fa-gas-pump',
-            oil = 'fas fa-oil-can'
+            oil = 'fas fa-oil-can',
+            transmission = 'fas fa-cog',
+            suspension = 'fas fa-compress-arrows-alt',
+            battery = 'fas fa-car-battery',
+            alternator = 'fas fa-bolt',
+            sparkplugs = 'fas fa-plug',
+            exhaust = 'fas fa-wind',
+            steering = 'fas fa-steering-wheel',
+            electronics = 'fas fa-microchip',
+            fuelpump = 'fas fa-gas-pump',
+            turbo = 'fas fa-tachometer-alt',
+            drivebelt = 'fas fa-bacon',
+            airfilter = 'fas fa-filter',
+            waterpump = 'fas fa-water'
         }
         
         for partName, label in pairs(config.partLabels) do
@@ -786,7 +806,19 @@ RegisterNetEvent('bw_mechanicjob:client:useOBDScannerEvent', function()
             car_fueltank = { label = 'Kraftstofftank', icon = 'fas fa-gas-pump' },
             car_brakes = { label = 'Bremsen', icon = 'fas fa-circle-notch' },
             motor_oil = { label = 'Motoröl', icon = 'fas fa-oil-can' },
-            oil_filter = { label = 'Ölfilter', icon = 'fas fa-filter' },
+            car_transmission = { label = 'Getriebe', icon = 'fas fa-cog' },
+            car_suspension = { label = 'Federung', icon = 'fas fa-compress-arrows-alt' },
+            car_battery = { label = 'Autobatterie', icon = 'fas fa-car-battery' },
+            car_alternator = { label = 'Lichtmaschine', icon = 'fas fa-bolt' },
+            car_sparkplugs = { label = 'Zündkerzen', icon = 'fas fa-plug' },
+            car_exhaust = { label = 'Auspuff', icon = 'fas fa-wind' },
+            car_steering = { label = 'Lenkgetriebe', icon = 'fas fa-steering-wheel' },
+            car_electronics = { label = 'Fahrzeugelektronik', icon = 'fas fa-microchip' },
+            car_fuelpump = { label = 'Kraftstoffpumpe', icon = 'fas fa-gas-pump' },
+            car_turbo = { label = 'Turbolader', icon = 'fas fa-tachometer-alt' },
+            car_drivebelt = { label = 'Keilriemen', icon = 'fas fa-bacon' },
+            car_airfilter = { label = 'Luftfilter', icon = 'fas fa-filter' },
+            car_waterpump = { label = 'Wasserpumpe', icon = 'fas fa-water' },
             obd_scanner = { label = 'OBD Scanner', icon = 'fas fa-tablet-alt' }
         }
 

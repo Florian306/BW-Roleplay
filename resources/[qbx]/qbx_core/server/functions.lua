@@ -11,14 +11,58 @@ local storage = require 'server.storage.main'
 
 ---@alias Identifier 'steam'|'license'|'license2'|'xbl'|'ip'|'discord'|'live'
 
+local registry = QBX.PlayerRegistry
+
+---Indexes a loaded player in the reverse lookup maps. The full FiveM identifier
+---list is captured once here so the getters never have to call the native again.
+---@param player Player
+function QBX.RegisterPlayer(player)
+    local data = player.PlayerData
+    local src = data.source
+    if not src then return end
+
+    if data.citizenid then registry.byCitizenId[data.citizenid] = src end
+    if data.userId then registry.byUserId[data.userId] = src end
+
+    for i = 0, GetNumPlayerIdentifiers(src --[[@as string]]) - 1 do
+        registry.byIdentifier[GetPlayerIdentifier(src --[[@as string]], i)] = src
+    end
+end
+
+---Removes a player from the reverse lookup maps on unload. Only clears entries
+---that still point at this source so a reconnect on a new source isn't wiped.
+---@param source Source
+function QBX.UnregisterPlayer(source)
+    local player = QBX.Players[source]
+    if player then
+        local data = player.PlayerData
+        if data.citizenid and registry.byCitizenId[data.citizenid] == source then
+            registry.byCitizenId[data.citizenid] = nil
+        end
+        if data.userId and registry.byUserId[data.userId] == source then
+            registry.byUserId[data.userId] = nil
+        end
+    end
+
+    for identifier, src in pairs(registry.byIdentifier) do
+        if src == source then
+            registry.byIdentifier[identifier] = nil
+        end
+    end
+end
+
 ---@param identifier Identifier
 ---@return integer source of the player with the matching identifier or 0 if no player found
 function GetSource(identifier)
-    for src in pairs(QBX.Players) do
-        local idens = GetPlayerIdentifiers(src)
+    local src = registry.byIdentifier[identifier]
+    if src and QBX.Players[src] then return src end
+
+    -- Fallback keeps correctness if the registry ever drifts from QBX.Players.
+    for source in pairs(QBX.Players) do
+        local idens = GetPlayerIdentifiers(source)
         for _, id in pairs(idens) do
             if identifier == id then
-                return src
+                return source
             end
         end
     end
@@ -30,15 +74,9 @@ exports('GetSource', GetSource)
 ---@param identifier Identifier
 ---@return integer source of the player with the matching identifier or 0 if no player found
 function GetUserId(identifier)
-    for src in pairs(QBX.Players) do
-        local idens = GetPlayerIdentifiers(src)
-        for _, id in pairs(idens) do
-            if identifier == id then
-                return QBX.Players[src].PlayerData.userId
-            end
-        end
-    end
-    return 0
+    local source = GetSource(identifier)
+    local player = source ~= 0 and QBX.Players[source]
+    return player and player.PlayerData.userId or 0
 end
 
 exports('GetUserId', GetUserId)
@@ -58,9 +96,13 @@ exports('GetPlayer', GetPlayer)
 ---@param citizenid string
 ---@return Player?
 function GetPlayerByCitizenId(citizenid)
-    for src in pairs(QBX.Players) do
-        if QBX.Players[src].PlayerData.citizenid == citizenid then
-            return QBX.Players[src]
+    local src = registry.byCitizenId[citizenid]
+    local player = src and QBX.Players[src]
+    if player and player.PlayerData.citizenid == citizenid then return player end
+
+    for source in pairs(QBX.Players) do
+        if QBX.Players[source].PlayerData.citizenid == citizenid then
+            return QBX.Players[source]
         end
     end
 end
@@ -70,9 +112,13 @@ exports('GetPlayerByCitizenId', GetPlayerByCitizenId)
 ---@param userId string
 ---@return Player?
 function GetPlayerByUserId(userId)
-    for src in pairs(QBX.Players) do
-        if QBX.Players[src].PlayerData.userId == userId then
-            return QBX.Players[src]
+    local src = registry.byUserId[userId]
+    local player = src and QBX.Players[src]
+    if player and player.PlayerData.userId == userId then return player end
+
+    for source in pairs(QBX.Players) do
+        if QBX.Players[source].PlayerData.userId == userId then
+            return QBX.Players[source]
         end
     end
 end
@@ -101,14 +147,15 @@ end
 exports('GetQBPlayers', GetQBPlayers)
 
 ---Gets a list of all on duty players of a specified job and the number
----@param job string name
+---@param field 'name' | 'type'
+---@param value string
 ---@return integer
 ---@return Source[]
-function GetDutyCountJob(job)
+local function getDutyCount(field, value)
     local players = {}
     local count = 0
     for src, player in pairs(QBX.Players) do
-        if player.PlayerData.job.name == job then
+        if player.PlayerData.job[field] == value then
             if player.PlayerData.job.onduty then
                 players[#players + 1] = src
                 count += 1
@@ -118,6 +165,13 @@ function GetDutyCountJob(job)
     return count, players
 end
 
+---@param job string name
+---@return integer
+---@return Source[]
+function GetDutyCountJob(job)
+    return getDutyCount('name', job)
+end
+
 exports('GetDutyCountJob', GetDutyCountJob)
 
 ---Gets a list of all on duty players of a specified job type and the number
@@ -125,17 +179,7 @@ exports('GetDutyCountJob', GetDutyCountJob)
 ---@return integer
 ---@return Source[]
 function GetDutyCountType(type)
-    local players = {}
-    local count = 0
-    for src, player in pairs(QBX.Players) do
-        if player.PlayerData.job.type == type then
-            if player.PlayerData.job.onduty then
-                players[#players + 1] = src
-                count += 1
-            end
-        end
-    end
-    return count, players
+    return getDutyCount('type', type)
 end
 
 exports('GetDutyCountType', GetDutyCountType)
@@ -180,16 +224,16 @@ end
 
 exports('SetEntityBucket', SetEntityBucket)
 
--- Will return an array of all the player ids inside the current bucket
+---@param bucketMap table
 ---@param bucket integer
----@return Source[]|boolean
-function GetPlayersInBucket(bucket)
+---@return table|boolean
+local function getBucketPool(bucketMap, bucket)
     local curr_bucket_pool = {}
-    if not (QBX.Player_Buckets or next(QBX.Player_Buckets)) then
+    if not (bucketMap or next(bucketMap)) then
         return false
     end
 
-    for k, v in pairs(QBX.Player_Buckets) do
+    for k, v in pairs(bucketMap) do
         if v == bucket then
             curr_bucket_pool[#curr_bucket_pool + 1] = k
         end
@@ -198,24 +242,20 @@ function GetPlayersInBucket(bucket)
     return curr_bucket_pool
 end
 
+-- Will return an array of all the player ids inside the current bucket
+---@param bucket integer
+---@return Source[]|boolean
+function GetPlayersInBucket(bucket)
+    return getBucketPool(QBX.Player_Buckets, bucket)
+end
+
 exports('GetPlayersInBucket', GetPlayersInBucket)
 
 -- Will return an array of all the entities inside the current bucket (not for player entities, use GetPlayersInBucket for that)
 ---@param bucket integer
 ---@return boolean | integer[]
 function GetEntitiesInBucket(bucket)
-    local curr_bucket_pool = {}
-    if not (QBX.Entity_Buckets or next(QBX.Entity_Buckets)) then
-        return false
-    end
-
-    for k, v in pairs(QBX.Entity_Buckets) do
-        if v == bucket then
-            curr_bucket_pool[#curr_bucket_pool + 1] = k
-        end
-    end
-
-    return curr_bucket_pool
+    return getBucketPool(QBX.Entity_Buckets, bucket)
 end
 
 exports('GetEntitiesInBucket', GetEntitiesInBucket)

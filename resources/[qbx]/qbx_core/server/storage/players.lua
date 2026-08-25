@@ -13,6 +13,15 @@ local function createUsersTable()
             PRIMARY KEY (`userId`)
         ) ENGINE=InnoDB AUTO_INCREMENT=1 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
     ]])
+
+    -- fetchUserByIdentifier resolves a connecting player against these columns.
+    -- Without indexes that is a full scan of `users`, which grows for every player
+    -- that ever joined and turns the connect deferral into a 1s+ stall. Created
+    -- idempotently so existing databases pick them up on resource start.
+    MySQL.query('CREATE INDEX IF NOT EXISTS `idx_users_license` ON `users` (`license`)')
+    MySQL.query('CREATE INDEX IF NOT EXISTS `idx_users_license2` ON `users` (`license2`)')
+    MySQL.query('CREATE INDEX IF NOT EXISTS `idx_users_fivem` ON `users` (`fivem`)')
+    MySQL.query('CREATE INDEX IF NOT EXISTS `idx_users_discord` ON `users` (`discord`)')
 end
 
 ---@param identifiers table<PlayerIdentifier, string>
@@ -127,8 +136,8 @@ local function fetchPlayerSkin(citizenId)
 end
 
 local function convertPosition(position)
-    local pos = json.decode(position)
-    local actualPos = (not pos.x or not pos.y or not pos.z) and defaultSpawn or pos
+    local pos = position and json.decode(position)
+    local actualPos = (not pos or not pos.x or not pos.y or not pos.z) and defaultSpawn or pos
     return vec4(actualPos.x, actualPos.y, actualPos.z, actualPos.w or defaultSpawn.w)
 end
 
@@ -154,6 +163,34 @@ local function fetchAllPlayerEntities(license2, license)
     return chars
 end
 
+--- Heals accounts whose cids aren't a clean 1..N sequence (duplicates or gaps
+--- left by the pre-fix createCharacter bug, or by deleted characters). Slots
+--- are reassigned in creation order (`id`) so a character keeps its slot
+--- across logins instead of shuffling, and only rows that actually change are
+--- written.
+---@param license2 string
+---@param license? string
+local function normalizeCids(license2, license)
+    ---@type { id: integer, citizenid: string, cid: integer, charinfo: string }[]
+    local rows = MySQL.query.await('SELECT id, citizenid, cid, charinfo FROM players WHERE license = ? OR license = ? ORDER BY id', {license, license2})
+
+    local updates = {}
+    for i = 1, #rows do
+        if rows[i].cid ~= i then
+            local charinfo = json.decode(rows[i].charinfo)
+            charinfo.cid = i
+            updates[#updates + 1] = {
+                query = 'UPDATE players SET cid = ?, charinfo = ? WHERE citizenid = ?',
+                values = { i, json.encode(charinfo), rows[i].citizenid }
+            }
+        end
+    end
+
+    if #updates > 0 then
+        MySQL.transaction.await(updates)
+    end
+end
+
 ---@param citizenId string
 ---@return PlayerEntity?
 local function fetchPlayerEntity(citizenId)
@@ -167,7 +204,7 @@ local function fetchPlayerEntity(citizenId)
         name = player.name,
         money = json.decode(player.money),
         charinfo = charinfo,
-        cid = charinfo.cid,
+        cid = charinfo and charinfo.cid,
         job = player.job and json.decode(player.job),
         gang = player.gang and json.decode(player.gang),
         position = convertPosition(player.position),
@@ -302,7 +339,7 @@ end
 ---@param group string
 ---@param grade integer
 local function addToGroup(citizenid, type, group, grade)
-    MySQL.insert('INSERT INTO player_groups (citizenid, type, `group`, grade) VALUES (:citizenid, :type, :group, :grade) ON DUPLICATE KEY UPDATE grade = :grade', {
+    MySQL.insert.await('INSERT INTO player_groups (citizenid, type, `group`, grade) VALUES (:citizenid, :type, :group, :grade) ON DUPLICATE KEY UPDATE grade = :grade', {
         citizenid = citizenid,
         type = type,
         group = group,
@@ -437,6 +474,7 @@ return {
     fetchPlayerSkin = fetchPlayerSkin,
     fetchPlayerEntity = fetchPlayerEntity,
     fetchAllPlayerEntities = fetchAllPlayerEntities,
+    normalizeCids = normalizeCids,
     deletePlayer = deletePlayer,
     fetchIsUnique = fetchIsUnique,
     addPlayerToJob = addPlayerToJob,
