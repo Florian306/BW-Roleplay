@@ -154,7 +154,9 @@ function Fire:removeFlame(fireIndex, flameIndex, force)
 
 			Citizen.SetTimeout(1500,
 				function()
-					self.active[fireIndex][flameIndex].ignore = nil
+					if self.active[fireIndex] and self.active[fireIndex][flameIndex] then
+						self.active[fireIndex][flameIndex].ignore = nil
+					end
 				end
 			)
 		else
