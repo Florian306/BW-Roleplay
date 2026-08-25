@@ -1,0 +1,385 @@
+--================================--
+--       FIRE SCRIPT v2.0.2       --
+--  by GIMI (+ foregz, Albo1125)  --
+--      License: GNU GPL 3.0      --
+--================================--
+
+Fire = {
+	active = {},
+	removed = {},
+	__index = self,
+	init = function(o)
+		o = o or {active = {}, removed = {}}
+		setmetatable(o, self)
+		self.__index = self
+		return o
+	end
+}
+
+function Fire:createFlame(fireIndex, flameIndex, coords)
+	if not self.removed[fireIndex] then
+		if self.active[fireIndex] == nil then
+			self.active[fireIndex] = {
+				flameCoords = {},
+				flames = {},
+				particles = {},
+				flameParticles = {},
+				sound = {}
+			}
+        end
+		self.active[fireIndex].flameCoords[flameIndex] = coords
+	end
+end
+
+function Fire:removeFlame(fireIndex, flameIndex)
+	if not (fireIndex and flameIndex and self.active[fireIndex]) then
+		return
+	end
+
+	if self.active[fireIndex].flames[flameIndex] and self.active[fireIndex].flames[flameIndex] > -1 then
+		RemoveScriptFire(self.active[fireIndex].flames[flameIndex])
+        self.active[fireIndex].flames[flameIndex] = nil
+    end
+
+	if self.active[fireIndex].particles[flameIndex] and self.active[fireIndex].particles[flameIndex] ~= 0 then
+		local particles = self.active[fireIndex].particles[flameIndex]
+		Citizen.SetTimeout(
+			5000,
+			function()
+				StopParticleFxLooped(particles, false)
+				Citizen.Wait(1500)
+				RemoveParticleFx(particles, true)
+			end
+		)
+		self.active[fireIndex].particles[flameIndex] = nil
+	end
+
+	if self.active[fireIndex].flameParticles[flameIndex] then
+		local flameParticles = self.active[fireIndex].flameParticles[flameIndex]
+		local soundID = self.active[fireIndex].sound[flameIndex]
+
+		Citizen.SetTimeout(
+			1000,
+			function()
+				local scale = 1.0
+				while scale > 0.3 do
+					scale = scale - 0.01
+					SetParticleFxLoopedScale(flameParticles, scale)
+					Citizen.Wait(60)
+				end
+
+				StopSound(soundID)
+				ReleaseSoundId(soundID)
+
+				StopParticleFxLooped(flameParticles, false)
+				RemoveParticleFx(flameParticles, true)
+			end
+		)
+		self.active[fireIndex].flameParticles[flameIndex] = nil
+	end
+	
+	local coords = self.active[fireIndex].flameCoords[flameIndex]
+	if coords then
+		-- Spawn scorched earth decal (burn1, 900.0 seconds = 15 minutes)
+		AddDecal(4421, coords.x, coords.y, coords.z, 0.0, 0.0, -1.0, 0.0, 1.0, 0.0, 3.0, 3.0, 0.1, 0.1, 0.1, 1.0, 900.0, 0, 0, 0)
+	end
+	
+	self.active[fireIndex].flameCoords[flameIndex] = nil
+
+	if self.active[fireIndex] ~= nil and countElements(self.active[fireIndex].flames) < 1 then
+		self.active[fireIndex] = nil
+		self.removed[fireIndex] = true
+	end
+end
+
+function Fire:remove(fireIndex, callback)
+	if not (self.active[fireIndex] and self.active[fireIndex].particles) then
+		return
+	end
+
+	for k, v in pairs(self.active[fireIndex].flameCoords) do
+        self:removeFlame(fireIndex, k)
+        Citizen.Wait(20)
+	end
+
+	Citizen.SetTimeout(
+		200,
+		function()
+			if self.active[fireIndex] and next(self.active[fireIndex].flames) ~= nil then
+				print("WARNING: A fire persisted!")
+				self:remove(fireIndex)
+			elseif callback then
+				callback(fireIndex)
+			end
+		end
+	)
+end
+
+function Fire:removeAll(callback)
+	for k, v in pairs(self.active) do
+		self:remove(k)
+        Citizen.Wait(20)
+	end
+
+	self.active = {}
+	self.removed = {}
+	
+	if callback then
+		callback()
+	end
+end
+
+--================================--
+-- PARTICLES & FIRE EXTINGUISHING --
+--================================--
+
+Citizen.CreateThread(
+	function()		
+		while true do
+			Citizen.Wait(1500)
+			while syncInProgress do
+				Citizen.Wait(10)
+			end
+			for fireIndex, v in pairs(Fire.active) do
+				if countElements(v.particles) ~= 0 then
+					for flameIndex, _v in pairs(v.particles) do
+						if v.flameCoords[flameIndex] ~= nil then
+							local isFirePresent = GetNumberOfFiresInRange(
+								v.flameCoords[flameIndex].x,
+								v.flameCoords[flameIndex].y,
+								v.flameCoords[flameIndex].z,
+								0.05
+							)
+							if isFirePresent == 0 then
+								RemoveScriptFire(v.flames[flameIndex])
+								v.flames[flameIndex] = StartScriptFire(v.flameCoords[flameIndex].x, v.flameCoords[flameIndex].y, v.flameCoords[flameIndex].z, 0, false)
+								TriggerServerEvent('fireManager:removeFlame', fireIndex, flameIndex)
+							end
+						end
+					end
+				end
+			end
+		end
+	end
+)
+
+Citizen.CreateThread(
+	function()
+		while true do
+			while syncInProgress do
+				Citizen.Wait(10)
+			end
+			local pedCoords = GetEntityCoords(PlayerPedId())
+			syncInProgress = true
+			for fireIndex, v in pairs(Fire.active) do
+				for flameIndex, coords in pairs(Fire.active[fireIndex].flameCoords) do
+					Citizen.Wait(10)
+
+					if Fire.active[fireIndex] and Fire.active[fireIndex].flameCoords[flameIndex] and not Fire.active[fireIndex].particles[flameIndex] and #(coords - pedCoords) < 300.0 then						
+						local z = coords.z
+		
+						repeat
+							Wait(0)
+							ground, newZ = GetGroundZFor_3dCoord(coords.x, coords.y, z)
+							if not ground then
+								z = z + 0.1
+							end
+						until ground
+						z = newZ
+	
+						Fire.active[fireIndex].flames[flameIndex] = StartScriptFire(coords.x, coords.y, z, 0, false)
+
+						if Fire.active[fireIndex].flames[flameIndex] then -- Make sure the fire has been spawned properly
+							if not HasNamedPtfxAssetLoaded("scr_agencyheistb") then
+								RequestNamedPtfxAsset("scr_agencyheistb")
+								while not HasNamedPtfxAssetLoaded("scr_agencyheistb") do
+									Wait(10)
+								end
+							end
+	
+							if not HasNamedPtfxAssetLoaded("scr_trevor3") then
+								RequestNamedPtfxAsset("scr_trevor3")
+								while not HasNamedPtfxAssetLoaded("scr_trevor3") do
+									Wait(10)
+								end
+							end
+
+							Fire.active[fireIndex].flameCoords[flameIndex] = vector3(coords.x, coords.y, z)
+
+							Fire.active[fireIndex].sound[flameIndex] = GetSoundId()
+							PlaySoundFromCoord(Fire.active[fireIndex].sound[flameIndex], "LAMAR1_WAREHOUSE_FIRE", coords.x, coords.y, z, 0, 0, 0, 0)
+		
+							SetPtfxAssetNextCall("scr_agencyheistb")
+							
+							Fire.active[fireIndex].particles[flameIndex] = StartParticleFxLoopedAtCoord(
+								"scr_env_agency3b_smoke",
+								Fire.active[fireIndex].flameCoords[flameIndex].x,
+								Fire.active[fireIndex].flameCoords[flameIndex].y,
+								Fire.active[fireIndex].flameCoords[flameIndex].z + 1.0,
+								0.0,
+								0.0,
+								0.0,
+								0.2, -- Start small
+								false,
+								false,
+								false,
+								false
+							)
+						
+							SetPtfxAssetNextCall("scr_trevor3")
+						
+							Fire.active[fireIndex].flameParticles[flameIndex] = StartParticleFxLoopedAtCoord(
+								"scr_trev3_trailer_plume",
+								Fire.active[fireIndex].flameCoords[flameIndex].x,
+								Fire.active[fireIndex].flameCoords[flameIndex].y,
+								Fire.active[fireIndex].flameCoords[flameIndex].z + 1.2,
+								0.0,
+								0.0,
+								0.0,
+								0.2, -- Start small
+								false,
+								false,
+								false,
+								false
+							)
+                            -- Set thick black smoke
+                            SetParticleFxLoopedColour(Fire.active[fireIndex].flameParticles[flameIndex], 0.0, 0.0, 0.0)
+                            
+                            -- Start a thread to scale up the fire
+                            Citizen.CreateThread(function()
+                                local particle1 = Fire.active[fireIndex].particles[flameIndex]
+                                local particle2 = Fire.active[fireIndex].flameParticles[flameIndex]
+                                local scale = 0.2
+                                local maxScale = 1.0 + (math.random(0, 6) / 10.0) -- Random max scale between 1.0 and 1.6
+                                
+                                while scale < maxScale do
+                                    Citizen.Wait(200)
+                                    scale = scale + 0.05
+                                    if DoesParticleFxLoopedExist(particle1) then
+                                        SetParticleFxLoopedScale(particle1, scale)
+                                    end
+                                    if DoesParticleFxLoopedExist(particle2) then
+                                        SetParticleFxLoopedScale(particle2, scale)
+                                    end
+                                end
+                            end)
+
+	
+						else
+							Fire.active[fireIndex].flames[flameIndex] = nil
+						end
+					end
+				end
+			end
+			syncInProgress = false
+			Citizen.Wait(1500)
+		end
+	end
+)
+
+Citizen.CreateThread(function()
+    while true do
+        Citizen.Wait(500)
+        local ped = PlayerPedId()
+        if not IsEntityDead(ped) then
+            local pedCoords = GetEntityCoords(ped)
+            local tookDamage = false
+            for fireIndex, v in pairs(Fire.active) do
+                if v.flameCoords then
+                    for flameIndex, coords in pairs(v.flameCoords) do
+                        if v.particles[flameIndex] then
+                            local dist = #(pedCoords - coords)
+                            if dist < 2.5 then
+                                -- Apply heat damage
+                                ApplyDamageToPed(ped, 5, false)
+                                tookDamage = true
+                                break -- Only take damage from one flame per tick
+                            end
+                        end
+                    end
+                end
+                if tookDamage then break end
+            end
+        end
+    end
+end)
+
+
+--================================--
+-- DYNAMIC SPREAD (WIND & MATS)   --
+--================================--
+
+RegisterNetEvent('fireClient:requestSpreadCalc')
+AddEventHandler('fireClient:requestSpreadCalc', function(fireIndex, flameIndex, coords, spreadChance)
+    Citizen.CreateThread(function()
+        -- Wind influence
+        local windDirX = GetWindDirection().x
+        local windDirY = GetWindDirection().y
+        local windSpeed = GetWindSpeed()
+
+        -- Base random spread
+        local xSpread = math.random(-4, 4)
+        local ySpread = math.random(-4, 4)
+
+        -- Apply wind bias
+        if windSpeed > 1.0 then
+            xSpread = xSpread + (windDirX * windSpeed * 0.5)
+            ySpread = ySpread + (windDirY * windSpeed * 0.5)
+        end
+
+        local targetCoords = vector3(coords.x + xSpread, coords.y + ySpread, coords.z + 2.0)
+        
+        -- Raycast down to check material
+        local rayHandle = StartShapeTestRay(targetCoords.x, targetCoords.y, targetCoords.z, targetCoords.x, targetCoords.y, targetCoords.z - 20.0, -1, PlayerPedId(), 0)
+        
+        local retval, hit, endCoords, surfaceNormal, materialHash, entityHit
+        repeat
+            retval, hit, endCoords, surfaceNormal, materialHash, entityHit = GetShapeTestResultIncludingMaterial(rayHandle)
+            Citizen.Wait(0)
+        until retval ~= 1
+        
+        
+        local finalChance = spreadChance
+        
+        if hit and hit ~= 0 then
+            targetCoords = endCoords
+            local flammableMaterials = {
+                [-461750719] = 6.0, -- Specific grass hash from user's map
+                [GetHashKey("DIRT")] = 4.0,
+                [GetHashKey("GRASS")] = 6.0,
+                [GetHashKey("GRASS_SHORT")] = 6.0,
+                [GetHashKey("GRASS_LONG")] = 8.0,
+                [GetHashKey("WOOD_SOLID")] = 4.0,
+                [GetHashKey("WOOD_PLANK")] = 5.0,
+                [GetHashKey("LEAVES")] = 8.0,
+                [GetHashKey("CARPET")] = 5.0,
+                [GetHashKey("CARPET_SOLID")] = 4.0,
+                [GetHashKey("CLOTH")] = 6.0,
+            }
+            local nonFlammableMaterials = {
+                [GetHashKey("CONCRETE")] = 0.2,
+                [GetHashKey("TARMAC")] = 0.2,
+                [GetHashKey("METAL_SOLID_SMALL")] = 0.1,
+                [GetHashKey("WATER")] = 0.0,
+            }
+            
+            if flammableMaterials[materialHash] then
+                finalChance = finalChance * flammableMaterials[materialHash]
+            elseif nonFlammableMaterials[materialHash] then
+                finalChance = finalChance * nonFlammableMaterials[materialHash]
+            else
+                finalChance = finalChance * 0.8
+            end
+        end
+
+        local rainLevel = GetRainLevel()
+        if rainLevel > 0.0 then
+            finalChance = finalChance * (1.0 - rainLevel)
+        end
+
+        local rndSpread = math.random(100)
+        if rndSpread <= finalChance then
+            TriggerServerEvent('fireManager:command:submitSpreadCalc', fireIndex, targetCoords)
+        end
+    end)
+end)
