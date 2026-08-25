@@ -449,13 +449,14 @@ AddEventHandler('fireClient:requestSpreadCalc', function(fireIndex, flameIndex, 
         end
         
         -- Spot Fires / Funkenflug
-        -- Wenn starker Wind ist, besteht eine 5% Chance, dass ein Funke weit weggetragen wird
-        if windSpeed > 1.0 and math.random(100) <= 5 then
+        -- Wenn Wind da ist, besteht eine 5% Chance, dass ein Funke weit weggetragen wird
+        if windSpeed > 0.5 and math.random(100) <= 5 then
             local emberDist = math.random(15, 30)
-            local emberTarget = vector3(coords.x + (windDirX * emberDist), coords.y + (windDirY * emberDist), coords.z + 10.0)
+            -- Start the raycast MUCH higher (50m) so it doesn't spawn under a hill!
+            local emberTarget = vector3(coords.x + (windDirX * emberDist), coords.y + (windDirY * emberDist), coords.z + 50.0)
             
             Citizen.CreateThread(function()
-                local emberRay = StartShapeTestRay(emberTarget.x, emberTarget.y, emberTarget.z, emberTarget.x, emberTarget.y, emberTarget.z - 30.0, -1, PlayerPedId(), 0)
+                local emberRay = StartShapeTestRay(emberTarget.x, emberTarget.y, emberTarget.z, emberTarget.x, emberTarget.y, emberTarget.z - 100.0, -1, PlayerPedId(), 0)
                 local eRetval, eHit, eEndCoords
                 repeat
                     eRetval, eHit, eEndCoords = GetShapeTestResult(emberRay)
@@ -463,6 +464,7 @@ AddEventHandler('fireClient:requestSpreadCalc', function(fireIndex, flameIndex, 
                 until eRetval ~= 1
                 
                 if eHit and eHit ~= 0 then
+                    print("[FireScript Debug] Funke (Ember) ist " .. tostring(emberDist) .. " Meter weit geflogen und gelandet!")
                     TriggerServerEvent('fireManager:command:submitSpreadCalc', fireIndex, eEndCoords)
                 end
             end)
