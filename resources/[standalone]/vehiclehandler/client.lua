@@ -181,17 +181,17 @@ CreateThread(function()
                                 SetParticleFxLoopedColour(blackSmokeFx, 0.0, 0.0, 0.0, false)
                             end
 
-                            -- 2. Custom Feuer (ohne eingebauten weißen Rauch)
+                            -- 2. Custom Feuer
                             local fireFx = nil
                             if LoadPtfxAsset("core") then
                                 UseParticleFxAssetNextCall("core")
                                 fireFx = StartParticleFxLoopedOnEntityBone(
-                                    "fire_veh_engine_box",
+                                    "fire_wrecked_plane",
                                     vehicle,
                                     0.0, 0.0, 0.0,
                                     0.0, 0.0, 0.0,
                                     engineBone,
-                                    1.5,
+                                    1.2,
                                     false, false, false
                                 )
                             end
