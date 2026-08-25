@@ -158,18 +158,34 @@ CreateThread(function()
                         end
 
                         if not burningVehicles[vehicle] then
-                            -- Prevent native petrol tank explosion so we control the timing
-                            SetVehicleCanEngineOperateOnFire(vehicle, true)
-                            SetDisableVehiclePetrolTankFires(vehicle, true)
-                            SetEntityProofs(vehicle, false, false, false, false, false, false, false, false)
-                            -- -100 triggers native fire without wrecking the car (allows entry)
-                            SetVehicleEngineHealth(vehicle, -100.0)
+                            -- Set to 0.0 to kill engine but avoid native fire, so our custom PTFX takes over
+                            SetVehicleEngineHealth(vehicle, 0.0)
+                            SetVehicleEngineOn(vehicle, false, true, true)
+                            SetVehicleUndriveable(vehicle, true)
 
                             local engineBone = GetEngineBone(vehicle)
-                            local smokeFx = nil
+                            
+                            -- 1. Schwarzer Rauch
+                            local blackSmokeFx = nil
+                            if LoadPtfxAsset("scr_agencyheistb") then
+                                UseParticleFxAssetNextCall("scr_agencyheistb")
+                                blackSmokeFx = StartParticleFxLoopedOnEntityBone(
+                                    "scr_agency3b_smoke",
+                                    vehicle,
+                                    0.0, 0.0, 0.2,
+                                    0.0, 0.0, 0.0,
+                                    engineBone,
+                                    1.6,
+                                    false, false, false
+                                )
+                                SetParticleFxLoopedColour(blackSmokeFx, 0.05, 0.05, 0.05, false)
+                            end
+
+                            -- 2. Custom Feuer
+                            local fireFx = nil
                             if LoadPtfxAsset("core") then
                                 UseParticleFxAssetNextCall("core")
-                                smokeFx = StartParticleFxLoopedOnEntityBone(
+                                fireFx = StartParticleFxLoopedOnEntityBone(
                                     "fire_wrecked_plane",
                                     vehicle,
                                     0.0, 0.0, 0.0,
@@ -183,7 +199,8 @@ CreateThread(function()
                             burningVehicles[vehicle] = {
                                 startTime = GetGameTimer(),
                                 explosionTime = math.random(600000, 900000), -- Random between 10 and 15 minutes
-                                smoke = smokeFx,
+                                smoke = blackSmokeFx,
+                                fire = fireFx,
                                 exploded = false
                             }
                         else
@@ -191,8 +208,8 @@ CreateThread(function()
                             if not data.exploded then
                                 local elapsed = GetGameTimer() - data.startTime
 
-                                -- Keep engine at fire threshold (not wrecked state)
-                                SetVehicleEngineHealth(vehicle, -100.0)
+                                -- Keep engine at 0.0 to prevent native fire but keep it dead
+                                SetVehicleEngineHealth(vehicle, 0.0)
 
                                 -- Random explosion after 2 to 4 minutes
                                 if elapsed >= data.explosionTime then
@@ -200,6 +217,7 @@ CreateThread(function()
                                     SetVehicleCanEngineOperateOnFire(vehicle, false)
                                     SetDisableVehiclePetrolTankFires(vehicle, false)
                                     if data.smoke then StopParticleFxLooped(data.smoke, 0) end
+                                    if data.fire then StopParticleFxLooped(data.fire, 0) end
                                     local coords2 = GetEntityCoords(vehicle)
                                     AddExplosion(coords2.x, coords2.y, coords2.z, 2, 5.0, true, false, 1.0)
                                     SetVehicleEngineHealth(vehicle, -4000.0)
@@ -231,9 +249,7 @@ CreateThread(function()
                             SetVehicleCanEngineOperateOnFire(vehicle, false)
                             SetDisableVehiclePetrolTankFires(vehicle, false)
                             if data.smoke then StopParticleFxLooped(data.smoke, 0) end
-                            if data.smoke2 then StopParticleFxLooped(data.smoke2, 0) end
-                            if data.center then StopParticleFxLooped(data.center, 0) end
-                            if data.back then StopParticleFxLooped(data.back, 0) end
+                            if data.fire then StopParticleFxLooped(data.fire, 0) end
                             burningVehicles[vehicle] = nil
                         end
                     -- Engine is healthy
