@@ -26,35 +26,7 @@ document.getElementById('closeBtn').addEventListener('click', () => {
     });
 });
 
-// Submit Bill
-document.getElementById('submitBillBtn').addEventListener('click', () => {
-    const target = document.getElementById('billTarget').value;
-    const amount = document.getElementById('billAmount').value;
-    const reason = document.getElementById('billReason').value;
-    
-    if (!target || !amount || !reason) {
-        return; // We could add a nice notification here
-    }
-    
-    // Close tablet after sending bill
-    document.getElementById('app').style.display = 'none';
-    
-    fetch(`https://${GetParentResourceName()}/sendBill`, {
-        method: 'POST',
-        headers: {
-            'Content-Type': 'application/json; charset=UTF-8',
-        },
-        body: JSON.stringify({
-            target: parseInt(target),
-            amount: parseInt(amount),
-            reason: reason
-        })
-    });
-    
-    // Reset form
-    document.getElementById('billTarget').value = '';
-    document.getElementById('billAmount').value = '';
-});
+
 
 // TÜV Subtabs Logic
 document.querySelectorAll('.tuev-subtab').forEach(btn => {
@@ -96,19 +68,16 @@ window.addEventListener('message', (event) => {
         document.getElementById('vehiclePlate').innerText = data.plate || 'Unbekannt';
         window.diagnosedParts = {}; // Reset diagnosed parts on open
         
-        // Populate Parts
-        const partsList = document.getElementById('partsList');
-        partsList.innerHTML = ''; // Clear old parts
-        
-        const parts = data.parts || [];
+        window.currentParts = data.parts || [];
         
         const categories = {
-            powertrain: { label: 'Motor & Antrieb', icon: 'fas fa-cogs', parts: [] },
-            chassis: { label: 'Fahrwerk & Bremsen', icon: 'fas fa-car-side', parts: [] },
-            electronics: { label: 'Elektronik', icon: 'fas fa-bolt', parts: [] },
-            fluids: { label: 'Flüssigkeiten', icon: 'fas fa-tint', parts: [] },
-            body: { label: 'Karosserie', icon: 'fas fa-car-crash', parts: [] },
-            other: { label: 'Sonstiges', icon: 'fas fa-wrench', parts: [] }
+            all: { label: 'Alle Bauteile', icon: 'fas fa-list' },
+            powertrain: { label: 'Motor & Antrieb', icon: 'fas fa-cogs' },
+            chassis: { label: 'Fahrwerk & Bremsen', icon: 'fas fa-car-side' },
+            electronics: { label: 'Elektronik', icon: 'fas fa-bolt' },
+            fluids: { label: 'Flüssigkeiten', icon: 'fas fa-tint' },
+            body: { label: 'Karosserie', icon: 'fas fa-car-crash' },
+            other: { label: 'Sonstiges', icon: 'fas fa-wrench' }
         };
 
         const partCategoryMap = {
@@ -119,101 +88,192 @@ window.addEventListener('message', (event) => {
             electronics: 'electronics', battery: 'electronics', alternator: 'electronics',
             body: 'body'
         };
+        // Calculate Overall Health
+        let totalHealth = 0;
+        window.currentParts.forEach(p => totalHealth += p.percentage);
+        let avgHealth = window.currentParts.length > 0 ? Math.round(totalHealth / window.currentParts.length) : 0;
         
-        parts.forEach((part, index) => {
-            let catKey = partCategoryMap[part.name] || 'other';
-            categories[catKey].parts.push({part, index});
-        });
-        
-        let html = '';
-        for (const key in categories) {
-            if (categories[key].parts.length > 0) {
-                html += `
-                    <div class="category-header">
-                        <i class="${categories[key].icon}"></i> ${categories[key].label}
+        // Render Function
+        const renderParts = (filterCat) => {
+            const partsList = document.getElementById('partsList');
+            if(!partsList) return;
+            partsList.innerHTML = '';
+            
+            const activeTitle = document.getElementById('activeCatTitle');
+            if(activeTitle && categories[filterCat]) {
+                activeTitle.innerHTML = `<i class="${categories[filterCat].icon}"></i> ${categories[filterCat].label}`;
+            }
+
+            window.currentParts.forEach((part, index) => {
+                let catKey = partCategoryMap[part.name] || 'other';
+                if (filterCat !== 'all' && catKey !== filterCat) return;
+
+                let statusClass = 'status-good';
+                let bgClass = 'status-good-bg';
+                
+                if (part.percentage < 40) {
+                    statusClass = 'status-bad';
+                    bgClass = 'status-bad-bg';
+                } else if (part.percentage < 70) {
+                    statusClass = 'status-ok';
+                    bgClass = 'status-ok-bg';
+                }
+
+                const isDiagnosed = window.diagnosedParts[index];
+                const displayVal = isDiagnosed ? `${Math.round(part.percentage)}%` : '???';
+                const valClass = isDiagnosed ? statusClass : 'status-unknown';
+                const barClass = isDiagnosed ? bgClass : 'status-unknown-bg';
+                const barWidth = isDiagnosed ? `${part.percentage}%` : '100%';
+                
+                const cardHtml = `
+                    <div class="part-card" data-index="${index}">
+                        <div class="part-header">
+                            <span class="part-name"><i class="${part.icon || 'fas fa-cogs'}"></i> ${part.label}</span>
+                            <span class="part-value ${valClass}" id="val-${index}">${displayVal}</span>
+                        </div>
+                        <div class="progress-bg">
+                            <div class="progress-bar ${barClass}" id="bar-${index}" style="width: ${barWidth}"></div>
+                        </div>
+                        <button class="diagnose-btn" id="btn-${index}" data-name="${part.name}" data-index="${index}" data-perc="${part.percentage}" data-status="${statusClass}" data-bg="${bgClass}" ${isDiagnosed ? 'disabled style="display:none;"' : ''}>
+                            <i class="fas fa-search"></i> Prüfen
+                        </button>
                     </div>
-                    <div class="parts-grid category-grid">
                 `;
-                categories[key].parts.forEach(p => {
-                    const part = p.part;
-                    const index = p.index;
+                partsList.insertAdjacentHTML('beforeend', cardHtml);
+            });
+
+            document.querySelectorAll('.diagnose-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const targetBtn = e.currentTarget;
+                    diagnoseSinglePart(targetBtn);
+                });
+            });
+        };
+
+        const diagnoseSinglePart = (btnElement) => {
+            const index = btnElement.getAttribute('data-index');
+            const perc = btnElement.getAttribute('data-perc');
+            const statusClass = btnElement.getAttribute('data-status');
+            const bgClass = btnElement.getAttribute('data-bg');
+            const pName = btnElement.getAttribute('data-name');
+            
+            btnElement.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Prüfe...';
+            btnElement.disabled = true;
+            btnElement.style.opacity = '0.7';
+            
+            setTimeout(() => {
+                const valEl = document.getElementById(`val-${index}`);
+                const barEl = document.getElementById(`bar-${index}`);
+                
+                if(valEl && barEl) {
+                    valEl.innerText = Math.round(perc) + '%';
+                    valEl.className = 'part-value ' + statusClass;
                     
-                    let statusClass = 'status-good';
-                    let bgClass = 'status-good-bg';
+                    barEl.style.width = perc + '%';
+                    barEl.className = 'progress-bar ' + bgClass;
+                }
+                
+                btnElement.style.display = 'none';
+                window.diagnosedParts[index] = true;
+                
+                if (pName === 'brakes') {
+                    if (perc >= 70) window.brakesStr = 'Sehr Gut';
+                    else if (perc >= 40) window.brakesStr = 'Ausreichend';
+                    else window.brakesStr = 'Mangelhaft';
+                }
+                if (pName === 'engine') {
+                    if (perc >= 70) window.engineStr = 'Sehr Gut';
+                    else if (perc >= 40) window.engineStr = 'Ausreichend';
+                    else window.engineStr = 'Mangelhaft';
+                }
+                if (typeof updateTuevAutoStats === 'function') {
+                    updateTuevAutoStats(window.currentParts);
+                }
+
+                updateOverallHealthDisplay();
+            }, 1000);
+        };
+
+        const updateOverallHealthDisplay = () => {
+            let diagnosedCount = Object.keys(window.diagnosedParts).length;
+            if (diagnosedCount === window.currentParts.length && window.currentParts.length > 0) {
+                const healthEl = document.getElementById('healthPercent');
+                if(healthEl) healthEl.innerText = avgHealth + '%';
+                
+                const ring = document.getElementById('healthRing');
+                if(ring) {
+                    const offset = 283 - (283 * avgHealth) / 100;
+                    ring.style.strokeDashoffset = offset;
+                    if (avgHealth < 40) ring.style.stroke = '#ef4444';
+                    else if (avgHealth < 70) ring.style.stroke = '#f59e0b';
+                    else ring.style.stroke = '#10b981';
+                }
+            } else {
+                const healthEl = document.getElementById('healthPercent');
+                if(healthEl) healthEl.innerText = '???';
+                
+                const ring = document.getElementById('healthRing');
+                if(ring) {
+                    ring.style.strokeDashoffset = 0;
+                    ring.style.stroke = 'rgba(255,255,255,0.1)';
+                }
+            }
+        };
+
+        // Hotspot Clicking
+        document.querySelectorAll('.cat-hotspot').forEach(btn => {
+            btn.onclick = (e) => {
+                document.querySelectorAll('.cat-hotspot').forEach(b => b.classList.remove('active'));
+                e.currentTarget.classList.add('active');
+                renderParts(e.currentTarget.getAttribute('data-cat'));
+            };
+        });
+
+        // Check All Action
+        const checkAllBtn = document.getElementById('checkAllBtn');
+        if(checkAllBtn) {
+            checkAllBtn.onclick = () => {
+                checkAllBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Gesamtdiagnose läuft...';
+                checkAllBtn.disabled = true;
+
+                const scanLine = document.getElementById('scanLine');
+                if(scanLine) scanLine.style.animation = 'scanAnim 2s infinite ease-in-out';
+
+                setTimeout(() => {
+                    if(scanLine) scanLine.style.animation = 'none';
+                    checkAllBtn.innerHTML = '<i class="fas fa-check"></i> Diagnose abgeschlossen';
                     
-                    if (part.percentage < 40) {
-                        statusClass = 'status-bad';
-                        bgClass = 'status-bad-bg';
-                    } else if (part.percentage < 70) {
-                        statusClass = 'status-ok';
-                        bgClass = 'status-ok-bg';
+                    window.currentParts.forEach((p, idx) => {
+                        window.diagnosedParts[idx] = true;
+                        
+                        if (p.name === 'brakes') {
+                            if (p.percentage >= 70) window.brakesStr = 'Sehr Gut';
+                            else if (p.percentage >= 40) window.brakesStr = 'Ausreichend';
+                            else window.brakesStr = 'Mangelhaft';
+                        }
+                        if (p.name === 'engine') {
+                            if (p.percentage >= 70) window.engineStr = 'Sehr Gut';
+                            else if (p.percentage >= 40) window.engineStr = 'Ausreichend';
+                            else window.engineStr = 'Mangelhaft';
+                        }
+                    });
+                    
+                    if (typeof updateTuevAutoStats === 'function') {
+                        updateTuevAutoStats(window.currentParts);
                     }
                     
-                    html += `
-                        <div class="part-card">
-                            <div class="part-header">
-                                <span class="part-name"><i class="${part.icon || 'fas fa-cogs'}"></i> ${part.label}</span>
-                                <span class="part-value status-unknown" id="val-${index}">???</span>
-                            </div>
-                            <div class="progress-bg">
-                                <div class="progress-bar status-unknown-bg" id="bar-${index}" style="width: 100%"></div>
-                            </div>
-                            <button class="diagnose-btn" id="btn-${index}" data-name="${part.name}" data-index="${index}" data-perc="${part.percentage}" data-status="${statusClass}" data-bg="${bgClass}">
-                                <i class="fas fa-search"></i> Prüfen
-                            </button>
-                        </div>
-                    `;
-                });
-                html += `</div>`;
-            }
+                    const activeCatBtn = document.querySelector('.cat-hotspot.active');
+                    if(activeCatBtn) renderParts(activeCatBtn.getAttribute('data-cat'));
+                    else renderParts('all');
+                    
+                    updateOverallHealthDisplay();
+                }, 3000);
+            };
         }
-        partsList.innerHTML = html;
-        
-        // Add click listeners to diagnose buttons
-        document.querySelectorAll('.diagnose-btn').forEach(btn => {
-            btn.addEventListener('click', (e) => {
-                const targetBtn = e.currentTarget;
-                const index = targetBtn.getAttribute('data-index');
-                const perc = targetBtn.getAttribute('data-perc');
-                const statusClass = targetBtn.getAttribute('data-status');
-                const bgClass = targetBtn.getAttribute('data-bg');
-                
-                // Set loading state
-                targetBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Prüfe...';
-                targetBtn.disabled = true;
-                targetBtn.style.opacity = '0.7';
-                
-                // Simulate diagnostics delay (1.5 seconds)
-                setTimeout(() => {
-                    // Update UI
-                    const valEl = document.getElementById(`val-${index}`);
-                    const barEl = document.getElementById(`bar-${index}`);
-                    const pName = targetBtn.getAttribute('data-name');
-                    
-                    window.diagnosedParts[pName] = true;
-                    
-                    valEl.innerText = `${perc}%`;
-                    valEl.className = `part-value ${statusClass}`;
-                    
-                    barEl.style.width = '0%'; // Reset to 0 for animation
-                    barEl.className = `progress-bar ${bgClass}`;
-                    
-                    // Trigger reflow for animation
-                    void barEl.offsetWidth;
-                    
-                    barEl.style.width = `${perc}%`;
-                    
-                    // Change button to success
-                    targetBtn.innerHTML = '<i class="fas fa-check"></i> Geprüft';
-                    targetBtn.style.background = 'rgba(16, 185, 129, 0.2)';
-                    targetBtn.style.color = '#10b981';
-                    targetBtn.style.borderColor = 'rgba(16, 185, 129, 0.5)';
-                    
-                    // Update TÜV auto stats dynamically if already fetched
-                    updateTuevAutoStats(data.parts);
-                }, 1500);
-            });
-        });
+
+        // Initial Render
+        updateOverallHealthDisplay();
+        renderParts('all');
         
         // Populate Shop
         if (data.shopItems) {
@@ -546,3 +606,86 @@ document.onkeyup = function (data) {
         }
     }
 };
+
+// Billing Tab Live Preview
+document.addEventListener('DOMContentLoaded', () => {
+    const billTargetInput = document.getElementById('billTarget');
+    const billAmountInput = document.getElementById('billAmount');
+    const billReasonInput = document.getElementById('billReason');
+    
+    const receiptKunde = document.getElementById('receiptKunde');
+    const receiptBetrag = document.getElementById('receiptBetrag');
+    const receiptGrund = document.getElementById('receiptGrund');
+    const receiptDate = document.getElementById('receiptDate');
+    const receiptMech = document.getElementById('receiptMech');
+    
+    // Update Receipt Date when tab is opened
+    document.querySelector('.tab-btn[data-target="billing"]').addEventListener('click', () => {
+        if (receiptDate) {
+            const today = new Date();
+            receiptDate.innerText = today.toLocaleDateString('de-DE');
+        }
+        if (receiptMech) {
+            receiptMech.innerText = window.currentMechanicName || 'Prüfer';
+        }
+    });
+
+    // Live Preview Listeners
+    if (billTargetInput) {
+        billTargetInput.addEventListener('input', (e) => {
+            receiptKunde.innerText = e.target.value || '---';
+        });
+    }
+    if (billAmountInput) {
+        billAmountInput.addEventListener('input', (e) => {
+            receiptBetrag.innerText = e.target.value ? e.target.value + '€' : '0€';
+        });
+    }
+    if (billReasonInput) {
+        billReasonInput.addEventListener('input', (e) => {
+            receiptGrund.innerText = e.target.value || 'Kein Grund angegeben';
+        });
+    }
+
+    const submitBillBtn = document.getElementById('submitBillBtn');
+    if (submitBillBtn) {
+        submitBillBtn.addEventListener('click', () => {
+            const target = document.getElementById('billTarget').value;
+            const amount = document.getElementById('billAmount').value;
+            const reason = document.getElementById('billReason').value;
+            
+            if (!target || !amount) {
+                // showNotification('Bitte ID und Betrag ausfüllen.', 'error');
+                return;
+            }
+            
+            // Show Stamp Animation
+            const stamp = document.getElementById('receiptStamp');
+            if (stamp) stamp.classList.add('show');
+            
+            setTimeout(() => {
+                fetch(`https://${GetParentResourceName()}/sendBill`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json; charset=UTF-8' },
+                    body: JSON.stringify({
+                        targetId: parseInt(target),
+                        amount: parseInt(amount),
+                        reason: reason
+                    })
+                }).then(resp => resp.json()).then(res => {
+                    if (res === 'ok') {
+                        // Reset
+                        document.getElementById('billTarget').value = '';
+                        document.getElementById('billAmount').value = '';
+                        document.getElementById('billReason').value = '';
+                        if (receiptKunde) receiptKunde.innerText = '---';
+                        if (receiptBetrag) receiptBetrag.innerText = '0€';
+                        if (receiptGrund) receiptGrund.innerText = 'Kein Grund angegeben';
+                    }
+                });
+                
+                if (stamp) stamp.classList.remove('show');
+            }, 1500);
+        });
+    }
+});

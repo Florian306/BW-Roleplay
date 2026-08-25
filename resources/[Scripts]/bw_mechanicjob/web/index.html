@@ -43,47 +43,120 @@
             <div class="tablet-content">
                 <!-- Diagnostics Tab -->
                 <div class="tab-pane active" id="diagnostics">
-                    <div class="plate-info">
-                        <span class="label">Kennzeichen:</span>
-                        <span class="value" id="vehiclePlate">---</span>
-                    </div>
-                    <div id="partsList">
-                        <!-- Parts will be dynamically injected here -->
+                    <div class="diag-dashboard">
+                        <!-- Left Side: Blueprint & Overall Health -->
+                        <div class="diag-left">
+                            <div class="diag-health-wrapper">
+                                <div class="diag-health-ring">
+                                    <svg viewBox="0 0 100 100">
+                                        <circle class="ring-bg" cx="50" cy="50" r="45"></circle>
+                                        <circle class="ring-progress" id="healthRing" cx="50" cy="50" r="45" stroke-dasharray="283" stroke-dashoffset="0"></circle>
+                                    </svg>
+                                    <div class="health-text">
+                                        <span id="healthPercent">???</span>
+                                        <small>Gesamtzustand</small>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="diag-car-blueprint">
+                                <div class="blueprint-bg"></div>
+                                <div class="scan-line" id="scanLine"></div>
+                                <!-- Category Hotspots -->
+                                <button class="cat-hotspot active" data-cat="all" style="top: 10%; left: 50%;"><i class="fas fa-list"></i> Alles</button>
+                                <button class="cat-hotspot" data-cat="powertrain" style="top: 35%; left: 25%;"><i class="fas fa-cogs"></i> Motor</button>
+                                <button class="cat-hotspot" data-cat="chassis" style="top: 65%; left: 25%;"><i class="fas fa-car-side"></i> Fahrwerk</button>
+                                <button class="cat-hotspot" data-cat="electronics" style="top: 35%; left: 75%;"><i class="fas fa-bolt"></i> Elektronik</button>
+                                <button class="cat-hotspot" data-cat="fluids" style="top: 65%; left: 75%;"><i class="fas fa-tint"></i> Flüssig.</button>
+                                <button class="cat-hotspot" data-cat="body" style="top: 50%; left: 50%;"><i class="fas fa-car-crash"></i> Karosserie</button>
+                            </div>
+                            
+                            <button id="checkAllBtn" class="primary-btn check-all-btn"><i class="fas fa-search-plus"></i> Gesamtdiagnose Starten</button>
+                        </div>
+
+                        <!-- Right Side: Category Details -->
+                        <div class="diag-right glass-panel">
+                            <div class="plate-box-modern">
+                                <i class="fas fa-id-card"></i> <span id="vehiclePlate">---</span>
+                            </div>
+                            <div class="diag-detail-header">
+                                <h3 id="activeCatTitle"><i class="fas fa-list"></i> Alle Bauteile</h3>
+                            </div>
+                            <div class="diag-parts-list" id="partsList">
+                                <!-- Parts will be dynamically injected here -->
+                            </div>
+                        </div>
                     </div>
                 </div>
                 
                 <!-- Billing Tab -->
                 <div class="tab-pane" id="billing">
-                    <div class="billing-form">
-                        <h3>Rechnung ausstellen</h3>
-                        
-                        <div class="form-group">
-                            <label for="billTarget">Kunde (Spieler-ID):</label>
-                            <div class="input-wrapper">
-                                <i class="fas fa-user"></i>
-                                <input type="number" id="billTarget" placeholder="123" min="1">
+                    <div class="diag-dashboard">
+                        <!-- Left Side: Receipt Preview -->
+                        <div class="receipt-container">
+                            <div class="receipt-paper" id="receiptPaper">
+                                <div class="receipt-header">
+                                    <i class="fas fa-wrench receipt-logo"></i>
+                                    <h2>WERKSTATT RECHNUNG</h2>
+                                    <p>Offizieller Rechnungsbeleg</p>
+                                </div>
+                                <div class="receipt-divider"></div>
+                                <div class="receipt-details">
+                                    <div class="receipt-row"><span>Datum:</span> <span id="receiptDate">---</span></div>
+                                    <div class="receipt-row"><span>Mechaniker:</span> <span id="receiptMech">Unbekannt</span></div>
+                                    <div class="receipt-row"><span>Kunden-ID:</span> <span id="receiptKunde">---</span></div>
+                                </div>
+                                <div class="receipt-divider"></div>
+                                <div class="receipt-items">
+                                    <div class="receipt-row">
+                                        <span id="receiptGrund" class="receipt-reason">Kein Grund angegeben</span>
+                                    </div>
+                                </div>
+                                <div class="receipt-divider"></div>
+                                <div class="receipt-total">
+                                    <span>GESAMTBETRAG:</span>
+                                    <span id="receiptBetrag">0€</span>
+                                </div>
+                                <div class="receipt-footer">
+                                    <p>Vielen Dank für Ihren Besuch!</p>
+                                    <div class="barcode">|| |||| | ||| || ||| || |||</div>
+                                </div>
+                                <div class="receipt-stamp" id="receiptStamp">BEZAHLT</div>
                             </div>
                         </div>
-                        
-                        <div class="form-group">
-                            <label for="billAmount">Betrag (€):</label>
-                            <div class="input-wrapper">
-                                <i class="fas fa-dollar-sign"></i>
-                                <input type="number" id="billAmount" placeholder="1500" min="1">
+
+                        <!-- Right Side: Billing Form -->
+                        <div class="billing-form-wrapper glass-panel">
+                            <h3><i class="fas fa-file-invoice-dollar"></i> Rechnung ausstellen</h3>
+                            
+                            <div class="form-group">
+                                <label for="billTarget">Kunde (Spieler-ID):</label>
+                                <div class="input-wrapper">
+                                    <i class="fas fa-user"></i>
+                                    <input type="number" id="billTarget" placeholder="z.B. 123" min="1">
+                                </div>
                             </div>
-                        </div>
-                        
-                        <div class="form-group">
-                            <label for="billReason">Rechnungsgrund:</label>
-                            <div class="input-wrapper">
-                                <i class="fas fa-align-left"></i>
-                                <input type="text" id="billReason" placeholder="Motorwechsel">
+                            
+                            <div class="form-group">
+                                <label for="billAmount">Betrag (€):</label>
+                                <div class="input-wrapper">
+                                    <i class="fas fa-dollar-sign"></i>
+                                    <input type="number" id="billAmount" placeholder="z.B. 1500" min="1">
+                                </div>
                             </div>
+                            
+                            <div class="form-group">
+                                <label for="billReason">Rechnungsgrund:</label>
+                                <div class="input-wrapper">
+                                    <i class="fas fa-align-left"></i>
+                                    <input type="text" id="billReason" placeholder="z.B. Motorwechsel">
+                                </div>
+                            </div>
+                            
+                            <button class="submit-bill-btn" id="submitBillBtn">
+                                <i class="fas fa-paper-plane"></i> Rechnung senden
+                            </button>
                         </div>
-                        
-                        <button class="submit-bill-btn" id="submitBillBtn">
-                            <i class="fas fa-paper-plane"></i> Rechnung senden
-                        </button>
                     </div>
                 </div>
 
