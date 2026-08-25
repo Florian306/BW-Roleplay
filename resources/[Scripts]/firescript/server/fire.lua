@@ -41,7 +41,7 @@ function Fire:create(coords, maximumSpread, spreadChance, difficulty)
 	Citizen.CreateThread(
 		function()
 			while spread do
-				Citizen.Wait(3000) -- Increased interval slightly for realistic spread
+				Citizen.Wait(2000) -- Faster spread cycle (2 seconds instead of 3)
 				local index, flames = highestIndex(self.active, fireIndex)
 				if flames ~= 0 and flames <= maximumSpread and self.active[fireIndex] ~= nil then
 					if flames >= 15 and not self.active[fireIndex].dispatchSent then
@@ -55,8 +55,8 @@ function Fire:create(coords, maximumSpread, spreadChance, difficulty)
 							icon = 'fire'
 						})
 					end
-					-- Vergrößerte Feuerfront für epische Waldbrände (30 Flammen statt 10)
-					local startK = math.max(1, index - 30)
+					-- Vergrößerte Feuerfront für ABSOLUTE Eskalation (50 Flammen statt 30)
+					local startK = math.max(1, index - 50)
 					for k = startK, index do
 						local v = self.active[fireIndex][k]
 						if v then

@@ -339,13 +339,13 @@ AddEventHandler('fireClient:requestSpreadCalc', function(fireIndex, flameIndex, 
         local windSpeed = GetWindSpeed()
 
         -- Base random spread
-        local xSpread = math.random(-4, 4)
-        local ySpread = math.random(-4, 4)
-
+        local xSpread = math.random(-6, 6)
+        local ySpread = math.random(-6, 6)
+        
         -- Apply wind bias
         if windSpeed > 1.0 then
-            xSpread = xSpread + (windDirX * windSpeed * 0.5)
-            ySpread = ySpread + (windDirY * windSpeed * 0.5)
+            xSpread = xSpread + (windDirX * windSpeed * 0.7)
+            ySpread = ySpread + (windDirY * windSpeed * 0.7)
         end
 
         local targetCoords = vector3(coords.x + xSpread, coords.y + ySpread, coords.z + 2.0)
@@ -449,8 +449,8 @@ AddEventHandler('fireClient:requestSpreadCalc', function(fireIndex, flameIndex, 
         end
         
         -- Spot Fires / Funkenflug
-        -- Wenn Wind da ist, besteht eine 5% Chance, dass ein Funke weit weggetragen wird
-        if windSpeed > 0.5 and math.random(100) <= 5 then
+        -- Wenn Wind da ist, besteht eine 10% Chance, dass ein Funke weit weggetragen wird
+        if windSpeed > 0.5 and math.random(100) <= 10 then
             local emberDist = math.random(15, 30)
             -- Start the raycast MUCH higher (50m) so it doesn't spawn under a hill!
             local emberTarget = vector3(coords.x + (windDirX * emberDist), coords.y + (windDirY * emberDist), coords.z + 50.0)
