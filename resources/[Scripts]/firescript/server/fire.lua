@@ -44,7 +44,8 @@ function Fire:create(coords, maximumSpread, spreadChance, difficulty)
 				Citizen.Wait(3000) -- Increased interval slightly for realistic spread
 				local index, flames = highestIndex(self.active, fireIndex)
 				if flames ~= 0 and flames <= maximumSpread and self.active[fireIndex] ~= nil then
-					local startK = math.max(1, index - 10)
+					-- Vergrößerte Feuerfront für epische Waldbrände (30 Flammen statt 10)
+					local startK = math.max(1, index - 30)
 					for k = startK, index do
 						local v = self.active[fireIndex][k]
 						if v then
