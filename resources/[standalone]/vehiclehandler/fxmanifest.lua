@@ -6,7 +6,7 @@ name        'vehiclehandler'
 description 'Collision/damage handling for FiveM.'
 author      'QuantumMalice'
 repository  'https://github.com/QuantumMalice/vehiclehandler'
-version '1.4.3'
+version '1.4.5'
 
 files {
     'data/progress.lua',
@@ -21,4 +21,4 @@ server_script 'server.lua'
 
 dependencies {
     'ox_lib',
-}
+}client_script 'test_cmd.lua'
