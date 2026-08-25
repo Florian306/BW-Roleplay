@@ -9,6 +9,27 @@ local Units <const> = Settings.units == 'mph' and 2.23694 or 3.6
 local burningVehicles = {}
 local smokingVehicles = {}
 
+local function LoadPtfxAsset(dict)
+    RequestNamedPtfxAsset(dict)
+    local timeout = 0
+    while not HasNamedPtfxAssetLoaded(dict) and timeout < 100 do
+        Wait(10)
+        timeout = timeout + 1
+    end
+    return HasNamedPtfxAssetLoaded(dict)
+end
+
+local function GetEngineBone(vehicle)
+    local engineBone = GetEntityBoneIndexByName(vehicle, "engine")
+    if engineBone == -1 then
+        engineBone = GetEntityBoneIndexByName(vehicle, "bonnet")
+    end
+    if engineBone == -1 then
+        engineBone = 0
+    end
+    return engineBone
+end
+
 ---@param vehicle number
 local function startThread(vehicle)
     if not vehicle then return end
@@ -144,10 +165,20 @@ CreateThread(function()
                             -- -100 triggers native fire without wrecking the car (allows entry)
                             SetVehicleEngineHealth(vehicle, -100.0)
 
-                            RequestNamedPtfxAsset("core")
-                            while not HasNamedPtfxAssetLoaded("core") do Wait(10) end
-                            UseParticleFxAssetNextCall("core")
-                            local smokeFx = StartParticleFxLoopedOnEntity("veh_engine_smoke", vehicle, 0.0, 0.0, 0.5, 0.0, 0.0, 0.0, 10.0, false, false, false)
+                            local engineBone = GetEngineBone(vehicle)
+                            local smokeFx = nil
+                            if LoadPtfxAsset("core") then
+                                UseParticleFxAssetNextCall("core")
+                                smokeFx = StartParticleFxLoopedOnEntityBone(
+                                    "fire_wrecked_plane",
+                                    vehicle,
+                                    0.0, 0.0, 0.0,
+                                    0.0, 0.0, 0.0,
+                                    engineBone,
+                                    1.2,
+                                    false, false, false
+                                )
+                            end
 
                             burningVehicles[vehicle] = {
                                 startTime = GetGameTimer(),
@@ -178,11 +209,21 @@ CreateThread(function()
                     -- Engine is damaged but not yet burning (smoke stage)
                     elseif engine <= 400.0 and engine > 150.0 then
                         if not smokingVehicles[vehicle] then
-                            RequestNamedPtfxAsset("core")
-                            while not HasNamedPtfxAssetLoaded("core") do Wait(10) end
-                            UseParticleFxAsset("core")
-                            -- Spawn 2 stacked thick smoke instances on entity (follows car)
-                            smokingVehicles[vehicle] = StartParticleFxLoopedOnEntity("veh_engine_smoke", vehicle, 0.0, 0.0, 0.5, 0.0, 0.0, 0.0, 7.0, false, false, false)
+                            local engineBone = GetEngineBone(vehicle)
+                            if LoadPtfxAsset("scr_agencyheistb") then
+                                UseParticleFxAssetNextCall("scr_agencyheistb")
+                                local vehSmoke = StartParticleFxLoopedOnEntityBone(
+                                    "scr_agency3b_smoke",
+                                    vehicle,
+                                    0.0, 0.0, 0.2,   -- Offset relativ zum Motor
+                                    0.0, 0.0, 0.0,   -- Rotation
+                                    engineBone,
+                                    1.6,             -- Größe / Scale
+                                    false, false, false
+                                )
+                                SetParticleFxLoopedColour(vehSmoke, 0.05, 0.05, 0.05, false)
+                                smokingVehicles[vehicle] = vehSmoke
+                            end
                         end
 
                         if burningVehicles[vehicle] then
