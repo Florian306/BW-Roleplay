@@ -412,6 +412,30 @@ AddEventHandler('fireClient:requestSpreadCalc', function(fireIndex, flameIndex, 
         local rndSpread = math.random(100)
         if rndSpread <= finalChance then
             TriggerServerEvent('fireManager:command:submitSpreadCalc', fireIndex, targetCoords)
+            
+            -- Baumkronen-Scanner (Tree Canopy Fire)
+            -- Cast a ray straight up from the new ground fire to check if there is a tree above
+            Citizen.CreateThread(function()
+                local upRay = StartShapeTestRay(targetCoords.x, targetCoords.y, targetCoords.z + 0.5, targetCoords.x, targetCoords.y, targetCoords.z + 25.0, -1, PlayerPedId(), 0)
+                local uRetval, uHit, uEndCoords, uSurfaceNormal, uMaterialHash
+                repeat
+                    uRetval, uHit, uEndCoords, uSurfaceNormal, uMaterialHash = GetShapeTestResultIncludingMaterial(upRay)
+                    Citizen.Wait(0)
+                until uRetval ~= 1
+                
+                if uHit and uHit ~= 0 then
+                    local treeMaterials = {
+                        [GetHashKey("WOOD_SOLID")] = true,
+                        [GetHashKey("LEAVES")] = true,
+                        [GetHashKey("BUSH")] = true,
+                        [GetHashKey("TWIGS")] = true
+                    }
+                    if treeMaterials[uMaterialHash] then
+                        -- Zünde die Baumkrone an!
+                        TriggerServerEvent('fireManager:command:submitSpreadCalc', fireIndex, vector3(uEndCoords.x, uEndCoords.y, uEndCoords.z - 0.5))
+                    end
+                end
+            end)
         end
         
         -- Spot Fires / Funkenflug
