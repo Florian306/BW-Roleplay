@@ -238,6 +238,21 @@ lib.callback.register('qbx_garages:server:parkVehicle', function(source, netId, 
         props = props
     })
 
+    local plate = GetVehicleNumberPlateText(vehicle)
+    if plate then
+        -- Versuche die physischen Fahrzeugschlüssel aus dem ox_inventory zu entfernen
+        pcall(function()
+            local cleanPlate = string.gsub(plate, "^%s*(.-)%s*$", "%1")
+            exports.ox_inventory:RemoveItem(source, 'keys', 1, { plate = cleanPlate })
+            exports.ox_inventory:RemoveItem(source, 'vehiclekeys', 1, { plate = cleanPlate })
+            
+            -- Falls qs-vehiclekeys die Keys intern über ein Array verwaltet (Fallback)
+            if GetResourceState('qs-vehiclekeys') == 'started' then
+                exports['qs-vehiclekeys']:RemoveKeys(plate)
+            end
+        end)
+    end
+
     exports.qbx_core:DeleteVehicle(vehicle)
 end)
 
