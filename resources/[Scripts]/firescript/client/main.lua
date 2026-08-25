@@ -243,12 +243,12 @@ AddEventHandler(
 RegisterNetEvent("fireClient:createFlame")
 AddEventHandler(
     "fireClient:createFlame",
-	function(fireIndex, flameIndex, coords)
+	function(fireIndex, flameIndex, coords, scale)
 		while syncInProgress do
 			Citizen.Wait(10)
 		end
 		syncInProgress = true
-		Fire:createFlame(fireIndex, flameIndex, coords)
+		Fire:createFlame(fireIndex, flameIndex, coords, scale)
 		syncInProgress = false
     end
 )

@@ -112,13 +112,13 @@ function Fire:create(coords, maximumSpread, spreadChance, difficulty)
 	return fireIndex
 end
 
-function Fire:createFlame(fireIndex, coords)
+function Fire:createFlame(fireIndex, coords, scale)
 	local flameIndex = highestIndex(self.active, fireIndex) + 1
 	self.active[fireIndex][flameIndex] = {
 		c = coords
 	}
 	self.active[fireIndex][flameIndex].extinguished = self.active[fireIndex].difficulty and 1 or nil
-	TriggerClientEvent('fireClient:createFlame', -1, fireIndex, flameIndex, coords)
+	TriggerClientEvent('fireClient:createFlame', -1, fireIndex, flameIndex, coords, scale)
 end
 
 function Fire:remove(fireIndex)
@@ -407,11 +407,11 @@ function Fire:loadScenarios()
 end
 
 RegisterNetEvent('fireManager:command:submitSpreadCalc')
-AddEventHandler('fireManager:command:submitSpreadCalc', function(fireIndex, newCoords)
+AddEventHandler('fireManager:command:submitSpreadCalc', function(fireIndex, newCoords, scale)
     local index, flames = highestIndex(Fire.active, fireIndex)
     if Fire.active[fireIndex] and Fire.active[fireIndex].maxSpread then
         if flames <= Fire.active[fireIndex].maxSpread then
-            Fire:createFlame(fireIndex, newCoords)
+            Fire:createFlame(fireIndex, newCoords, scale)
         end
     end
 end)

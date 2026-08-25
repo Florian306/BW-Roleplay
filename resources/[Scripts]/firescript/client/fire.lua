@@ -16,7 +16,7 @@ Fire = {
 	end
 }
 
-function Fire:createFlame(fireIndex, flameIndex, coords)
+function Fire:createFlame(fireIndex, flameIndex, coords, scale)
 	if not self.removed[fireIndex] then
 		if self.active[fireIndex] == nil then
 			self.active[fireIndex] = {
@@ -24,10 +24,12 @@ function Fire:createFlame(fireIndex, flameIndex, coords)
 				flames = {},
 				particles = {},
 				flameParticles = {},
-				sound = {}
+				sound = {},
+				scales = {}
 			}
         end
 		self.active[fireIndex].flameCoords[flameIndex] = coords
+		self.active[fireIndex].scales[flameIndex] = scale
 	end
 end
 
@@ -268,11 +270,12 @@ Citizen.CreateThread(
                                 local particle1 = Fire.active[fireIndex].particles[flameIndex]
                                 local particle2 = Fire.active[fireIndex].flameParticles[flameIndex]
                                 local scale = 0.2
-                                local maxScale = 1.0 + (math.random(0, 6) / 10.0) -- Random max scale between 1.0 and 1.6
+                                local maxScale = Fire.active[fireIndex].scales[flameIndex] or (1.0 + (math.random(0, 6) / 10.0))
                                 
                                 while scale < maxScale do
                                     Citizen.Wait(200)
-                                    scale = scale + 0.05
+                                    scale = scale + (maxScale / 20.0) -- Scale up proportionally
+                                    if scale > maxScale then scale = maxScale end
                                     if DoesParticleFxLoopedExist(particle1) then
                                         SetParticleFxLoopedScale(particle1, scale)
                                     end
@@ -413,26 +416,33 @@ AddEventHandler('fireClient:requestSpreadCalc', function(fireIndex, flameIndex, 
         if rndSpread <= finalChance then
             TriggerServerEvent('fireManager:command:submitSpreadCalc', fireIndex, targetCoords)
             
-            -- Baumkronen-Scanner (Tree Canopy Fire)
-            -- Cast a ray straight up from the new ground fire to check if there is a tree above
+            -- Baumstamm-Scanner (Horizontal Trunk Scanner)
+            -- Da Blätter oft keine Kollision in GTA haben, scannen wir horizontal nach dem Baumstamm!
             Citizen.CreateThread(function()
-                local upRay = StartShapeTestRay(targetCoords.x, targetCoords.y, targetCoords.z + 0.5, targetCoords.x, targetCoords.y, targetCoords.z + 25.0, -1, PlayerPedId(), 0)
-                local uRetval, uHit, uEndCoords, uSurfaceNormal, uMaterialHash
+                -- Sweep a thick capsule horizontally from the old flame to the new flame
+                local trunkRay = StartShapeTestCapsule(coords.x, coords.y, coords.z + 0.5, targetCoords.x, targetCoords.y, targetCoords.z + 0.5, 2.0, -1, PlayerPedId(), 0)
+                local uRetval, uHit, uEndCoords, uSurfaceNormal, uMaterialHash, uEntityHit
                 repeat
-                    uRetval, uHit, uEndCoords, uSurfaceNormal, uMaterialHash = GetShapeTestResultIncludingMaterial(upRay)
+                    uRetval, uHit, uEndCoords, uSurfaceNormal, uMaterialHash, uEntityHit = GetShapeTestResultIncludingMaterial(trunkRay)
                     Citizen.Wait(0)
                 until uRetval ~= 1
                 
                 if uHit and uHit ~= 0 then
+                    -- Debug print
+                    print("[FireScript Debug] Trunk Scanner hit something! Hash: " .. tostring(uMaterialHash))
+                    
                     local treeMaterials = {
                         [GetHashKey("WOOD_SOLID")] = true,
-                        [GetHashKey("LEAVES")] = true,
-                        [GetHashKey("BUSH")] = true,
-                        [GetHashKey("TWIGS")] = true
+                        [GetHashKey("BARK")] = true,
+                        [GetHashKey("TWIGS")] = true,
+                        [-1915425863] = true -- Custom tree/trunk hash from the user's map
                     }
+                    
                     if treeMaterials[uMaterialHash] then
-                        -- Zünde die Baumkrone an!
-                        TriggerServerEvent('fireManager:command:submitSpreadCalc', fireIndex, vector3(uEndCoords.x, uEndCoords.y, uEndCoords.z - 0.5))
+                        -- Wir haben einen Baumstamm getroffen!
+                        -- Zünde den Baum an (Die Flamme wird riesig und schluckt den ganzen Baum!)
+                        -- Wir setzen die Flamme an den Baumstamm und geben ihr Scale 4.5 (riesig)
+                        TriggerServerEvent('fireManager:command:submitSpreadCalc', fireIndex, vector3(uEndCoords.x, uEndCoords.y, uEndCoords.z + 3.0), 4.5)
                     end
                 end
             end)
