@@ -1749,7 +1749,7 @@ RegisterNetEvent('bw_mechanicjob:client:removeTire', function(veh, coords, boneN
         end
         
         -- Break off the wheel visually (removes rim + rubber)
-        BreakOffVehicleWheel(veh, wheelIdx, true, true, false, false)
+        BreakOffVehicleWheel(veh, wheelIdx, false, true, true, false)
         
         -- Sync state over Qbox persistence to not immediately restore the wheel
         local props = lib.getVehicleProperties(veh)
