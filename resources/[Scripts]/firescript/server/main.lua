@@ -83,7 +83,7 @@ RegisterNetEvent('fireManager:command:startfire')
 AddEventHandler(
 	'fireManager:command:startfire',
 	function(coords, maxSpread, chance, triggerDispatch, dispatchMessage)
-		if not IsPlayerAceAllowed(source, "command.firescript") then
+		if not IsPlayerAceAllowed(source, "firescript.start") then
 			TriggerClientEvent('ox_lib:notify', source, { description = "Insufficient permissions.", type = 'info' })
 			return
 		end
@@ -119,12 +119,11 @@ AddEventHandler(
 	end
 )
 
-
 RegisterNetEvent('fireManager:command:registerscenario')
 AddEventHandler(
 	'fireManager:command:registerscenario',
 	function(coords)
-		if not IsPlayerAceAllowed(source, "command.firescript") then
+		if not IsPlayerAceAllowed(source, "firescript.manage") then
 			TriggerClientEvent('ox_lib:notify', source, { description = "Insufficient permissions.", type = 'info' })
 			return
 		end
@@ -139,7 +138,7 @@ RegisterNetEvent('fireManager:command:addflame')
 AddEventHandler(
 	'fireManager:command:addflame',
 	function(scenarioID, coords, spread, chance)
-		if not IsPlayerAceAllowed(source, "command.firescript") then
+		if not IsPlayerAceAllowed(source, "firescript.manage") then
 			TriggerClientEvent('ox_lib:notify', source, { description = "Insufficient permissions.", type = 'info' })
 			return
 		end
@@ -164,11 +163,11 @@ AddEventHandler(
 )
 
 lib.addCommand('stopfire', {
-    help = 'Stops the fire',
+    help = 'stopfire',
     restricted = 'command.firescript',
-}, function(source, args, rawCommand)
+}, function(source, source, args, rawCommand)
 
-		if not IsPlayerAceAllowed(source, "command.firescript") then
+		if not IsPlayerAceAllowed(source, "firescript.stop") then
 			TriggerClientEvent('ox_lib:notify', source, { description = "Insufficient permissions.", type = 'info' })
 			return
 		end
@@ -181,16 +180,17 @@ lib.addCommand('stopfire', {
 
 		if Fire:remove(fireIndex) then
 			TriggerClientEvent('ox_lib:notify', source, { description = "Stopping fire #" .. fireIndex, type = 'info' })
+			TriggerClientEvent('ox_lib:notify', source, { description = , type = 'info' })
 		end
 	
 end)
 
 lib.addCommand('stopallfires', {
-    help = 'Stops all fires',
+    help = 'stopallfires',
     restricted = 'command.firescript',
-}, function(source, args, rawCommand)
+}, function(source, source, args, rawCommand)
 
-		if not IsPlayerAceAllowed(source, "command.firescript") then
+		if not IsPlayerAceAllowed(source, "firescript.stop") then
 			TriggerClientEvent('ox_lib:notify', source, { description = "Insufficient permissions.", type = 'info' })
 			return
 		end
@@ -198,15 +198,16 @@ lib.addCommand('stopallfires', {
 		Fire:removeAll()
 
 		TriggerClientEvent('ox_lib:notify', source, { description = "Stopping fires", type = 'info' })
+		TriggerClientEvent('ox_lib:notify', source, { description = , type = 'info' })
 	
 end)
 
 lib.addCommand('removeflame', {
-    help = 'Removes a flame',
+    help = 'removeflame',
     restricted = 'command.firescript',
-}, function(source, args, rawCommand)
+}, function(source, source, args, rawCommand)
 
-		if not IsPlayerAceAllowed(source, "command.firescript") then
+		if not IsPlayerAceAllowed(source, "firescript.manage") then
 			TriggerClientEvent('ox_lib:notify', source, { description = "Insufficient permissions.", type = 'info' })
 			return
 		end
@@ -230,11 +231,11 @@ lib.addCommand('removeflame', {
 end)
 
 lib.addCommand('removescenario', {
-    help = 'Removes a scenario',
+    help = 'removescenario',
     restricted = 'command.firescript',
-}, function(source, args, rawCommand)
+}, function(source, source, args, rawCommand)
 
-		if not IsPlayerAceAllowed(source, "command.firescript") then
+		if not IsPlayerAceAllowed(source, "firescript.manage") then
 			TriggerClientEvent('ox_lib:notify', source, { description = "Insufficient permissions.", type = 'info' })
 			return
 		end
@@ -255,11 +256,11 @@ lib.addCommand('removescenario', {
 end)
 
 lib.addCommand('startscenario', {
-    help = 'Starts a scenario',
+    help = 'startscenario',
     restricted = 'command.firescript',
-}, function(source, args, rawCommand)
+}, function(source, source, args, rawCommand)
 
-		if not IsPlayerAceAllowed(source, "command.firescript") then
+		if not IsPlayerAceAllowed(source, "firescript.start") then
 			TriggerClientEvent('ox_lib:notify', source, { description = "Insufficient permissions.", type = 'info' })
 			return
 		end
@@ -283,11 +284,11 @@ lib.addCommand('startscenario', {
 end)
 
 lib.addCommand('stopscenario', {
-    help = 'Stops a scenario',
+    help = 'stopscenario',
     restricted = 'command.firescript',
-}, function(source, args, rawCommand)
+}, function(source, source, args, rawCommand)
 
-		if not IsPlayerAceAllowed(source, "command.firescript") then
+		if not IsPlayerAceAllowed(source, "firescript.stop") then
 			TriggerClientEvent('ox_lib:notify', source, { description = "Insufficient permissions.", type = 'info' })
 			return
 		end
@@ -306,15 +307,66 @@ lib.addCommand('stopscenario', {
 		end
 
 		TriggerClientEvent('ox_lib:notify', source, { description = "Stopping scenario #" .. scenarioID, type = 'info' })
+
+		TriggerClientEvent('ox_lib:notify', source, { description = , type = 'info' })
 	
 end)
 
+lib.addCommand('firewl', {
+    help = 'firewl',
+    restricted = 'command.firescript',
+}, function(source, source, args, rawCommand)
 
+		local action = args[1]
+		local serverId = tonumber(args[2])
+
+		if not (action and serverId) or serverId < 1 then
+			return
+		end
+
+		local identifier = GetPlayerIdentifier(serverId, 0)
+
+		if not identifier then
+			TriggerClientEvent('ox_lib:notify', source, { description = "Player not online.", type = 'info' })
+			return
+		end
+
+		if action == "add" then
+			
+			TriggerClientEvent('ox_lib:notify', source, { description = ("Added %s to the whitelist.", type = 'info' }):format(GetPlayerName(serverId)))
+		elseif action == "remove" then
+			
+			TriggerClientEvent('ox_lib:notify', source, { description = ("Removed %s from the whitelist.", type = 'info' }):format(GetPlayerName(serverId)))
+		else
+			TriggerClientEvent('ox_lib:notify', source, { description = "Invalid action.", type = 'info' })
+		end
+	
+end)
+
+lib.addCommand('firewlreload', {
+    help = 'firewlreload',
+    restricted = 'command.firescript',
+}, function(source, source, args, rawCommand)
+
+		
+		TriggerClientEvent('ox_lib:notify', source, { description = "Reloaded whitelist from config.", type = 'info' })
+	
+end)
+
+lib.addCommand('firewlsave', {
+    help = 'firewlsave',
+    restricted = 'command.firescript',
+}, function(source, source, args, rawCommand)
+
+		
+		TriggerClientEvent('ox_lib:notify', source, { description = "Saved whitelist.", type = 'info' })
+	
+end)
 
 lib.addCommand('firedispatch', {
     help = 'firedispatch',
     restricted = 'command.firescript',
-}, function(source, args, rawCommand)
+}, function(source, source, args, rawCommand)
 
 		local action = args[1]
 		local serverId = tonumber(args[2])
@@ -334,7 +386,7 @@ lib.addCommand('firedispatch', {
 
 			Fire.scenario[serverId].message = next(args) and table.concat(args, " ") or nil
 			Fire:saveScenarios()
-			TriggerClientEvent('ox_lib:notify', source, { description = string.format("Changed scenario's (#%s) dispatch message.", serverId), type = 'info' })
+			TriggerClientEvent('ox_lib:notify', source, { description = ("Changed scenario's (#%s, type = 'info' }) dispatch message."):format(serverId))
 		else
 			local identifier = GetPlayerIdentifier(serverId, 0)
 
@@ -345,10 +397,10 @@ lib.addCommand('firedispatch', {
 
 			if action == "add" then
 				Dispatch:subscribe(serverId, (not args[3] or args[3] ~= "false"))
-				TriggerClientEvent('ox_lib:notify', source, { description = string.format("Subscribed %s to dispatch.", GetPlayerName(serverId)), type = 'info' })
+				TriggerClientEvent('ox_lib:notify', source, { description = ("Subscribed %s to dispatch.", type = 'info' }):format(GetPlayerName(serverId)))
 			elseif action == "remove" then
 				Dispatch:unsubscribe(serverId, identifier)
-				TriggerClientEvent('ox_lib:notify', source, { description = string.format("Unsubscribed %s from the dispatch.", GetPlayerName(serverId)), type = 'info' })
+				TriggerClientEvent('ox_lib:notify', source, { description = ("Unsubscribed %s from the dispatch.", type = 'info' }):format(GetPlayerName(serverId)))
 			else
 				TriggerClientEvent('ox_lib:notify', source, { description = "Invalid action.", type = 'info' })
 			end
@@ -359,9 +411,9 @@ end)
 lib.addCommand('randomfires', {
     help = 'randomfires',
     restricted = 'command.firescript',
-}, function(source, args, rawCommand)
+}, function(source, source, args, rawCommand)
 
-		if not IsPlayerAceAllowed(source, "command.firescript") then
+		if not IsPlayerAceAllowed(source, "firescript.manage") then
 			TriggerClientEvent('ox_lib:notify', source, { description = "Insufficient permissions.", type = 'info' })
 			return
 		end
@@ -376,18 +428,18 @@ lib.addCommand('randomfires', {
 
 		if action == "add" then
 			if not scenarioID then
-				TriggerClientEvent('ox_lib:notify', source, { description = "Invalid argument (2).", type = 'info' })
+				TriggerClientEvent('ox_lib:notify', source, { description = "Invalid argument (2, type = 'info' }).")
 				return
 			end
 			Fire:setRandom(scenarioID, true)
-			TriggerClientEvent('ox_lib:notify', source, { description = string.format("Set scenario #%s to start randomly.", scenarioID), type = 'info' })
+			TriggerClientEvent('ox_lib:notify', source, { description = ("Set scenario #%s to start randomly.", type = 'info' }):format(scenarioID))
 		elseif action == "remove" then
 			if not scenarioID then
-				TriggerClientEvent('ox_lib:notify', source, { description = "Invalid argument (2).", type = 'info' })
+				TriggerClientEvent('ox_lib:notify', source, { description = "Invalid argument (2, type = 'info' }).")
 				return
 			end
 			Fire:setRandom(scenarioID, false)
-			TriggerClientEvent('ox_lib:notify', source, { description = string.format("Set scenario #%s not to start randomly.", scenarioID), type = 'info' })
+			TriggerClientEvent('ox_lib:notify', source, { description = ("Set scenario #%s not to start randomly.", type = 'info' }):format(scenarioID))
 		elseif action == "disable" then
 			Fire:stopSpawner()
 			TriggerClientEvent('ox_lib:notify', source, { description = "Disabled random fire spawn.", type = 'info' })
@@ -400,11 +452,10 @@ lib.addCommand('randomfires', {
 	
 end)
 
-lib.addCommand('setscenariodifficulty', {
-    help = 'setscenariodifficulty',
-    restricted = 'command.firescript',
-}, function(source, args, rawCommand)
-		if not IsPlayerAceAllowed(source, "command.firescript") then
+RegisterCommand(
+	'setscenariodifficulty',
+	function(source, args, rawCommand)
+		if not IsPlayerAceAllowed(source, "firescript.manage") then
 			TriggerClientEvent('ox_lib:notify', source, { description = "Insufficient permissions.", type = 'info' })
 			return
 		end
@@ -417,10 +468,11 @@ lib.addCommand('setscenariodifficulty', {
 			return
 		end
 
-		local message = Fire:setScenarioDifficulty(scenarioID, difficulty) and string.format("Scenario #%s set to difficulty %s", scenarioID, difficulty) or string.format("Scenario #%s doesn't exist", scenarioID)
+		local message = Fire:setScenarioDifficulty(scenarioID, difficulty) and ("Scenario #%s set to difficulty %s"):format(scenarioID, difficulty) or ("Scenario #%s doesn't exist"):format(scenarioID)
 
 		TriggerClientEvent('ox_lib:notify', source, { description = message, type = 'info' })
-end)
+	end
+)
 
 --================================--
 --           FIRE SYNC            --

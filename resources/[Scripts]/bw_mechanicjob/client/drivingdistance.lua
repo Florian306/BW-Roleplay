@@ -41,9 +41,10 @@ local function damageParts(multiplierRange, plate)
         local wearRate = sharedConfig.partWearRates and sharedConfig.partWearRates[partName] or 1.0
         randmultiplier = randmultiplier * wearRate
         
+        local currentVal = currentData[partName] or 100.0
         local newDamage = 0
-        if currentData[partName] - randmultiplier >= 0 then
-            newDamage = currentData[partName] - randmultiplier
+        if currentVal - randmultiplier >= 0 then
+            newDamage = currentVal - randmultiplier
         end
         TriggerServerEvent('qb-vehicletuning:server:SetPartLevel', plate, partName, newDamage)
         

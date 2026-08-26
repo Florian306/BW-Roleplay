@@ -1086,8 +1086,25 @@ RegisterNetEvent('bw_mechanicjob:client:useOilAbsorbent', function(slot)
         exports.scully_emotemenu:cancelEmote()
         TriggerServerEvent('bw_mechanicjob:server:consumeSpecificItem', 'oil_absorbent', slot)
         
-        -- Remove decals in a 3.0m radius
+        -- Remove decals in a 3.0m radius just in case
         RemoveDecalsInRange(coords.x, coords.y, coords.z, 3.0)
+        
+        -- Stop any looped oil PTFX nearby
+        if OilPuddles then
+            for i = #OilPuddles, 1, -1 do
+                local puddle = OilPuddles[i]
+                if #(coords - puddle.coords) < 5.0 then
+                    StopParticleFxLooped(puddle.handle, false)
+                    table.remove(OilPuddles, i)
+                end
+            end
+        end
+        
+        -- Delete any oil slick props nearby (fallback)
+        local prop = GetClosestObjectOfType(coords.x, coords.y, coords.z, 5.0, joaat('p_oil_slick_01'), false, false, false)
+        if prop ~= 0 then
+            DeleteEntity(prop)
+        end
         
         TriggerServerEvent('bw_mechanicjob:server:giveItem', 'oil_waste', 1)
         exports.qbx_core:Notify("Fleck entfernt. Altöl eingesammelt.", 'success')
@@ -1146,8 +1163,28 @@ CreateThread(function()
                         local foundGround, groundZ = GetGroundZFor_3dCoord(engineCoords.x, engineCoords.y, engineCoords.z, false)
                         if not foundGround then groundZ = engineCoords.z - 0.9 end
                         
-                        -- AddOilDecal(x, y, z, groundLvl, width, transparency)
-                        AddOilDecal(engineCoords.x, engineCoords.y, engineCoords.z, groundZ, 1.5, 1.0)
+                        -- Use a looped particle effect for a realistic oil puddle
+                        RequestNamedPtfxAsset('core')
+                        local timeout = 0
+                        while not HasNamedPtfxAssetLoaded('core') do
+                            Wait(1)
+                            timeout = timeout + 1
+                            if timeout > 500 then break end
+                        end
+                        UseParticleFxAsset('core')
+                        
+                        local ptfxHandle = StartParticleFxLoopedAtCoord(
+                            'ent_sht_oil',
+                            engineCoords.x, engineCoords.y, groundZ,
+                            0.0, 0.0, 0.0,
+                            1.5, false, false, false, false
+                        )
+                        
+                        -- Store the handle in the global oil puddles table so we can clean it up
+                        if not OilPuddles then OilPuddles = {} end
+                        table.insert(OilPuddles, { handle = ptfxHandle, coords = engineCoords })
+                        
+                        print('[OilSystem] Spawned oil puddle PTFX handle:', ptfxHandle, 'at', engineCoords.x, engineCoords.y, groundZ)
                         
                         exports.qbx_core:Notify("Du hast das Altöl auf den Boden laufen lassen! Umweltsünder!", 'error')
                     else
