@@ -139,8 +139,8 @@ local function trackDistance()
                     wear = wear + (steering / 15.0) * (speed / 50.0) * 1.5
                 end
                 
-                local validIndices = {0, 1, 2, 3, 4, 5, 6, 7}
-                for _, i in ipairs(validIndices) do
+                local numWheels = GetVehicleNumberOfWheels(veh)
+                for i = 0, numWheels - 1 do
                     local currentHealth = GetVehicleWheelHealth(veh, i)
                     if currentHealth > 0.0 and currentHealth <= 1000.0 then
                         -- Check if the wheel actually exists by checking if it has a wheel bone or if health is valid
@@ -151,6 +151,7 @@ local function trackDistance()
                         
                         -- Force tire burst if health reaches 0
                         if newHealth <= 0.0 and not IsVehicleTyreBurst(veh, i, false) then
+                            print("[BW-MechanicJob] Popping tire index " .. tostring(i) .. " because health dropped to " .. tostring(newHealth) .. " (Wear: " .. tostring(wear) .. ")")
                             SetVehicleTyreBurst(veh, i, true, 1000.0)
                         end
                     end
