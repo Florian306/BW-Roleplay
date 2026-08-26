@@ -1118,8 +1118,9 @@ CreateThread(function()
                         local engineCoords = GetWorldPositionOfEntityBone(veh, boneIndex)
                         if engineCoords == vector3(0,0,0) then engineCoords = coords end
                         
-                        local prop = CreateObject(joaat('p_oil_slick_01'), engineCoords.x, engineCoords.y, engineCoords.z - 0.9, true, true, true)
-                        PlaceObjectOnGroundProperly(prop)
+                        -- Use native GTA V oil decal instead of a prop
+                        AddOilDecal(engineCoords.x, engineCoords.y, engineCoords.z - 0.5, 0.0, 0.0, -1.0, 1.0)
+                        
                         exports.qbx_core:Notify("Du hast das Altöl auf den Boden laufen lassen! Umweltsünder!", 'error')
                     else
                         exports.qbx_core:Notify("Altöl sicher in der Wanne aufgefangen.", 'success')
