@@ -283,6 +283,15 @@ return {
         }
     },
 
+    ['old_car_tire'] = {
+        label = 'Altreifen',
+        weight = 5000,
+        stack = true,
+        close = true,
+        description = 'Ein abmontierter, gebrauchter Reifen',
+        image = 'old_car_tire.png'
+    },
+
     ['powerbank'] = {
         label = 'Powerbank',
         weight = 300,
