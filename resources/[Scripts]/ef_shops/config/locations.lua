@@ -273,7 +273,7 @@ return {
 		},
 		jobs = { mechanic = 0 },
 		coords = {
-			vector4(-319.19, -133.90, 38.00, 180.0)
+			vector4(1143.53, -780.28, 56.6, 182.48)
 		},
 		shopItems = "mechanic",
 		blip = {
