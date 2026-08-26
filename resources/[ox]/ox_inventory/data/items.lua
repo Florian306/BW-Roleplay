@@ -3440,7 +3440,7 @@ return {
         weight = 800,
         description = 'Gefiltertes Altöl. Reicht zum Füllen, aber die Qualität ist bescheiden (max. 65%).',
         client = {
-            export = 'bw_mechanicjob.useRecycledMotorOil'
+            image = 'motor_oil_recycled.png',
         }
     },
     ['oil_pan'] = {

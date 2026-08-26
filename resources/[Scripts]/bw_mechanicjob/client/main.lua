@@ -1037,7 +1037,8 @@ RegisterNetEvent('bw_mechanicjob:client:useMotorOil', function(slot, isRecycled)
         disable = { move = true, car = true, combat = true, mouse = false }
     }) then
         exports.scully_emotemenu:cancelEmote()
-        TriggerServerEvent('bw_mechanicjob:server:consumeSpecificItem', 'motor_oil', slot)
+        local itemName = isRecycled and 'motor_oil_recycled' or 'motor_oil'
+        TriggerServerEvent('bw_mechanicjob:server:consumeSpecificItem', itemName, slot)
         
         local plate = qbx.getVehiclePlate(veh)
         local currentOil = 100.0
@@ -1053,16 +1054,13 @@ RegisterNetEvent('bw_mechanicjob:client:useMotorOil', function(slot, isRecycled)
         if newOil > 100.0 then newOil = 100.0 end
         
         -- Weighted average for quality
-        -- Formula: (oldVolume * oldQuality + 20 * 100) / newVolume
-        local addedQuality = 20.0 * 100.0
+        -- Formula: (oldVolume * oldQuality + 20 * fillQuality) / newVolume
+        local fillQuality = isRecycled and 65.0 or 100.0
+        local addedQuality = 20.0 * fillQuality
         local oldQualityTotal = currentOil * currentQuality
         local newQuality = (oldQualityTotal + addedQuality) / newOil
         
         if newQuality > 100.0 then newQuality = 100.0 end
-        
-        if isRecycled and newQuality > 65.0 then
-            newQuality = 65.0
-        end
         
         TriggerServerEvent('qb-vehicletuning:server:SetPartLevel', plate, 'oil', newOil)
         TriggerServerEvent('qb-vehicletuning:server:SetPartLevel', plate, 'oilQuality', newQuality)
