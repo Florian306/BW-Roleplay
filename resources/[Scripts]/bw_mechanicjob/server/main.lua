@@ -195,6 +195,10 @@ RegisterNetEvent('bw_mechanicjob:server:updateVehicleProperties', function(netId
     end
 end)
 
+RegisterNetEvent('bw_mechanicjob:server:syncWheelHealth', function(netId, wheelIndex, health)
+    TriggerClientEvent('bw_mechanicjob:client:syncWheelHealth', -1, netId, wheelIndex, health)
+end)
+
 RegisterNetEvent('vehiclemod:server:setupVehicleStatus', function(plate, engineHealth, bodyHealth)
     if not plate or type(plate) ~= 'string' then return end
     engineHealth = engineHealth or 1000.0

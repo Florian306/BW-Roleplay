@@ -1514,8 +1514,13 @@ RegisterNetEvent('bw_mechanicjob:client:useTireItem', function(targetVeh)
             end
         end
         
-        SetVehicleTyreFixed(veh, closestWheel)
-        SetVehicleWheelHealth(veh, closestWheel, 1000.0)
+        local netId = NetworkGetEntityIsNetworked(veh) and NetworkGetNetworkIdFromEntity(veh) or nil
+        if netId then
+            TriggerServerEvent('bw_mechanicjob:server:syncWheelHealth', netId, closestWheel, 1000.0)
+        else
+            SetVehicleTyreFixed(veh, closestWheel)
+            SetVehicleWheelHealth(veh, closestWheel, 1000.0)
+        end
         
         -- Fix Qbox/Ox_lib state sync so it doesn't pop again
         local props = lib.getVehicleProperties(veh)
@@ -1534,7 +1539,18 @@ RegisterNetEvent('bw_mechanicjob:client:useTireItem', function(targetVeh)
         end
         
         exports.qbx_core:Notify("Reifen erfolgreich gewechselt!", "success")
+        TriggerEvent('bw_mechanicjob:client:openTablet')
     else
         exports.scully_emotemenu:cancelEmote()
+    end
+end)
+
+RegisterNetEvent('bw_mechanicjob:client:syncWheelHealth', function(netId, wheelIndex, health)
+    if NetworkDoesNetworkIdExist(netId) then
+        local veh = NetworkGetEntityFromNetworkId(netId)
+        if veh and veh ~= 0 then
+            SetVehicleTyreFixed(veh, wheelIndex)
+            SetVehicleWheelHealth(veh, wheelIndex, health + 0.0)
+        end
     end
 end)
