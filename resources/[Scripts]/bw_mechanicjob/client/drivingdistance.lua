@@ -124,34 +124,59 @@ local function trackDistance()
                 local steering = math.abs(GetVehicleSteeringAngle(veh))
                 
                 -- Base wear per 2 seconds (0.1 = ~5.5 hours to fully wear a tire at normal speed)
-                local wear = 0.1
+                local isBurnout = IsVehicleInBurnout(veh)
+                local steeringWear = 0.0
+                local burnoutWear = 0.0
+                local speedWear = 0.0
                 
                 if isBurnout then
-                    wear = wear + 10.0
+                    burnoutWear = 10.0
                 end
                 
                 if speed > 120.0 then
-                    wear = wear + (speed - 120.0) * 0.01
+                    speedWear = (speed - 120.0) * 0.01
                 end
                 
                 -- Drifting/Cornering wear
                 if steering > 15.0 and speed > 50.0 then
-                    wear = wear + (steering / 15.0) * (speed / 50.0) * 1.5
+                    steeringWear = (steering / 15.0) * (speed / 50.0) * 1.5
                 end
                 
                 local numWheels = GetVehicleNumberOfWheels(veh)
                 for i = 0, numWheels - 1 do
                     local currentHealth = GetVehicleWheelHealth(veh, i)
                     if currentHealth > 0.0 and currentHealth <= 1000.0 then
-                        -- Check if the wheel actually exists by checking if it has a wheel bone or if health is valid
-                        -- Actually, a non-existent wheel usually returns 0.0 or 1000.0. We just apply wear safely.
-                        local newHealth = currentHealth - wear
+                        local wheelWear = 0.1 -- Base wear
+                        
+                        -- Add slight random variance (0 to 20%)
+                        local variance = 1.0 + (math.random() * 0.2)
+                        
+                        wheelWear = wheelWear + speedWear
+                        
+                        -- Front tires (0 and 1) wear out more from steering/drifting
+                        if i == 0 or i == 1 then
+                            wheelWear = wheelWear + (steeringWear * 1.5)
+                        else
+                            wheelWear = wheelWear + (steeringWear * 0.5)
+                        end
+                        
+                        -- Rear tires (2, 3, etc.) wear out massively from burnouts
+                        if i >= 2 then
+                            wheelWear = wheelWear + (burnoutWear * 1.0)
+                        else
+                            wheelWear = wheelWear + (burnoutWear * 0.1)
+                        end
+                        
+                        -- Apply variance
+                        wheelWear = wheelWear * variance
+                        
+                        local newHealth = currentHealth - wheelWear
                         if newHealth < 0.0 then newHealth = 0.0 end
                         SetVehicleWheelHealth(veh, i, newHealth)
                         
                         -- Force tire burst if health reaches 0
                         if newHealth <= 0.0 and not IsVehicleTyreBurst(veh, i, false) then
-                            print("[BW-MechanicJob] Popping tire index " .. tostring(i) .. " because health dropped to " .. tostring(newHealth) .. " (Wear: " .. tostring(wear) .. ")")
+                            print("[BW-MechanicJob] Popping tire index " .. tostring(i) .. " because health dropped to " .. tostring(newHealth) .. " (Wear: " .. tostring(wheelWear) .. ")")
                             SetVehicleTyreBurst(veh, i, true, 1000.0)
                         end
                     end
