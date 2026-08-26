@@ -1086,14 +1086,8 @@ RegisterNetEvent('bw_mechanicjob:client:useOilAbsorbent', function(slot)
         exports.scully_emotemenu:cancelEmote()
         TriggerServerEvent('bw_mechanicjob:server:consumeSpecificItem', 'oil_absorbent', slot)
         
-        -- Remove decals in a 3.0m radius just in case
+        -- Remove decals in a 3.0m radius
         RemoveDecalsInRange(coords.x, coords.y, coords.z, 3.0)
-        
-        -- Delete the oil slick prop if it exists
-        local prop = GetClosestObjectOfType(coords.x, coords.y, coords.z, 5.0, joaat('p_oil_slick_01'), false, false, false)
-        if prop ~= 0 then
-            DeleteEntity(prop)
-        end
         
         TriggerServerEvent('bw_mechanicjob:server:giveItem', 'oil_waste', 1)
         exports.qbx_core:Notify("Fleck entfernt. Altöl eingesammelt.", 'success')
@@ -1148,8 +1142,12 @@ CreateThread(function()
                         local engineCoords = GetWorldPositionOfEntityBone(veh, boneIndex)
                         if engineCoords == vector3(0,0,0) then engineCoords = coords end
                         
-                        -- Use AddDecal (4410 = oil splatter)
-                        AddDecal(4410, engineCoords.x, engineCoords.y, engineCoords.z - 0.5, 0.0, 0.0, -1.0, 0.0, 1.0, 0.0, 1.5, 1.5, 1.0, 1.0, 1.0, 1.0, 0.0, false, false, false)
+                        -- Get ground Z properly
+                        local foundGround, groundZ = GetGroundZFor_3dCoord(engineCoords.x, engineCoords.y, engineCoords.z, false)
+                        if not foundGround then groundZ = engineCoords.z - 0.9 end
+                        
+                        -- AddOilDecal(x, y, z, groundLvl, width, transparency)
+                        AddOilDecal(engineCoords.x, engineCoords.y, engineCoords.z, groundZ, 1.5, 1.0)
                         
                         exports.qbx_core:Notify("Du hast das Altöl auf den Boden laufen lassen! Umweltsünder!", 'error')
                     else
@@ -1160,33 +1158,15 @@ CreateThread(function()
                     local plate = qbx.getVehiclePlate(veh)
                     TriggerServerEvent('qb-vehicletuning:server:SetPartLevel', plate, 'oil', 0.0)
                     TriggerServerEvent('qb-vehicletuning:server:SetPartLevel', plate, 'oilQuality', 100.0) -- Next refill will be 100%
+                    
+                    -- Force local update so UI reflects it immediately
+                    if not VehicleStatus[plate] then VehicleStatus[plate] = {} end
+                    VehicleStatus[plate]['oil'] = 0.0
+                    VehicleStatus[plate]['oilQuality'] = 100.0
                 else
                     exports.scully_emotemenu:cancelEmote()
                 end
             end
         }
     })
-end)
-
-RegisterCommand('testoil', function(source, args)
-    local coords = GetEntityCoords(cache.ped)
-    local type = tonumber(args[1]) or 1
-    
-    if type == 1 then
-        -- AddOilDecal native
-        AddOilDecal(coords.x, coords.y, coords.z, 0.0, 0.0, -1.0, 1.0)
-        exports.qbx_core:Notify("Type 1: AddOilDecal spawned")
-    elseif type == 2 then
-        -- AddDecal 4410 (Oil splatter)
-        AddDecal(4410, coords.x, coords.y, coords.z, 0.0, 0.0, -1.0, 0.0, 1.0, 0.0, 2.0, 2.0, 1.0, 1.0, 1.0, 1.0, 0.0, false, false, false)
-        exports.qbx_core:Notify("Type 2: AddDecal 4410 (Oil Splatter) spawned")
-    elseif type == 3 then
-        -- AddDecal 1040 (Blood but tinted black)
-        AddDecal(1040, coords.x, coords.y, coords.z, 0.0, 0.0, -1.0, 0.0, 1.0, 0.0, 2.0, 2.0, 0.0, 0.0, 0.0, 1.0, 0.0, false, false, false)
-        exports.qbx_core:Notify("Type 3: AddDecal 1040 (Black Blood) spawned")
-    elseif type == 4 then
-        -- AddDecal 1010 (Blood puddle tinted black)
-        AddDecal(1010, coords.x, coords.y, coords.z, 0.0, 0.0, -1.0, 0.0, 1.0, 0.0, 2.0, 2.0, 0.05, 0.05, 0.05, 1.0, 0.0, false, false, false)
-        exports.qbx_core:Notify("Type 4: AddDecal 1010 (Black Blood Puddle) spawned")
-    end
 end)
