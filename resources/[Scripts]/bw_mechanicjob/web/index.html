@@ -311,6 +311,31 @@
         </div>
     </div>
     
+    <!-- Dipstick UI -->
+    <div class="dipstick-wrapper" id="dipstickUI" style="display: none;">
+        <div class="dipstick-container">
+            <div class="dipstick-handle"></div>
+            <div class="dipstick-blade">
+                <div class="dipstick-fill" id="dipstickFill"></div>
+                <div class="dipstick-markers">
+                    <div class="marker marker-max">MAX (5.0L)</div>
+                    <div class="marker marker-min">MIN (1.0L)</div>
+                </div>
+            </div>
+            <div class="dipstick-info">
+                <h3>Ölstand</h3>
+                <p id="dipstickValue">-- L / 5.0 L</p>
+                
+                <h3 style="margin-top: 15px;">Öltemperatur</h3>
+                <p id="dipstickTemp" style="color: #cbd5e1; font-weight: 500;">-- °C</p>
+                
+                <h3 style="margin-top: 15px;">Ölqualität</h3>
+                <p id="dipstickQuality" style="color: #cbd5e1; font-weight: 500;">-- %</p>
+            </div>
+        </div>
+        <button class="close-doc-btn" id="closeDipstickBtn" style="margin-top: 20px;">Schließen</button>
+    </div>
+    
     <script src="script.js"></script>
 </body>
 </html>

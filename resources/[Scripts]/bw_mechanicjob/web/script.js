@@ -157,6 +157,17 @@ window.addEventListener('message', (event) => {
             const bgClass = btnElement.getAttribute('data-bg');
             const pName = btnElement.getAttribute('data-name');
             
+            if (pName === 'oil') {
+                window.diagnosedParts[index] = true; // mark as diagnosed for next time
+                document.getElementById('app').style.display = 'none';
+                fetch(`https://${GetParentResourceName()}/triggerOilDipstick`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json; charset=UTF-8' },
+                    body: JSON.stringify({})
+                });
+                return;
+            }
+            
             btnElement.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Prüfe...';
             btnElement.disabled = true;
             btnElement.style.opacity = '0.7';
@@ -567,6 +578,45 @@ window.addEventListener('message', (event) => {
         
         document.getElementById('iconLights').className = data.metadata.lights ? 'far fa-check-square' : 'far fa-square';
         document.getElementById('iconEmissions').className = data.metadata.emissions ? 'far fa-check-square' : 'far fa-square';
+    } else if (data.action === 'openOilDipstick') {
+        document.getElementById('app').style.display = 'none';
+        document.getElementById('tuevDocUI').style.display = 'none';
+        
+        const dipUI = document.getElementById('dipstickUI');
+        dipUI.style.display = 'flex';
+        
+        // Reset fill height first
+        const fill = document.getElementById('dipstickFill');
+        fill.style.height = '0%';
+        
+        const percent = Math.min(Math.max(data.percent, 0), 100);
+        const liters = data.liters.toFixed(1);
+        
+        document.getElementById('dipstickValue').innerText = `${liters} L / 5.0 L`;
+        
+        let temp = data.temperature ? data.temperature.toFixed(1) : "20.0";
+        const tempEl = document.getElementById('dipstickTemp');
+        tempEl.innerText = `${temp} °C`;
+        
+        // Color temperature text based on heat
+        if (temp > 130) tempEl.style.color = '#ef4444'; // Red
+        else if (temp > 115) tempEl.style.color = '#f59e0b'; // Orange
+        else if (temp > 70) tempEl.style.color = '#10b981'; // Green
+        else tempEl.style.color = '#cbd5e1'; // Blue/Grayish
+        
+        const quality = data.quality || 100.0;
+        document.getElementById('dipstickQuality').innerText = `${quality.toFixed(1)} %`;
+        
+        // Color based on quality, NOT level!
+        if (quality > 80) fill.style.background = 'linear-gradient(to top, #f59e0b, #fbbf24)'; // Golden/Amber (Fresh)
+        else if (quality > 40) fill.style.background = 'linear-gradient(to top, #78350f, #92400e)'; // Brown (Used)
+        else if (quality > 15) fill.style.background = 'linear-gradient(to top, #292524, #44403c)'; // Dark Brown (Dirty)
+        else fill.style.background = 'linear-gradient(to top, #000000, #0a0a0a)'; // Pitch Black (Dead)
+        
+        // Animate fill
+        setTimeout(() => {
+            fill.style.height = `${percent}%`;
+        }, 100);
     }
 });
 
@@ -604,8 +654,23 @@ document.onkeyup = function (data) {
         if (document.getElementById('tuevDocUI').style.display === 'flex') {
             document.getElementById('closeTuevDocBtn').click();
         }
+        if (document.getElementById('dipstickUI').style.display === 'flex') {
+            document.getElementById('closeDipstickBtn').click();
+        }
     }
 };
+
+// Close Dipstick
+document.getElementById('closeDipstickBtn').addEventListener('click', () => {
+    document.getElementById('dipstickUI').style.display = 'none';
+    fetch(`https://${GetParentResourceName()}/closeTablet`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json; charset=UTF-8',
+        },
+        body: JSON.stringify({})
+    });
+});
 
 // Billing Tab Live Preview
 document.addEventListener('DOMContentLoaded', () => {

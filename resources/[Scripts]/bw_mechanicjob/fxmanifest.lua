@@ -18,6 +18,7 @@ shared_scripts {
 client_scripts {
     '@qbx_core/modules/playerdata.lua',
     'client/damage-effects.lua',
+    'client/drivingdistance.lua',
     'client/main.lua',
 }
 

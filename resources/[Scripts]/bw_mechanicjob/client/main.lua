@@ -533,6 +533,24 @@ RegisterNetEvent('bw_mechanicjob:client:usePartItem', function(part, condition, 
         return exports.qbx_core:Notify("Fahrzeug ist zu weit entfernt!", 'error')
     end
 
+    local hoodParts = {
+        ['engine'] = true,
+        ['radiator'] = true,
+        ['alternator'] = true,
+        ['battery'] = true,
+        ['sparkplugs'] = true,
+        ['electronics'] = true,
+        ['fuelpump'] = true,
+        ['turbo'] = true,
+        ['drivebelt'] = true,
+        ['airfilter'] = true,
+        ['waterpump'] = true,
+    }
+
+    if hoodParts[part] and GetVehicleDoorAngleRatio(veh, 4) == 0.0 then
+        return exports.qbx_core:Notify("Die Motorhaube muss geöffnet sein!", 'error')
+    end
+
     exports.scully_emotemenu:playEmoteByCommand('mechanic')
     
     -- Minigame (Skillcheck)
@@ -819,7 +837,8 @@ RegisterNetEvent('bw_mechanicjob:client:useOBDScannerEvent', function()
             car_drivebelt = { label = 'Keilriemen', icon = 'fas fa-bacon' },
             car_airfilter = { label = 'Luftfilter', icon = 'fas fa-filter' },
             car_waterpump = { label = 'Wasserpumpe', icon = 'fas fa-water' },
-            obd_scanner = { label = 'OBD Scanner', icon = 'fas fa-tablet-alt' }
+            obd_scanner = { label = 'OBD Scanner', icon = 'fas fa-tablet-alt' },
+            oil_filter = { label = 'Ölfilter', icon = 'fas fa-filter' }
         }
 
         local shopItems = {}
@@ -854,7 +873,20 @@ RegisterNetEvent('bw_mechanicjob:client:useOBDScannerEvent', function()
                 { name = 'car_brakes', label = 'Bremsen', price = 2500, icon = 'fas fa-circle-notch' },
                 { name = 'motor_oil', label = 'Motoröl', price = 250, icon = 'fas fa-oil-can' },
                 { name = 'oil_filter', label = 'Ölfilter', price = 150, icon = 'fas fa-filter' },
-                { name = 'obd_scanner', label = 'OBD Scanner', price = 5000, icon = 'fas fa-tablet-alt' }
+                { name = 'obd_scanner', label = 'OBD Scanner', price = 5000, icon = 'fas fa-tablet-alt' },
+                { name = 'car_transmission', label = 'Getriebe', price = 6000, icon = 'fas fa-cog' },
+                { name = 'car_suspension', label = 'Federung', price = 4500, icon = 'fas fa-compress-arrows-alt' },
+                { name = 'car_battery', label = 'Autobatterie', price = 1500, icon = 'fas fa-car-battery' },
+                { name = 'car_alternator', label = 'Lichtmaschine', price = 2200, icon = 'fas fa-bolt' },
+                { name = 'car_sparkplugs', label = 'Zündkerzen', price = 800, icon = 'fas fa-plug' },
+                { name = 'car_exhaust', label = 'Auspuff', price = 2500, icon = 'fas fa-wind' },
+                { name = 'car_steering', label = 'Lenkgetriebe', price = 3200, icon = 'fas fa-steering-wheel' },
+                { name = 'car_electronics', label = 'Fahrzeugelektronik', price = 5000, icon = 'fas fa-microchip' },
+                { name = 'car_fuelpump', label = 'Kraftstoffpumpe', price = 1800, icon = 'fas fa-gas-pump' },
+                { name = 'car_turbo', label = 'Turbolader', price = 7500, icon = 'fas fa-tachometer-alt' },
+                { name = 'car_drivebelt', label = 'Keilriemen', price = 900, icon = 'fas fa-bacon' },
+                { name = 'car_airfilter', label = 'Luftfilter', price = 600, icon = 'fas fa-filter' },
+                { name = 'car_waterpump', label = 'Wasserpumpe', price = 2100, icon = 'fas fa-water' }
             }
         end
         
@@ -877,6 +909,8 @@ RegisterNetEvent('bw_mechanicjob:client:useOBDScannerEvent', function()
         })
     end
 end)
+
+local currentDipstickVeh = nil
 
 RegisterNUICallback('closeTablet', function(data, cb)
     SetNuiFocus(false, false)
@@ -925,5 +959,179 @@ RegisterNetEvent('bw_mechanicjob:client:openTuev', function(metadata)
     SendNUIMessage({
         action = 'openTuevDocument',
         metadata = metadata
+    })
+end)
+
+RegisterNUICallback('triggerOilDipstick', function(data, cb)
+    SetNuiFocus(false, false)
+    TriggerEvent('bw_mechanicjob:client:useOilDipstick')
+    cb('ok')
+end)
+
+RegisterNetEvent('bw_mechanicjob:client:useOilDipstick', function(targetVeh)
+    local coords = GetEntityCoords(cache.ped)
+    local veh = targetVeh or lib.getClosestVehicle(coords, 3.0, false)
+    if not veh then
+        return exports.qbx_core:Notify("Kein Fahrzeug in der Nähe!", 'error')
+    end
+    
+    currentDipstickVeh = veh
+    
+    local plate = qbx.getVehiclePlate(veh)
+    local oilPercent = 100.0
+    local oilQuality = 100.0
+    if VehicleStatus and VehicleStatus[plate] then
+        if VehicleStatus[plate].oil then oilPercent = VehicleStatus[plate].oil end
+        if VehicleStatus[plate].oilQuality then oilQuality = VehicleStatus[plate].oilQuality end
+    end
+
+    if GetVehicleDoorAngleRatio(veh, 4) == 0.0 then
+        return exports.qbx_core:Notify("Die Motorhaube muss geöffnet sein!", 'error')
+    end
+    
+    exports.scully_emotemenu:playEmoteByCommand('mechanic4')
+    
+    if lib.progressBar({
+        duration = 4000,
+        label = 'Ölstand prüfen...',
+        canCancel = true,
+        disable = { move = true, car = true, combat = true, mouse = false }
+    }) then
+        exports.scully_emotemenu:cancelEmote()
+        local liters = (oilPercent / 100.0) * 5.0
+        
+        local currentTemp = 20.0
+        if VehicleOilTemps and VehicleOilTemps[plate] then
+            currentTemp = VehicleOilTemps[plate]
+        end
+        
+        SetNuiFocus(true, true)
+        SendNUIMessage({
+            action = 'openOilDipstick',
+            liters = liters,
+            percent = oilPercent,
+            temperature = currentTemp,
+            quality = oilQuality
+        })
+    else
+        exports.scully_emotemenu:cancelEmote()
+    end
+end)
+
+RegisterNetEvent('bw_mechanicjob:client:useMotorOil', function(slot)
+    local coords = GetEntityCoords(cache.ped)
+    local veh = lib.getClosestVehicle(coords, 3.0, false)
+    if not veh then
+        return exports.qbx_core:Notify("Kein Fahrzeug in der Nähe!", 'error')
+    end
+    
+    if GetVehicleDoorAngleRatio(veh, 4) == 0.0 then
+        return exports.qbx_core:Notify("Die Motorhaube muss geöffnet sein!", 'error')
+    end
+    
+    exports.scully_emotemenu:playEmoteByCommand('mechanic')
+    
+    if lib.progressBar({
+        duration = 6000,
+        label = 'Öl nachfüllen (1L)...',
+        canCancel = true,
+        disable = { move = true, car = true, combat = true, mouse = false }
+    }) then
+        exports.scully_emotemenu:cancelEmote()
+        TriggerServerEvent('bw_mechanicjob:server:consumeSpecificItem', 'motor_oil', slot)
+        
+        local plate = qbx.getVehiclePlate(veh)
+        local currentOil = 100.0
+        local currentQuality = 100.0
+        
+        if VehicleStatus and VehicleStatus[plate] then
+            if VehicleStatus[plate].oil then currentOil = VehicleStatus[plate].oil end
+            if VehicleStatus[plate].oilQuality then currentQuality = VehicleStatus[plate].oilQuality end
+        end
+        
+        -- Refill 1L (20%)
+        local newOil = currentOil + 20.0
+        if newOil > 100.0 then newOil = 100.0 end
+        
+        -- Weighted average for quality
+        -- Formula: (oldVolume * oldQuality + 20 * 100) / newVolume
+        local addedQuality = 20.0 * 100.0
+        local oldQualityTotal = currentOil * currentQuality
+        local newQuality = (oldQualityTotal + addedQuality) / newOil
+        
+        if newQuality > 100.0 then newQuality = 100.0 end
+        
+        TriggerServerEvent('qb-vehicletuning:server:SetPartLevel', plate, 'oil', newOil)
+        TriggerServerEvent('qb-vehicletuning:server:SetPartLevel', plate, 'oilQuality', newQuality)
+        exports.qbx_core:Notify("Motoröl nachgefüllt!", 'success')
+        if newOil > 100.0 then
+            exports.qbx_core:Notify("Motor überfüllt! Das könnte Probleme verursachen.", "error")
+        end
+    else
+        exports.scully_emotemenu:cancelEmote()
+    end
+end)
+
+-- Global ox_target for checking oil
+CreateThread(function()
+    exports.ox_target:addGlobalVehicle({
+        {
+            name = 'check_oil_level',
+            icon = 'fas fa-oil-can',
+            label = 'Ölstand prüfen',
+            distance = 2.0,
+            canInteract = function(entity, distance, coords, name, bone)
+                return not IsPedInAnyVehicle(cache.ped, false) and GetVehicleDoorAngleRatio(entity, 4) > 0.0
+            end,
+            onSelect = function(data)
+                TriggerEvent('bw_mechanicjob:client:useOilDipstick', data.entity)
+            end
+        },
+        {
+            name = 'drain_oil',
+            icon = 'fas fa-tint-slash',
+            label = 'Öl ablassen',
+            distance = 2.0,
+            canInteract = function(entity, distance, coords, name, bone)
+                local pd = QBX and QBX.PlayerData or exports.qbx_core:GetPlayerData()
+                return pd and pd.job and pd.job.name == 'mechanic' and not IsPedInAnyVehicle(cache.ped, false) and GetVehicleDoorAngleRatio(entity, 4) > 0.0
+            end,
+            onSelect = function(data)
+                local veh = data.entity
+                local coords = GetEntityCoords(veh)
+                
+                exports.scully_emotemenu:playEmoteByCommand('mechanic')
+                
+                if lib.progressBar({
+                    duration = 8000,
+                    label = 'Öl wird abgelassen...',
+                    canCancel = true,
+                    disable = { move = true, car = true, combat = true, mouse = false }
+                }) then
+                    exports.scully_emotemenu:cancelEmote()
+                    
+                    local hasPan = exports.ox_inventory:Search('count', 'oil_pan') > 0
+                    
+                    if not hasPan then
+                        -- Puddle!
+                        local boneIndex = GetEntityBoneIndexByName(veh, 'engine')
+                        local engineCoords = GetWorldPositionOfEntityBone(veh, boneIndex)
+                        if engineCoords == vector3(0,0,0) then engineCoords = coords end
+                        
+                        local prop = CreateObject(joaat('p_oil_slick_01'), engineCoords.x, engineCoords.y, engineCoords.z - 0.9, true, true, true)
+                        PlaceObjectOnGroundProperly(prop)
+                        exports.qbx_core:Notify("Du hast das Altöl auf den Boden laufen lassen! Umweltsünder!", 'error')
+                    else
+                        exports.qbx_core:Notify("Altöl sicher in der Wanne aufgefangen.", 'success')
+                    end
+                    
+                    local plate = qbx.getVehiclePlate(veh)
+                    TriggerServerEvent('qb-vehicletuning:server:SetPartLevel', plate, 'oil', 0.0)
+                    TriggerServerEvent('qb-vehicletuning:server:SetPartLevel', plate, 'oilQuality', 100.0) -- Next refill will be 100%
+                else
+                    exports.scully_emotemenu:cancelEmote()
+                end
+            end
+        }
     })
 end)

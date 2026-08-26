@@ -1271,3 +1271,114 @@ body {
 .close-doc-btn:hover {
     background: #dc2626;
 }
+
+/* Dipstick UI */
+.dipstick-wrapper {
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(0, 0, 0, 0.8);
+    backdrop-filter: blur(8px);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+}
+
+.dipstick-container {
+    background: linear-gradient(145deg, #1e293b, #0f172a);
+    padding: 30px;
+    border-radius: 20px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.dipstick-handle {
+    width: 60px;
+    height: 40px;
+    background: #eab308;
+    border-radius: 10px 10px 0 0;
+    border: 2px solid #ca8a04;
+    position: relative;
+    z-index: 2;
+}
+
+.dipstick-handle::after {
+    content: '';
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    width: 30px; height: 15px;
+    background: #475569;
+    border-radius: 5px;
+}
+
+.dipstick-blade {
+    width: 20px;
+    height: 300px;
+    background: #cbd5e1;
+    border-radius: 0 0 10px 10px;
+    position: relative;
+    overflow: hidden;
+    box-shadow: inset 0 0 10px rgba(0,0,0,0.5);
+}
+
+.dipstick-fill {
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 0%;
+    background: linear-gradient(to top, #451a03, #78350f);
+    transition: height 1.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.dipstick-markers {
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    pointer-events: none;
+}
+
+.marker {
+    position: absolute;
+    right: 25px;
+    font-size: 10px;
+    color: #94a3b8;
+    font-weight: bold;
+    white-space: nowrap;
+}
+
+.marker::before {
+    content: '';
+    position: absolute;
+    right: -25px;
+    top: 50%;
+    width: 25px;
+    height: 2px;
+    background: rgba(255,255,255,0.5);
+}
+
+.marker-max { top: 20%; }
+.marker-min { bottom: 20%; }
+
+.dipstick-info {
+    margin-top: 20px;
+    text-align: center;
+}
+
+.dipstick-info h3 {
+    color: #94a3b8;
+    margin: 0 0 5px 0;
+    font-size: 14px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.dipstick-info p {
+    color: #fff;
+    font-size: 24px;
+    font-weight: bold;
+    margin: 0;
+    font-family: monospace;
+}

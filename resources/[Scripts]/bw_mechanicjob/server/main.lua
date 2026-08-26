@@ -202,13 +202,18 @@ RegisterNetEvent('vehiclemod:server:setupVehicleStatus', function(plate, engineH
             brakes = sharedConfig.maxStatusValues.brakes,
             clutch = sharedConfig.maxStatusValues.clutch,
             fuel = sharedConfig.maxStatusValues.fuel,
-            oil = sharedConfig.maxStatusValues.oil
+            oil = sharedConfig.maxStatusValues.oil,
+            oilQuality = 100.0
         }
 
     for k, v in pairs(sharedConfig.maxStatusValues) do
         if statusInfo[k] == nil then
             statusInfo[k] = v
         end
+    end
+    
+    if statusInfo.oilQuality == nil then
+        statusInfo.oilQuality = 100.0
     end
 
     vehicleStatus[plate] = statusInfo
@@ -290,7 +295,6 @@ local partsMapping = {
     ['car_axle'] = 'axle',
     ['car_brakes'] = 'brakes',
     ['car_clutch'] = 'clutch',
-    ['motor_oil'] = 'oil',
     ['car_body'] = 'body',
     ['car_fueltank'] = 'fuel',
     -- New items mapping
@@ -315,6 +319,10 @@ for itemName, part in pairs(partsMapping) do
         TriggerClientEvent('bw_mechanicjob:client:usePartItem', source, part, condition, item.slot, itemName)
     end)
 end
+
+exports.qbx_core:CreateUseableItem('motor_oil', function(source, item)
+    TriggerClientEvent('bw_mechanicjob:client:useMotorOil', source, item.slot)
+end)
 
 exports('tuev_bericht', function(event, item, inventory, slot, data)
     if event == 'usingItem' then

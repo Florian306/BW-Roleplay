@@ -1,6 +1,5 @@
 local effectTimer = 0
-
--- 1. ENGINE / OVERHEATING EFFECTS
+VehicleOilTemps = {}-- 1. ENGINE / OVERHEATING EFFECTS
 local function applyRadiatorEffects(vehicle, plate)
     local engineHealth = GetVehicleEngineHealth(vehicle)
     if VehicleStatus[plate].radiator <= 80 and VehicleStatus[plate].radiator >= 60 then
@@ -270,6 +269,63 @@ local function updatePartHealth()
     else
         TriggerServerEvent("vehiclemod:server:updatePart", plate, "engine", engineHealth)
         TriggerServerEvent("vehiclemod:server:updatePart", plate, "body", bodyHealth)
+        
+        -- Check for oil overfill
+        if VehicleStatus[plate].oil and VehicleStatus[plate].oil > 100.0 then
+            if math.random(1, 100) <= 15 then
+                local coords = GetEntityCoords(veh)
+                -- Simple smoking effect from engine
+                exports.qbx_core:Notify("Motor ist mit Öl überfüllt und verbrennt es!", "error")
+                SetVehicleEngineHealth(veh, engineHealth - math.random(10, 20))
+            end
+        end
+
+        -- Oil Temperature Logic
+        if not VehicleOilTemps[plate] then
+            VehicleOilTemps[plate] = 20.0 -- ambient start temp
+        end
+        
+        local isEngineOn = GetIsVehicleEngineRunning(veh)
+        local rpm = GetVehicleCurrentRpm(veh)
+        local oilLevel = VehicleStatus[plate].oil or 100.0
+        
+        if isEngineOn then
+            local targetTemp = 95.0
+            if oilLevel < 30.0 then
+                targetTemp = 135.0 + (30.0 - oilLevel) * 1.5
+            elseif oilLevel < 60.0 then
+                targetTemp = 115.0
+            end
+            
+            if VehicleOilTemps[plate] < targetTemp then
+                VehicleOilTemps[plate] = VehicleOilTemps[plate] + (0.2 + (rpm * 0.8))
+                if VehicleOilTemps[plate] > targetTemp then
+                    VehicleOilTemps[plate] = targetTemp
+                end
+            elseif VehicleOilTemps[plate] > targetTemp then
+                VehicleOilTemps[plate] = VehicleOilTemps[plate] - 0.5
+            end
+        else
+            if VehicleOilTemps[plate] > 20.0 then
+                VehicleOilTemps[plate] = VehicleOilTemps[plate] - 0.2
+                if VehicleOilTemps[plate] < 20.0 then VehicleOilTemps[plate] = 20.0 end
+            end
+        end
+        
+        -- Temperature Damage Effects
+        if VehicleOilTemps[plate] > 120.0 then
+            if math.random(1, 100) <= 5 then
+                exports.qbx_core:Notify("Öltemperatur kritisch hoch!", "error")
+                SetVehicleEngineHealth(veh, engineHealth - math.random(5, 10))
+            end
+        end
+        if VehicleOilTemps[plate] > 135.0 then
+            if math.random(1, 100) <= 15 then
+                exports.qbx_core:Notify("Motor überhitzt wegen kochendem Öl!", "error")
+                SetVehicleEngineHealth(veh, engineHealth - math.random(15, 25))
+            end
+        end
+
         effectTimer = effectTimer + 1
         if effectTimer >= math.random(10, 15) then
             applyEffects(veh)

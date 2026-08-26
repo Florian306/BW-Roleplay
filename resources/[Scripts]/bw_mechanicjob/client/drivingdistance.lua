@@ -1,4 +1,5 @@
 local config = require 'config.client'
+local sharedConfig = require 'config.shared'
 local vehicleMeters = -1
 local previousVehiclePos = nil
 local checkDone = false
@@ -15,7 +16,7 @@ end
 ---@param meters number
 ---@return Range?
 local function getDamageMultiplier(meters)
-    local check = round(meters / 1000)
+    local check = round(meters)
     for i = 1, #config.minimalMetersForDamage do
         local v = config.minimalMetersForDamage[i]
         if check >= v.min and check <= v.max then
@@ -45,6 +46,16 @@ local function damageParts(multiplierRange, plate)
             newDamage = currentData[partName] - randmultiplier
         end
         TriggerServerEvent('qb-vehicletuning:server:SetPartLevel', plate, partName, newDamage)
+        
+        if partName == 'oil' then
+            -- Degrade oilQuality slightly faster than oil level
+            local currentQuality = currentData.oilQuality or 100.0
+            local qualityLoss = randmultiplier * 1.5
+            local newQuality = currentQuality - qualityLoss
+            if newQuality < 0 then newQuality = 0.0 end
+            
+            TriggerServerEvent('qb-vehicletuning:server:SetPartLevel', plate, 'oilQuality', newQuality)
+        end
     end
 end
 
@@ -54,7 +65,7 @@ local function trackDistanceFromPreviousPosition(pos, plate)
     local distance = #(pos - previousVehiclePos)
     local multiplierRange = getDamageMultiplier(vehicleMeters)
 
-    vehicleMeters += (distance / 100) * 325
+    vehicleMeters = vehicleMeters + ((distance / 100) * 325)
     DrivingDistance[plate] = vehicleMeters
 
     if multiplierRange and math.random(3) == 3 then
@@ -101,9 +112,8 @@ local function trackDistance()
                 end, plate)
             end
         end
-        --- TODO: figure out why this function is called twice
-        if previousVehiclePos then
-            trackDistanceFromPreviousPosition(pos, plate)
+        
+        if previousVehiclePos and vehicleMeters ~= -1 then
             trackDistanceFromPreviousPosition(pos, plate)
         end
     elseif vehicleMeters == -1 and DrivingDistance[plate] then

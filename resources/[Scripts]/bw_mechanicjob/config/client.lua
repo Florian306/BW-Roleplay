@@ -34,24 +34,24 @@ return {
     },
     minimalMetersForDamage = {
         {
-            min = 8000,
-            max = 12000,
+            min = 2000,
+            max = 5000,
             multiplier = {
                 min = 1,
                 max = 8,
             }
         },
         {
-            min = 12000,
-            max = 16000,
+            min = 5000,
+            max = 10000,
             multiplier = {
                 min = 8,
                 max = 16,
             }
         },
         {
-            min = 12000,
-            max = 16000,
+            min = 10000,
+            max = 15000,
             multiplier = {
                 min = 16,
                 max = 24,
