@@ -356,13 +356,16 @@ end)
 
 RegisterNetEvent('bw_mechanicjob:server:sellOilWaste', function()
     local src = source
-    local amount = exports.ox_inventory:Search(src, 'count', 'oil_waste')
-    if amount > 0 then
-        exports.ox_inventory:RemoveItem(src, 'oil_waste', 1)
-        -- Random black money between 50 and 120
-        local payout = math.random(50, 120)
+    local items = exports.ox_inventory:Search(src, 1, 'oil_waste')
+    if items and next(items) then
+        local slot, item = next(items)
+        local quality = item.metadata and item.metadata.quality or 50.0
+        exports.ox_inventory:RemoveItem(src, 'oil_waste', 1, nil, slot)
+        
+        -- Price based on quality: Max €150 (if quality 100), Min €30 (if quality 0)
+        local payout = math.floor(30 + ((quality / 100) * 120))
         exports.ox_inventory:AddItem(src, 'black_money', payout)
-        TriggerClientEvent('ox_lib:notify', src, { type = 'success', description = 'Du hast 1 Fass Altöl für $'..payout..' Schwarzgeld verkauft.' })
+        TriggerClientEvent('ox_lib:notify', src, { type = 'success', description = 'Du hast 1 Fass Altöl für €'..payout..' Schwarzgeld verkauft.' })
     else
         TriggerClientEvent('ox_lib:notify', src, { type = 'error', description = 'Du hast kein Altöl.' })
     end
@@ -375,7 +378,7 @@ RegisterNetEvent('bw_mechanicjob:server:dumpOilWaste', function()
         exports.ox_inventory:RemoveItem(src, 'oil_waste', 1)
         local payout = 15
         exports.ox_inventory:AddItem(src, 'cash', payout)
-        TriggerClientEvent('ox_lib:notify', src, { type = 'success', description = 'Du hast 1 Fass Altöl legal entsorgt und $'..payout..' Prämie erhalten.' })
+        TriggerClientEvent('ox_lib:notify', src, { type = 'success', description = 'Du hast 1 Fass Altöl legal entsorgt und €'..payout..' Prämie erhalten.' })
     else
         TriggerClientEvent('ox_lib:notify', src, { type = 'error', description = 'Du hast kein Altöl.' })
     end

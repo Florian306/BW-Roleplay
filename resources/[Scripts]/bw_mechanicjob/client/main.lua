@@ -1192,7 +1192,9 @@ CreateThread(function()
                         exports.qbx_core:Notify("Du hast das Altöl auf den Boden laufen lassen! Umweltsünder!", 'error')
                     else
                         exports.qbx_core:Notify("Altöl sicher in der Wanne aufgefangen.", 'success')
-                        TriggerServerEvent('bw_mechanicjob:server:giveItem', 'oil_waste', 1)
+                        local plate = qbx.getVehiclePlate(veh)
+                        local currentQuality = VehicleStatus[plate] and VehicleStatus[plate]['oilQuality'] or 100.0
+                        TriggerServerEvent('bw_mechanicjob:server:giveItem', 'oil_waste', 1, { quality = currentQuality })
                     end
                     
                     local plate = qbx.getVehiclePlate(veh)
@@ -1219,7 +1221,7 @@ CreateThread(function()
     end
     
     local npcCoords = sharedConfig.locations.oilNPC
-    local oilNPC = CreatePed(4, npcModel, npcCoords.x, npcCoords.y, npcCoords.z - 1.0, npcCoords.w, false, true)
+    local oilNPC = CreatePed(4, npcModel, npcCoords.x, npcCoords.y, npcCoords.z, npcCoords.w, false, true)
     SetEntityInvincible(oilNPC, true)
     FreezeEntityPosition(oilNPC, true)
     SetBlockingOfNonTemporaryEvents(oilNPC, true)
