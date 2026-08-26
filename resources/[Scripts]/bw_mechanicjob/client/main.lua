@@ -1086,8 +1086,14 @@ RegisterNetEvent('bw_mechanicjob:client:useOilAbsorbent', function(slot)
         exports.scully_emotemenu:cancelEmote()
         TriggerServerEvent('bw_mechanicjob:server:consumeSpecificItem', 'oil_absorbent', slot)
         
-        -- Remove decals in a 3.0m radius (1040 is blood, 4410 is oil)
+        -- Remove decals in a 3.0m radius just in case
         RemoveDecalsInRange(coords.x, coords.y, coords.z, 3.0)
+        
+        -- Delete the oil slick prop if it exists
+        local prop = GetClosestObjectOfType(coords.x, coords.y, coords.z, 5.0, joaat('p_oil_slick_01'), false, false, false)
+        if prop ~= 0 then
+            DeleteEntity(prop)
+        end
         
         TriggerServerEvent('bw_mechanicjob:server:giveItem', 'oil_waste', 1)
         exports.qbx_core:Notify("Fleck entfernt. Altöl eingesammelt.", 'success')
@@ -1142,8 +1148,9 @@ CreateThread(function()
                         local engineCoords = GetWorldPositionOfEntityBone(veh, boneIndex)
                         if engineCoords == vector3(0,0,0) then engineCoords = coords end
                         
-                        -- Use native GTA V oil decal instead of a prop
-                        AddOilDecal(engineCoords.x, engineCoords.y, engineCoords.z - 0.5, 0.0, 0.0, -1.0, 1.0)
+                        -- Use a prop since AddOilDecal sometimes fails to sync or appear for some players
+                        local prop = CreateObject(joaat('p_oil_slick_01'), engineCoords.x, engineCoords.y, engineCoords.z - 0.9, true, true, true)
+                        PlaceObjectOnGroundProperly(prop)
                         
                         exports.qbx_core:Notify("Du hast das Altöl auf den Boden laufen lassen! Umweltsünder!", 'error')
                     else
