@@ -1306,6 +1306,10 @@ CreateThread(function()
                     local percentage = math.ceil((wheelHealth / 1000.0) * 100.0)
                     if percentage < 0 then percentage = 0 end
                     
+                    if IsVehicleTyreBurst(veh, closestWheel, false) then
+                        percentage = 0
+                    end
+                    
                     if percentage <= 0 then
                         exports.qbx_core:Notify("Dieser Reifen ist komplett zerstört (Geplatzt)!", "error")
                     elseif percentage <= 5 then
@@ -1512,6 +1516,23 @@ RegisterNetEvent('bw_mechanicjob:client:useTireItem', function(targetVeh)
         
         SetVehicleTyreFixed(veh, closestWheel)
         SetVehicleWheelHealth(veh, closestWheel, 1000.0)
+        
+        -- Fix Qbox/Ox_lib state sync so it doesn't pop again
+        local props = lib.getVehicleProperties(veh)
+        if props and props.tyres then
+            props.tyres[tostring(closestWheel)] = nil
+            props.tyres[closestWheel] = nil
+            lib.setVehicleProperties(veh, props)
+            
+            if NetworkGetEntityIsNetworked(veh) then
+                local netId = NetworkGetNetworkIdFromEntity(veh)
+                TriggerServerEvent('bw_mechanicjob:server:updateVehicleProperties', netId, props)
+                
+                -- Also save to DB for Qbox persistence
+                TriggerServerEvent('qb-vehicletuning:server:SaveVehicleProps', props)
+            end
+        end
+        
         exports.qbx_core:Notify("Reifen erfolgreich gewechselt!", "success")
     else
         exports.scully_emotemenu:cancelEmote()

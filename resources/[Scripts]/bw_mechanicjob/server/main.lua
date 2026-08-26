@@ -188,6 +188,13 @@ RegisterNetEvent('qb-vehicletuning:server:SaveVehicleProps', function(vehiclePro
     MySQL.update.await('UPDATE player_vehicles SET mods = ? WHERE plate = ?', {json.encode(vehicleProps), vehicleProps.plate})
 end)
 
+RegisterNetEvent('bw_mechanicjob:server:updateVehicleProperties', function(netId, props)
+    local veh = NetworkGetEntityFromNetworkId(netId)
+    if veh and veh ~= 0 then
+        Entity(veh).state.vehicleProperties = props
+    end
+end)
+
 RegisterNetEvent('vehiclemod:server:setupVehicleStatus', function(plate, engineHealth, bodyHealth)
     if not plate or type(plate) ~= 'string' then return end
     engineHealth = engineHealth or 1000.0
