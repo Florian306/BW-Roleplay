@@ -199,6 +199,11 @@ RegisterNetEvent('bw_mechanicjob:server:syncWheelHealth', function(netId, wheelI
     TriggerClientEvent('bw_mechanicjob:client:syncWheelHealth', -1, netId, wheelIndex, health)
 end)
 
+RegisterNetEvent('bw_mechanicjob:server:giveItem', function(itemName)
+    local src = source
+    exports.ox_inventory:AddItem(src, itemName, 1)
+end)
+
 RegisterNetEvent('vehiclemod:server:setupVehicleStatus', function(plate, engineHealth, bodyHealth)
     if not plate or type(plate) ~= 'string' then return end
     engineHealth = engineHealth or 1000.0

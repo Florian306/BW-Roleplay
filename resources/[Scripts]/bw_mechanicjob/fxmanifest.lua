@@ -1,3 +1,4 @@
+client_scripts { "client/test_wheel.lua" }
 fx_version 'cerulean'
 game 'gta5'
 

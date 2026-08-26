@@ -1152,6 +1152,43 @@ end)
 CreateThread(function()
     exports.ox_target:addGlobalVehicle({
         {
+            name = 'remove_tire',
+            icon = 'fas fa-wrench',
+            label = 'Rad abmontieren',
+            distance = 1.5,
+            bones = {
+                'wheel_lf', 'wheel_rf', 'wheel_lm1', 'wheel_rm1', 
+                'wheel_lr', 'wheel_rr', 'wheel_lm2', 'wheel_rm2', 
+                'wheel_lm3', 'wheel_rm3'
+            },
+            canInteract = function(entity, distance, coords, name, bone)
+                if IsPedInAnyVehicle(cache.ped, false) then return false end
+                
+                -- Check if wheel is already removed (health < 0 or doesn't exist)
+                -- We determine the wheel index based on the bone
+                local map = {
+                    ['wheel_lf'] = 0, ['wheel_rf'] = 1, ['wheel_lm1'] = 2, ['wheel_rm1'] = 3,
+                    ['wheel_lr'] = 4, ['wheel_rr'] = 5, ['wheel_lm2'] = 6, ['wheel_rm2'] = 7,
+                    ['wheel_lm3'] = 8, ['wheel_rm3'] = 9
+                }
+                
+                local wheelIdx = map[bone]
+                if not wheelIdx then return false end
+                
+                if IsVehicleTyreBurst(entity, wheelIdx, true) then return false end
+                
+                local pd = QBX and QBX.PlayerData or exports.qbx_core:GetPlayerData()
+                local isMechanic = pd and pd.job and pd.job.name == 'mechanic'
+                
+                -- Either mechanic OR player has carjack
+                local hasCarjack = exports.ox_inventory:Search('count', 'carjack') > 0
+                return isMechanic or hasCarjack
+            end,
+            onSelect = function(data)
+                TriggerEvent('bw_mechanicjob:client:removeTire', data.entity, data.coords, data.bone)
+            end
+        },
+        {
             name = 'check_oil_level',
             icon = 'fas fa-oil-can',
             label = 'Ölstand prüfen',
@@ -1465,11 +1502,14 @@ RegisterNetEvent('bw_mechanicjob:client:useTireItem', function(targetVeh)
     end
     
     if closestWheel == -1 then
-        return exports.qbx_core:Notify("Du stehst an keinem Reifen!", "error")
+        return exports.qbx_core:Notify("Du stehst an keinem Rad!", "error")
     end
     
-    if GetVehicleWheelHealth(veh, closestWheel) >= 999.0 and not IsVehicleTyreBurst(veh, closestWheel, false) then
-        return exports.qbx_core:Notify("Dieser Reifen ist völlig in Ordnung!", "error")
+    local props = lib.getVehicleProperties(veh)
+    local isWheelMissing = props and props.tyres and (props.tyres[tostring(closestWheel)] == 2 or props.tyres[closestWheel] == 2)
+    
+    if not isWheelMissing then
+        return exports.qbx_core:Notify("Du musst das alte Rad zuerst abmontieren!", "error")
     end
 
     local hasCarjack = exports.ox_inventory:Search('count', 'carjack') > 0
@@ -1498,7 +1538,7 @@ RegisterNetEvent('bw_mechanicjob:client:useTireItem', function(targetVeh)
     
     if lib.progressBar({
         duration = 8000,
-        label = 'Rad wird gewechselt...',
+        label = 'Rad wird montiert...',
         canCancel = true,
         disable = { move = true, car = true, combat = true, mouse = false }
     }) then
@@ -1518,7 +1558,48 @@ RegisterNetEvent('bw_mechanicjob:client:useTireItem', function(targetVeh)
         if netId then
             TriggerServerEvent('bw_mechanicjob:server:syncWheelHealth', netId, closestWheel, 1000.0)
         else
-            SetVehicleTyreFixed(veh, closestWheel)
+            -- Cache vehicle damage state before SetVehicleFixed
+            local engineHealth = GetVehicleEngineHealth(veh)
+            local bodyHealth = GetVehicleBodyHealth(veh)
+            local fuelLevel = GetVehicleFuelLevel(veh)
+            local dirtLevel = GetVehicleDirtLevel(veh)
+            
+            local brokenDoors = {}
+            for i = 0, 5 do
+                if IsVehicleDoorDamaged(veh, i) then brokenDoors[i] = true end
+            end
+            
+            local brokenWindows = {}
+            for i = 0, 7 do
+                if not IsVehicleWindowIntact(veh, i) then brokenWindows[i] = true end
+            end
+            
+            local brokenTires = {}
+            for i = 0, 7 do
+                if i ~= closestWheel and IsVehicleTyreBurst(veh, i, false) then
+                    brokenTires[i] = IsVehicleTyreBurst(veh, i, true)
+                end
+            end
+            
+            -- Fix the vehicle to restore the broken off wheel
+            SetVehicleFixed(veh)
+            
+            -- Restore vehicle damage state
+            SetVehicleEngineHealth(veh, engineHealth)
+            SetVehicleBodyHealth(veh, bodyHealth)
+            SetVehicleFuelLevel(veh, fuelLevel)
+            SetVehicleDirtLevel(veh, dirtLevel)
+            
+            for door, _ in pairs(brokenDoors) do
+                SetVehicleDoorBroken(veh, door, true)
+            end
+            for window, _ in pairs(brokenWindows) do
+                SmashVehicleWindow(veh, window)
+            end
+            for tire, completely in pairs(brokenTires) do
+                SetVehicleTyreBurst(veh, tire, completely, 1000.0)
+            end
+            
             SetVehicleWheelHealth(veh, closestWheel, 1000.0)
         end
         
@@ -1549,8 +1630,109 @@ RegisterNetEvent('bw_mechanicjob:client:syncWheelHealth', function(netId, wheelI
     if NetworkDoesNetworkIdExist(netId) then
         local veh = NetworkGetEntityFromNetworkId(netId)
         if veh and veh ~= 0 then
-            SetVehicleTyreFixed(veh, wheelIndex)
+            -- Cache vehicle damage state before SetVehicleFixed
+            local engineHealth = GetVehicleEngineHealth(veh)
+            local bodyHealth = GetVehicleBodyHealth(veh)
+            local fuelLevel = GetVehicleFuelLevel(veh)
+            local dirtLevel = GetVehicleDirtLevel(veh)
+            
+            local brokenDoors = {}
+            for i = 0, 5 do
+                if IsVehicleDoorDamaged(veh, i) then brokenDoors[i] = true end
+            end
+            
+            local brokenWindows = {}
+            for i = 0, 7 do
+                if not IsVehicleWindowIntact(veh, i) then brokenWindows[i] = true end
+            end
+            
+            local brokenTires = {}
+            for i = 0, 7 do
+                if i ~= wheelIndex and IsVehicleTyreBurst(veh, i, false) then
+                    brokenTires[i] = IsVehicleTyreBurst(veh, i, true)
+                end
+            end
+            
+            -- Fix the vehicle to restore the broken off wheel
+            SetVehicleFixed(veh)
+            
+            -- Restore vehicle damage state
+            SetVehicleEngineHealth(veh, engineHealth)
+            SetVehicleBodyHealth(veh, bodyHealth)
+            SetVehicleFuelLevel(veh, fuelLevel)
+            SetVehicleDirtLevel(veh, dirtLevel)
+            
+            for door, _ in pairs(brokenDoors) do
+                SetVehicleDoorBroken(veh, door, true)
+            end
+            for window, _ in pairs(brokenWindows) do
+                SmashVehicleWindow(veh, window)
+            end
+            for tire, completely in pairs(brokenTires) do
+                SetVehicleTyreBurst(veh, tire, completely, 1000.0)
+            end
+            
             SetVehicleWheelHealth(veh, wheelIndex, health + 0.0)
         end
+    end
+end)
+
+RegisterNetEvent('bw_mechanicjob:client:removeTire', function(veh, coords, boneName)
+    local hasCarjack = exports.ox_inventory:Search('count', 'carjack') > 0
+    if not hasCarjack then
+        return exports.qbx_core:Notify("Du brauchst einen Wagenheber (carjack)!", "error")
+    end
+    
+    local map = {
+        ['wheel_lf'] = 0, ['wheel_rf'] = 1, ['wheel_lm1'] = 2, ['wheel_rm1'] = 3,
+        ['wheel_lr'] = 4, ['wheel_rr'] = 5, ['wheel_lm2'] = 6, ['wheel_rm2'] = 7,
+        ['wheel_lm3'] = 8, ['wheel_rm3'] = 9
+    }
+    
+    local wheelIdx = map[boneName]
+    if not wheelIdx then return end
+    
+    exports.scully_emotemenu:playEmoteByCommand('mechanic')
+    
+    if lib.progressBar({
+        duration = 6000,
+        label = 'Rad wird abmontiert...',
+        canCancel = true,
+        disable = { move = true, car = true, combat = true, mouse = false }
+    }) then
+        exports.scully_emotemenu:cancelEmote()
+        
+        if not NetworkHasControlOfEntity(veh) then
+            NetworkRequestControlOfEntity(veh)
+            local timeout = 2000
+            while not NetworkHasControlOfEntity(veh) and timeout > 0 do
+                Wait(100)
+                timeout = timeout - 100
+            end
+        end
+        
+        -- Break off the wheel visually (removes rim + rubber)
+        BreakOffVehicleWheel(veh, wheelIdx, true, true, false, false)
+        
+        -- Sync state over Qbox persistence to not immediately restore the wheel
+        local props = lib.getVehicleProperties(veh)
+        if props and props.tyres then
+            props.tyres[tostring(wheelIdx)] = 2
+            props.tyres[wheelIdx] = 2
+            lib.setVehicleProperties(veh, props)
+            
+            if NetworkGetEntityIsNetworked(veh) then
+                local netId = NetworkGetNetworkIdFromEntity(veh)
+                TriggerServerEvent('bw_mechanicjob:server:updateVehicleProperties', netId, props)
+                TriggerServerEvent('qb-vehicletuning:server:SaveVehicleProps', props)
+            end
+        end
+        
+        -- Give player the old tire
+        TriggerServerEvent('bw_mechanicjob:server:giveItem', 'old_car_tire')
+        
+        exports.qbx_core:Notify("Rad erfolgreich abmontiert!", "success")
+    else
+        exports.scully_emotemenu:cancelEmote()
     end
 end)
