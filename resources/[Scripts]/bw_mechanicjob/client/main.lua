@@ -1072,6 +1072,30 @@ RegisterNetEvent('bw_mechanicjob:client:useMotorOil', function(slot)
     end
 end)
 
+RegisterNetEvent('bw_mechanicjob:client:useOilAbsorbent', function(slot)
+    local coords = GetEntityCoords(cache.ped)
+    
+    exports.scully_emotemenu:playEmoteByCommand('clean')
+    
+    if lib.progressBar({
+        duration = 5000,
+        label = 'Ölfleck aufkehren...',
+        canCancel = true,
+        disable = { move = true, car = false, combat = true, mouse = false }
+    }) then
+        exports.scully_emotemenu:cancelEmote()
+        TriggerServerEvent('bw_mechanicjob:server:consumeSpecificItem', 'oil_absorbent', slot)
+        
+        -- Remove decals in a 3.0m radius (1040 is blood, 4410 is oil)
+        RemoveDecalsInRange(coords.x, coords.y, coords.z, 3.0)
+        
+        TriggerServerEvent('bw_mechanicjob:server:giveItem', 'oil_waste', 1)
+        exports.qbx_core:Notify("Fleck entfernt. Altöl eingesammelt.", 'success')
+    else
+        exports.scully_emotemenu:cancelEmote()
+    end
+end)
+
 -- Global ox_target for checking oil
 CreateThread(function()
     exports.ox_target:addGlobalVehicle({
@@ -1124,6 +1148,7 @@ CreateThread(function()
                         exports.qbx_core:Notify("Du hast das Altöl auf den Boden laufen lassen! Umweltsünder!", 'error')
                     else
                         exports.qbx_core:Notify("Altöl sicher in der Wanne aufgefangen.", 'success')
+                        TriggerServerEvent('bw_mechanicjob:server:giveItem', 'oil_waste', 1)
                     end
                     
                     local plate = qbx.getVehiclePlate(veh)

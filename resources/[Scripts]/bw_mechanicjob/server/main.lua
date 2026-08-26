@@ -324,6 +324,15 @@ exports.qbx_core:CreateUseableItem('motor_oil', function(source, item)
     TriggerClientEvent('bw_mechanicjob:client:useMotorOil', source, item.slot)
 end)
 
+exports.qbx_core:CreateUseableItem('oil_absorbent', function(source, item)
+    TriggerClientEvent('bw_mechanicjob:client:useOilAbsorbent', source, item.slot)
+end)
+
+RegisterNetEvent('bw_mechanicjob:server:giveItem', function(itemName, amount)
+    local src = source
+    exports.ox_inventory:AddItem(src, itemName, amount or 1)
+end)
+
 exports('tuev_bericht', function(event, item, inventory, slot, data)
     if event == 'usingItem' then
         -- Hole das komplette Item inkl. Metadaten direkt aus dem Inventar Slot
