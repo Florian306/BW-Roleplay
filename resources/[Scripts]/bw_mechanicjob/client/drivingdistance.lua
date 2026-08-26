@@ -116,6 +116,39 @@ local function trackDistance()
         
         if previousVehiclePos and vehicleMeters ~= -1 then
             trackDistanceFromPreviousPosition(pos, plate)
+            
+            -- Tire Wear Logic
+            local speed = GetEntitySpeed(veh) * 3.6 -- km/h
+            if speed > 5.0 or IsVehicleInBurnout(veh) then
+                local isBurnout = IsVehicleInBurnout(veh)
+                local steering = math.abs(GetVehicleSteeringAngle(veh))
+                
+                -- Base wear per 2 seconds (0.1 = ~5.5 hours to fully wear a tire at normal speed)
+                local wear = 0.1
+                
+                if isBurnout then
+                    wear = wear + 10.0
+                end
+                
+                if speed > 120.0 then
+                    wear = wear + (speed - 120.0) * 0.01
+                end
+                
+                -- Drifting/Cornering wear
+                if steering > 15.0 and speed > 50.0 then
+                    wear = wear + (steering / 15.0) * (speed / 50.0) * 1.5
+                end
+                
+                local numWheels = GetVehicleNumberOfWheels(veh)
+                for i = 0, numWheels - 1 do
+                    local currentHealth = GetVehicleWheelHealth(veh, i)
+                    if currentHealth > 0.0 then
+                        local newHealth = currentHealth - wear
+                        if newHealth < 0.0 then newHealth = 0.0 end
+                        SetVehicleWheelHealth(veh, i, newHealth)
+                    end
+                end
+            end
         end
     elseif vehicleMeters == -1 and DrivingDistance[plate] then
         vehicleMeters = DrivingDistance[plate]

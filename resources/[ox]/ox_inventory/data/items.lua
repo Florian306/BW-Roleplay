@@ -3435,6 +3435,14 @@ return {
             image = 'motor_oil.png',
         }
     },
+    ['car_tire'] = {
+        label = 'Autoreifen',
+        weight = 8000,
+        description = 'Ein hochwertiger Autoreifen mit Felge. (Mechanikerbedarf)',
+        client = {
+            image = 'car_tire.png',
+        }
+    },
     ['motor_oil_recycled'] = {
         label = 'Recyceltes Motoröl',
         weight = 800,

@@ -1222,6 +1222,79 @@ CreateThread(function()
                 else
                     exports.scully_emotemenu:cancelEmote()
                 end
+        {
+            name = 'replace_wheel',
+            icon = 'fas fa-wrench',
+            label = 'Reifen wechseln',
+            distance = 2.0,
+            bones = { 'wheel_lf', 'wheel_rf', 'wheel_lr', 'wheel_rr', 'wheel_lm1', 'wheel_rm1', 'wheel_lm2', 'wheel_rm2', 'wheel_lm3', 'wheel_rm3' },
+            canInteract = function(entity, distance, coords, name, bone)
+                if IsPedInAnyVehicle(cache.ped, false) then return false end
+                if not bone then return false end
+                
+                local boneMap = {
+                    ['wheel_lf'] = 0, ['wheel_rf'] = 1, ['wheel_lm1'] = 2, ['wheel_rm1'] = 3,
+                    ['wheel_lr'] = 4, ['wheel_rr'] = 5, ['wheel_lm2'] = 6, ['wheel_rm2'] = 7,
+                    ['wheel_lm3'] = 8, ['wheel_rm3'] = 9
+                }
+                local idx = boneMap[bone]
+                if idx and IsVehicleTyreBurst(entity, idx, false) then
+                    return true
+                end
+                return false
+            end,
+            onSelect = function(data)
+                local veh = data.entity
+                local bone = data.bone
+                local boneMap = {
+                    ['wheel_lf'] = 0, ['wheel_rf'] = 1, ['wheel_lm1'] = 2, ['wheel_rm1'] = 3,
+                    ['wheel_lr'] = 4, ['wheel_rr'] = 5, ['wheel_lm2'] = 6, ['wheel_rm2'] = 7,
+                    ['wheel_lm3'] = 8, ['wheel_rm3'] = 9
+                }
+                local idx = boneMap[bone]
+                if not idx then return end
+                
+                local hasCarjack = exports.ox_inventory:Search('count', 'carjack') > 0
+                if not hasCarjack then
+                    return exports.qbx_core:Notify("Du brauchst einen Wagenheber (carjack)!", "error")
+                end
+                
+                local hasTire = exports.ox_inventory:Search('count', 'car_tire') > 0
+                local hasSpare = exports.ox_inventory:Search('count', 'tirekit') > 0
+                
+                if not hasTire and not hasSpare then
+                    return exports.qbx_core:Notify("Du hast keinen Autoreifen (car_tire) oder Ersatzreifen (tirekit)!", "error")
+                end
+                
+                local pd = QBX and QBX.PlayerData or exports.qbx_core:GetPlayerData()
+                local isMechanic = pd and pd.job and pd.job.name == 'mechanic'
+                
+                local itemToUse = 'tirekit'
+                if hasTire and isMechanic then
+                    itemToUse = 'car_tire'
+                elseif hasTire and not isMechanic then
+                    itemToUse = 'car_tire'
+                end
+                
+                exports.scully_emotemenu:playEmoteByCommand('mechanic')
+                
+                if lib.progressBar({
+                    duration = 8000,
+                    label = 'Rad wird gewechselt...',
+                    canCancel = true,
+                    disable = { move = true, car = true, combat = true, mouse = false }
+                }) then
+                    exports.scully_emotemenu:cancelEmote()
+                    
+                    TriggerServerEvent('bw_mechanicjob:server:consumeSpecificItem', itemToUse, nil)
+                    
+                    SetVehicleTyreFixed(veh, idx)
+                    SetVehicleWheelHealth(veh, idx, 1000.0)
+                    
+                    exports.qbx_core:Notify("Reifen erfolgreich gewechselt!", "success")
+                else
+                    exports.scully_emotemenu:cancelEmote()
+                end
             end
         }
     })

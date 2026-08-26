@@ -145,6 +145,7 @@ local ITEMS = {
 		car_drivebelt = { price = 900, defaultStock = 100, category = 'Fahrzeugteile' },
 		car_airfilter = { price = 600, defaultStock = 100, category = 'Fahrzeugteile' },
 		car_waterpump = { price = 2100, defaultStock = 100, category = 'Fahrzeugteile' },
+		car_tire = { price = 400, defaultStock = 100, category = 'Fahrzeugteile' },
 	},
 }
 
