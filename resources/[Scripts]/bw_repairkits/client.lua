@@ -346,6 +346,7 @@ CreateThread(function()
                                 -- 22.0 m/s = approx 79 km/h
                                 local speed = GetEntitySpeed(vehicle)
                                 if speed > 22.0 then
+                                    print("[bw_repairkits] Popping tire " .. tireIdx .. " because speed > 22.0 with spare tire!")
                                     SetVehicleTyreBurst(vehicle, tireIdx, true, 1000.0)
                                     spareTires[plate][tireIdx] = nil 
                                     lib.notify({ title = 'Reifen geplatzt', description = 'Du bist zu schnell mit dem Notrad gefahren!', type = 'error' })
@@ -443,5 +444,22 @@ CreateThread(function()
             end
         end
         Wait(sleep)
+    end
+end)
+
+RegisterNetEvent('bw_mechanicjob:client:syncWheelHealth', function(netId, wheelIndex, health)
+    if health >= 999.0 then
+        if NetworkDoesNetworkIdExist(netId) then
+            local veh = NetworkGetEntityFromNetworkId(netId)
+            if veh and veh ~= 0 then
+                local plate = GetVehicleNumberPlateText(veh)
+                if plate then
+                    plate = string.match(plate, "^%s*(.-)%s*$")
+                    if spareTires[plate] then
+                        spareTires[plate][wheelIndex] = nil
+                    end
+                end
+            end
+        end
     end
 end)
