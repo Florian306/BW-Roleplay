@@ -3435,6 +3435,30 @@ return {
             image = 'motor_oil.png',
         }
     },
+    ['oil_pan'] = {
+        label = 'Ölauffangwanne',
+        weight = 5000,
+        description = 'Eine Wanne, um Altöl sicher aufzufangen.',
+        client = {
+            image = 'oil_pan.png',
+        }
+    },
+    ['oil_absorbent'] = {
+        label = 'Ölbindemittel',
+        weight = 2000,
+        description = 'Körniges Bindemittel, um ausgelaufene Ölflecken aufzusaugen.',
+        client = {
+            image = 'oil_pan.png', -- TODO: Need better image
+        }
+    },
+    ['oil_waste'] = {
+        label = 'Altöl',
+        weight = 3000,
+        description = 'Entsorgungspflichtiges Altöl oder ölverschmutzter Abfall.',
+        client = {
+            image = 'motor_oil.png', -- TODO: Need better image
+        }
+    },
     ['car_transmission'] = {
         label = 'Getriebe',
         weight = 30000,
