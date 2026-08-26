@@ -129,6 +129,11 @@ local function trackDistance()
                 local burnoutWear = 0.0
                 local speedWear = 0.0
                 
+                -- Determine drive bias for accurate burnout wear
+                -- 0.0 = 100% RWD, 1.0 = 100% FWD, 0.5 = 50/50 AWD
+                local driveBias = GetVehicleHandlingFloat(veh, 'CHandlingData', 'fDriveBiasFront')
+                if type(driveBias) ~= 'number' then driveBias = 0.0 end
+                
                 if isBurnout then
                     burnoutWear = 10.0
                 end
@@ -156,15 +161,13 @@ local function trackDistance()
                         -- Front tires (0 and 1) wear out more from steering/drifting
                         if i == 0 or i == 1 then
                             wheelWear = wheelWear + (steeringWear * 1.5)
+                            -- Front tires burnout wear based on drive bias (e.g. 1.0 for FWD gets full wear, 0.0 for RWD gets 0 wear)
+                            wheelWear = wheelWear + (burnoutWear * driveBias)
                         else
+                            -- Rear tires
                             wheelWear = wheelWear + (steeringWear * 0.5)
-                        end
-                        
-                        -- Rear tires (2, 3, etc.) wear out massively from burnouts
-                        if i >= 2 then
-                            wheelWear = wheelWear + (burnoutWear * 1.0)
-                        else
-                            wheelWear = wheelWear + (burnoutWear * 0.1)
+                            -- Rear tires burnout wear based on inverted drive bias
+                            wheelWear = wheelWear + (burnoutWear * (1.0 - driveBias))
                         end
                         
                         -- Apply variance
