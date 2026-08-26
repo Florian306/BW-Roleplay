@@ -1164,15 +1164,35 @@ CreateThread(function()
             canInteract = function(entity, distance, coords, name, bone)
                 if IsPedInAnyVehicle(cache.ped, false) then return false end
                 
-                -- Check if wheel is already removed (health < 0 or doesn't exist)
-                -- We determine the wheel index based on the bone
+                local boneNames = {
+                    'wheel_lf', 'wheel_rf', 'wheel_lm1', 'wheel_rm1',
+                    'wheel_lr', 'wheel_rr', 'wheel_lm2', 'wheel_rm2',
+                    'wheel_lm3', 'wheel_rm3'
+                }
+                
+                local closestBoneName = nil
+                local closestDist = 999.0
+                for _, bName in ipairs(boneNames) do
+                    local bIdx = GetEntityBoneIndexByName(entity, bName)
+                    if bIdx ~= -1 then
+                        local wheelPos = GetWorldPositionOfEntityBone(entity, bIdx)
+                        local dist = #(coords - wheelPos)
+                        if dist < closestDist then
+                            closestDist = dist
+                            closestBoneName = bName
+                        end
+                    end
+                end
+                
+                if not closestBoneName or closestDist > 1.5 then return false end
+                
                 local map = {
                     ['wheel_lf'] = 0, ['wheel_rf'] = 1, ['wheel_lm1'] = 2, ['wheel_rm1'] = 3,
                     ['wheel_lr'] = 4, ['wheel_rr'] = 5, ['wheel_lm2'] = 6, ['wheel_rm2'] = 7,
                     ['wheel_lm3'] = 8, ['wheel_rm3'] = 9
                 }
                 
-                local wheelIdx = map[bone]
+                local wheelIdx = map[closestBoneName]
                 if not wheelIdx then return false end
                 
                 if IsVehicleTyreBurst(entity, wheelIdx, true) then return false end
@@ -1180,7 +1200,6 @@ CreateThread(function()
                 local pd = QBX and QBX.PlayerData or exports.qbx_core:GetPlayerData()
                 local isMechanic = pd and pd.job and pd.job.name == 'mechanic'
                 
-                -- Either mechanic OR player has carjack
                 local hasCarjack = exports.ox_inventory:Search('count', 'carjack') > 0
                 return isMechanic or hasCarjack
             end,
@@ -1690,6 +1709,24 @@ RegisterNetEvent('bw_mechanicjob:client:removeTire', function(veh, coords, boneN
     }
     
     local wheelIdx = map[boneName]
+    
+    if not wheelIdx then
+        local closestBoneName = nil
+        local closestDist = 999.0
+        for bName, _ in pairs(map) do
+            local bIdx = GetEntityBoneIndexByName(veh, bName)
+            if bIdx ~= -1 then
+                local wheelPos = GetWorldPositionOfEntityBone(veh, bIdx)
+                local dist = #(coords - wheelPos)
+                if dist < closestDist then
+                    closestDist = dist
+                    closestBoneName = bName
+                end
+            end
+        end
+        if closestBoneName then wheelIdx = map[closestBoneName] end
+    end
+    
     if not wheelIdx then return end
     
     exports.scully_emotemenu:playEmoteByCommand('mechanic')
