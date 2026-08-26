@@ -320,6 +320,14 @@ for itemName, part in pairs(partsMapping) do
     end)
 end
 
+exports.qbx_core:CreateUseableItem('car_tire', function(source, item)
+    TriggerClientEvent('bw_mechanicjob:client:useTireItem', source)
+end)
+
+exports.qbx_core:CreateUseableItem('tirekit', function(source, item)
+    TriggerClientEvent('bw_mechanicjob:client:useTireItem', source)
+end)
+
 exports.qbx_core:CreateUseableItem('motor_oil', function(source, item)
     TriggerClientEvent('bw_mechanicjob:client:useMotorOil', source, item.slot, false)
 end)

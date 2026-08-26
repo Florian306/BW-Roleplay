@@ -106,6 +106,8 @@ window.addEventListener('message', (event) => {
 
             window.currentParts.forEach((part, index) => {
                 let catKey = partCategoryMap[part.name] || 'other';
+                if (part.name.includes('tire_')) catKey = 'chassis';
+                
                 if (filterCat !== 'all' && catKey !== filterCat) return;
 
                 let statusClass = 'status-good';

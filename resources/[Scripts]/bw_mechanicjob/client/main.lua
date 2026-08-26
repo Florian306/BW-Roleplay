@@ -814,6 +814,30 @@ RegisterNetEvent('bw_mechanicjob:client:useOBDScannerEvent', function()
                 icon = icons[partName] or 'fas fa-cogs'
             })
         end
+        
+        local numWheels = GetVehicleNumberOfWheels(vehicle)
+        local wheelBones = {
+            [0] = "Vorne Links",
+            [1] = "Vorne Rechts",
+            [2] = "Mitte Links",
+            [3] = "Mitte Rechts",
+            [4] = "Hinten Links",
+            [5] = "Hinten Rechts",
+        }
+        for i = 0, numWheels - 1 do
+            local wheelHealth = GetVehicleWheelHealth(vehicle, i)
+            local percentage = math.ceil((wheelHealth / 1000.0) * 100.0)
+            if percentage < 0 then percentage = 0 end
+            
+            local label = "Reifen (" .. (wheelBones[i] or "Extra") .. ")"
+            
+            table.insert(partsData, {
+                name = 'tire_' .. i,
+                label = label,
+                percentage = percentage,
+                icon = 'fas fa-truck-monster'
+            })
+        end
 
         local shopItemMeta = {
             car_engineblock = { label = 'Motorblock', icon = 'fas fa-car-side' },
@@ -1222,79 +1246,90 @@ CreateThread(function()
                 else
                     exports.scully_emotemenu:cancelEmote()
                 end
+            end
+        },
+        {
+            name = 'check_wheel',
+            icon = 'fas fa-search',
+            label = 'Reifen prüfen',
+            distance = 2.0,
+            canInteract = function(entity, distance, coords, name, bone)
+                if IsPedInAnyVehicle(cache.ped, false) then return false end
+                return true
+            end,
+            onSelect = function(data)
+                local veh = data.entity
+                local playerCoords = GetEntityCoords(cache.ped)
+                
+                local closestWheel = -1
+                local closestDist = 999.0
+                
+                local boneNames = {
+                    'wheel_lf', 'wheel_rf', 'wheel_lm1', 'wheel_rm1',
+                    'wheel_lr', 'wheel_rr', 'wheel_lm2', 'wheel_rm2',
+                    'wheel_lm3', 'wheel_rm3'
+                }
+                
+                local closestBoneName = nil
+                
+                for _, boneName in ipairs(boneNames) do
+                    local boneIdx = GetEntityBoneIndexByName(veh, boneName)
+                    if boneIdx ~= -1 then
+                        local wheelPos = GetWorldPositionOfEntityBone(veh, boneIdx)
+                        local dist = #(playerCoords - wheelPos)
+                        if dist < closestDist then
+                            closestDist = dist
+                            closestBoneName = boneName
+                        end
+                    end
+                end
+                
+                if closestBoneName and closestDist < 3.0 then
+                    local numWheels = GetVehicleNumberOfWheels(veh)
+                    if numWheels == 4 then
+                        local map = {['wheel_lf'] = 0, ['wheel_rf'] = 1, ['wheel_lr'] = 2, ['wheel_rr'] = 3}
+                        closestWheel = map[closestBoneName] or -1
+                    elseif numWheels == 6 then
+                        local map = {['wheel_lf'] = 0, ['wheel_rf'] = 1, ['wheel_lm1'] = 2, ['wheel_rm1'] = 3, ['wheel_lr'] = 4, ['wheel_rr'] = 5}
+                        closestWheel = map[closestBoneName] or -1
+                    else
+                        local map = {
+                            ['wheel_lf'] = 0, ['wheel_rf'] = 1, ['wheel_lm1'] = 2, ['wheel_rm1'] = 3,
+                            ['wheel_lr'] = 4, ['wheel_rr'] = 5, ['wheel_lm2'] = 6, ['wheel_rm2'] = 7
+                        }
+                        closestWheel = map[closestBoneName] or -1
+                    end
+                end
+                
+                if closestWheel ~= -1 then
+                    local wheelHealth = GetVehicleWheelHealth(veh, closestWheel)
+                    local percentage = math.ceil((wheelHealth / 1000.0) * 100.0)
+                    if percentage < 0 then percentage = 0 end
+                    
+                    if percentage <= 0 then
+                        exports.qbx_core:Notify("Dieser Reifen ist komplett zerstört (Geplatzt)!", "error")
+                    elseif percentage <= 5 then
+                        exports.qbx_core:Notify("Zustand: " .. percentage .. "% - Sollte bald gewechselt werden.", "warning")
+                    else
+                        exports.qbx_core:Notify("Zustand: " .. percentage .. "% - Alles in Ordnung.", "success")
+                    end
+                else
+                    exports.qbx_core:Notify("Du stehst nicht nah genug an einem Reifen!", "error")
+                end
+            end
+        },
         {
             name = 'replace_wheel',
             icon = 'fas fa-wrench',
             label = 'Reifen wechseln',
             distance = 2.0,
-            bones = { 'wheel_lf', 'wheel_rf', 'wheel_lr', 'wheel_rr', 'wheel_lm1', 'wheel_rm1', 'wheel_lm2', 'wheel_rm2', 'wheel_lm3', 'wheel_rm3' },
             canInteract = function(entity, distance, coords, name, bone)
                 if IsPedInAnyVehicle(cache.ped, false) then return false end
-                if not bone then return false end
-                
-                local boneMap = {
-                    ['wheel_lf'] = 0, ['wheel_rf'] = 1, ['wheel_lm1'] = 2, ['wheel_rm1'] = 3,
-                    ['wheel_lr'] = 4, ['wheel_rr'] = 5, ['wheel_lm2'] = 6, ['wheel_rm2'] = 7,
-                    ['wheel_lm3'] = 8, ['wheel_rm3'] = 9
-                }
-                local idx = boneMap[bone]
-                if idx and IsVehicleTyreBurst(entity, idx, false) then
-                    return true
-                end
-                return false
+                return true
             end,
             onSelect = function(data)
                 local veh = data.entity
-                local bone = data.bone
-                local boneMap = {
-                    ['wheel_lf'] = 0, ['wheel_rf'] = 1, ['wheel_lm1'] = 2, ['wheel_rm1'] = 3,
-                    ['wheel_lr'] = 4, ['wheel_rr'] = 5, ['wheel_lm2'] = 6, ['wheel_rm2'] = 7,
-                    ['wheel_lm3'] = 8, ['wheel_rm3'] = 9
-                }
-                local idx = boneMap[bone]
-                if not idx then return end
-                
-                local hasCarjack = exports.ox_inventory:Search('count', 'carjack') > 0
-                if not hasCarjack then
-                    return exports.qbx_core:Notify("Du brauchst einen Wagenheber (carjack)!", "error")
-                end
-                
-                local hasTire = exports.ox_inventory:Search('count', 'car_tire') > 0
-                local hasSpare = exports.ox_inventory:Search('count', 'tirekit') > 0
-                
-                if not hasTire and not hasSpare then
-                    return exports.qbx_core:Notify("Du hast keinen Autoreifen (car_tire) oder Ersatzreifen (tirekit)!", "error")
-                end
-                
-                local pd = QBX and QBX.PlayerData or exports.qbx_core:GetPlayerData()
-                local isMechanic = pd and pd.job and pd.job.name == 'mechanic'
-                
-                local itemToUse = 'tirekit'
-                if hasTire and isMechanic then
-                    itemToUse = 'car_tire'
-                elseif hasTire and not isMechanic then
-                    itemToUse = 'car_tire'
-                end
-                
-                exports.scully_emotemenu:playEmoteByCommand('mechanic')
-                
-                if lib.progressBar({
-                    duration = 8000,
-                    label = 'Rad wird gewechselt...',
-                    canCancel = true,
-                    disable = { move = true, car = true, combat = true, mouse = false }
-                }) then
-                    exports.scully_emotemenu:cancelEmote()
-                    
-                    TriggerServerEvent('bw_mechanicjob:server:consumeSpecificItem', itemToUse, nil)
-                    
-                    SetVehicleTyreFixed(veh, idx)
-                    SetVehicleWheelHealth(veh, idx, 1000.0)
-                    
-                    exports.qbx_core:Notify("Reifen erfolgreich gewechselt!", "success")
-                else
-                    exports.scully_emotemenu:cancelEmote()
-                end
+                TriggerEvent('bw_mechanicjob:client:useTireItem', veh)
             end
         }
     })
@@ -1368,4 +1403,117 @@ CreateThread(function()
             }
         }
     })
+end)
+
+RegisterNetEvent('bw_mechanicjob:client:useTireItem', function(targetVeh)
+    local ped = cache.ped
+    if IsPedInAnyVehicle(ped, false) then return end
+    
+    local veh = targetVeh
+    if type(veh) ~= 'number' or not DoesEntityExist(veh) then
+        local coords = GetEntityCoords(ped)
+        veh = lib.getClosestVehicle(coords, 3.0, false)
+    end
+    
+    if not veh or not DoesEntityExist(veh) then
+        return exports.qbx_core:Notify("Kein Fahrzeug in der Nähe!", "error")
+    end
+    
+    local playerCoords = GetEntityCoords(ped)
+    local closestWheel = -1
+    local closestDist = 999.0
+    
+    local boneNames = {
+        'wheel_lf', 'wheel_rf', 'wheel_lm1', 'wheel_rm1',
+        'wheel_lr', 'wheel_rr', 'wheel_lm2', 'wheel_rm2',
+        'wheel_lm3', 'wheel_rm3'
+    }
+    
+    local closestBoneName = nil
+    
+    for _, boneName in ipairs(boneNames) do
+        local boneIdx = GetEntityBoneIndexByName(veh, boneName)
+        if boneIdx ~= -1 then
+            local wheelPos = GetWorldPositionOfEntityBone(veh, boneIdx)
+            local dist = #(playerCoords - wheelPos)
+            if dist < closestDist then
+                closestDist = dist
+                closestBoneName = boneName
+            end
+        end
+    end
+    
+    if closestBoneName and closestDist < 3.0 then
+        local numWheels = GetVehicleNumberOfWheels(veh)
+        if numWheels == 4 then
+            local map = {['wheel_lf'] = 0, ['wheel_rf'] = 1, ['wheel_lr'] = 2, ['wheel_rr'] = 3}
+            closestWheel = map[closestBoneName] or -1
+        elseif numWheels == 6 then
+            local map = {['wheel_lf'] = 0, ['wheel_rf'] = 1, ['wheel_lm1'] = 2, ['wheel_rm1'] = 3, ['wheel_lr'] = 4, ['wheel_rr'] = 5}
+            closestWheel = map[closestBoneName] or -1
+        else
+            local map = {
+                ['wheel_lf'] = 0, ['wheel_rf'] = 1, ['wheel_lm1'] = 2, ['wheel_rm1'] = 3,
+                ['wheel_lr'] = 4, ['wheel_rr'] = 5, ['wheel_lm2'] = 6, ['wheel_rm2'] = 7
+            }
+            closestWheel = map[closestBoneName] or -1
+        end
+    end
+    
+    if closestWheel == -1 then
+        return exports.qbx_core:Notify("Du stehst an keinem Reifen!", "error")
+    end
+    
+    if GetVehicleWheelHealth(veh, closestWheel) >= 999.0 and not IsVehicleTyreBurst(veh, closestWheel, false) then
+        return exports.qbx_core:Notify("Dieser Reifen ist völlig in Ordnung!", "error")
+    end
+
+    local hasCarjack = exports.ox_inventory:Search('count', 'carjack') > 0
+    if not hasCarjack then
+        return exports.qbx_core:Notify("Du brauchst einen Wagenheber (carjack)!", "error")
+    end
+    
+    local hasTire = exports.ox_inventory:Search('count', 'car_tire') > 0
+    local hasSpare = exports.ox_inventory:Search('count', 'tirekit') > 0
+    
+    if not hasTire and not hasSpare then
+        return exports.qbx_core:Notify("Du hast keinen Autoreifen (car_tire) oder Ersatzreifen (tirekit)!", "error")
+    end
+    
+    local pd = QBX and QBX.PlayerData or exports.qbx_core:GetPlayerData()
+    local isMechanic = pd and pd.job and pd.job.name == 'mechanic'
+    
+    local itemToUse = 'tirekit'
+    if hasTire and isMechanic then
+        itemToUse = 'car_tire'
+    elseif hasTire and not isMechanic then
+        itemToUse = 'car_tire'
+    end
+    
+    exports.scully_emotemenu:playEmoteByCommand('mechanic')
+    
+    if lib.progressBar({
+        duration = 8000,
+        label = 'Rad wird gewechselt...',
+        canCancel = true,
+        disable = { move = true, car = true, combat = true, mouse = false }
+    }) then
+        exports.scully_emotemenu:cancelEmote()
+        TriggerServerEvent('bw_mechanicjob:server:consumeSpecificItem', itemToUse, nil)
+        
+        if not NetworkHasControlOfEntity(veh) then
+            NetworkRequestControlOfEntity(veh)
+            local timeout = 2000
+            while not NetworkHasControlOfEntity(veh) and timeout > 0 do
+                Wait(100)
+                timeout = timeout - 100
+            end
+        end
+        
+        SetVehicleTyreFixed(veh, closestWheel)
+        SetVehicleWheelHealth(veh, closestWheel, 1000.0)
+        exports.qbx_core:Notify("Reifen erfolgreich gewechselt!", "success")
+    else
+        exports.scully_emotemenu:cancelEmote()
+    end
 end)
