@@ -605,7 +605,11 @@ window.addEventListener('message', (event) => {
         else tempEl.style.color = '#cbd5e1'; // Blue/Grayish
         
         const quality = data.quality || 100.0;
-        document.getElementById('dipstickQuality').innerText = `${quality.toFixed(1)} %`;
+        if (data.isMechanic) {
+            document.getElementById('dipstickQuality').innerText = `${quality.toFixed(1)} %`;
+        } else {
+            document.getElementById('dipstickQuality').innerText = `??? %`;
+        }
         
         // Color based on quality, NOT level!
         if (quality > 80) fill.style.background = 'linear-gradient(to top, #f59e0b, #fbbf24)'; // Golden/Amber (Fresh)

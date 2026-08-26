@@ -1005,13 +1005,17 @@ RegisterNetEvent('bw_mechanicjob:client:useOilDipstick', function(targetVeh)
             currentTemp = VehicleOilTemps[plate]
         end
         
+        local pd = QBX and QBX.PlayerData or exports.qbx_core:GetPlayerData()
+        local isMechanic = pd and pd.job and pd.job.name == 'mechanic'
+        
         SetNuiFocus(true, true)
         SendNUIMessage({
             action = 'openOilDipstick',
             liters = liters,
             percent = oilPercent,
             temperature = currentTemp,
-            quality = oilQuality
+            quality = oilQuality,
+            isMechanic = isMechanic
         })
     else
         exports.scully_emotemenu:cancelEmote()
@@ -1064,6 +1068,12 @@ RegisterNetEvent('bw_mechanicjob:client:useMotorOil', function(slot, isRecycled)
         
         TriggerServerEvent('qb-vehicletuning:server:SetPartLevel', plate, 'oil', newOil)
         TriggerServerEvent('qb-vehicletuning:server:SetPartLevel', plate, 'oilQuality', newQuality)
+        
+        -- Force local update so UI reflects it immediately
+        if not VehicleStatus[plate] then VehicleStatus[plate] = {} end
+        VehicleStatus[plate]['oil'] = newOil
+        VehicleStatus[plate]['oilQuality'] = newQuality
+        
         exports.qbx_core:Notify("Motoröl nachgefüllt!", 'success')
         if newOil > 100.0 then
             exports.qbx_core:Notify("Motor überfüllt! Das könnte Probleme verursachen.", "error")
@@ -1141,6 +1151,12 @@ CreateThread(function()
             onSelect = function(data)
                 local veh = data.entity
                 local coords = GetEntityCoords(veh)
+                local plate = qbx.getVehiclePlate(veh)
+                local currentOil = VehicleStatus[plate] and VehicleStatus[plate].oil or 100.0
+                
+                if currentOil <= 0.0 then
+                    return exports.qbx_core:Notify("Es ist kein Öl mehr im Motorgehäuse!", "error")
+                end
                 
                 exports.scully_emotemenu:playEmoteByCommand('mechanic')
                 
@@ -1197,12 +1213,12 @@ CreateThread(function()
                     
                     local plate = qbx.getVehiclePlate(veh)
                     TriggerServerEvent('qb-vehicletuning:server:SetPartLevel', plate, 'oil', 0.0)
-                    TriggerServerEvent('qb-vehicletuning:server:SetPartLevel', plate, 'oilQuality', 100.0) -- Next refill will be 100%
+                    TriggerServerEvent('qb-vehicletuning:server:SetPartLevel', plate, 'oilQuality', 0.0)
                     
                     -- Force local update so UI reflects it immediately
                     if not VehicleStatus[plate] then VehicleStatus[plate] = {} end
                     VehicleStatus[plate]['oil'] = 0.0
-                    VehicleStatus[plate]['oilQuality'] = 100.0
+                    VehicleStatus[plate]['oilQuality'] = 0.0
                 else
                     exports.scully_emotemenu:cancelEmote()
                 end
