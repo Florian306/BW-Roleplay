@@ -1213,9 +1213,10 @@ end)
 
 CreateThread(function()
     -- 1. Illegaler NPC (Verkauf)
-    local npcModel = joaat('g_m_y_salvagethug_01')
-    RequestModel(npcModel)
-    while not HasModelLoaded(npcModel) do Wait(10) end
+    local npcModel = joaat('s_m_y_dockwork_01')
+    if not HasModelLoaded(npcModel) then
+        lib.requestModel(npcModel, 5000)
+    end
     
     local npcCoords = sharedConfig.locations.oilNPC
     local oilNPC = CreatePed(4, npcModel, npcCoords.x, npcCoords.y, npcCoords.z - 1.0, npcCoords.w, false, true)
@@ -1237,9 +1238,9 @@ CreateThread(function()
     -- 2. Legale Entsorgung
     exports.ox_target:addBoxZone({
         coords = sharedConfig.locations.oilDump,
-        size = vec3(2.0, 2.0, 2.0),
+        size = vec3(4.0, 4.0, 4.0),
         rotation = 0.0,
-        debug = false,
+        debug = true, -- DEBUG TRUE to see the box
         options = {
             {
                 name = 'dump_oil_waste',
@@ -1255,9 +1256,9 @@ CreateThread(function()
     -- 3. Zentrifuge (Werkstatt)
     exports.ox_target:addBoxZone({
         coords = sharedConfig.locations.oilCentrifuge,
-        size = vec3(2.0, 2.0, 2.0),
+        size = vec3(4.0, 4.0, 4.0),
         rotation = 0.0,
-        debug = false,
+        debug = true, -- DEBUG TRUE to see the box
         options = {
             {
                 name = 'recycle_oil_waste',
