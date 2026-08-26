@@ -3448,7 +3448,7 @@ return {
         weight = 2000,
         description = 'Körniges Bindemittel, um ausgelaufene Ölflecken aufzusaugen.',
         client = {
-            image = 'oil_pan.png', -- TODO: Need better image
+            image = 'oil_absorbent.png',
         }
     },
     ['oil_waste'] = {
@@ -3456,7 +3456,7 @@ return {
         weight = 3000,
         description = 'Entsorgungspflichtiges Altöl oder ölverschmutzter Abfall.',
         client = {
-            image = 'motor_oil.png', -- TODO: Need better image
+            image = 'oil_waste.png',
         }
     },
     ['car_transmission'] = {
