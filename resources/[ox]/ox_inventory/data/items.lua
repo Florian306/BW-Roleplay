@@ -3435,6 +3435,14 @@ return {
             image = 'motor_oil.png',
         }
     },
+    ['motor_oil_recycled'] = {
+        label = 'Recyceltes Motoröl',
+        weight = 800,
+        description = 'Gefiltertes Altöl. Reicht zum Füllen, aber die Qualität ist bescheiden (max. 65%).',
+        client = {
+            export = 'bw_mechanicjob.useRecycledMotorOil'
+        }
+    },
     ['oil_pan'] = {
         label = 'Ölauffangwanne',
         weight = 5000,

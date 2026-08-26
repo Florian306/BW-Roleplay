@@ -321,7 +321,11 @@ for itemName, part in pairs(partsMapping) do
 end
 
 exports.qbx_core:CreateUseableItem('motor_oil', function(source, item)
-    TriggerClientEvent('bw_mechanicjob:client:useMotorOil', source, item.slot)
+    TriggerClientEvent('bw_mechanicjob:client:useMotorOil', source, item.slot, false)
+end)
+
+exports.qbx_core:CreateUseableItem('motor_oil_recycled', function(source, item)
+    TriggerClientEvent('bw_mechanicjob:client:useMotorOil', source, item.slot, true)
 end)
 
 exports.qbx_core:CreateUseableItem('oil_absorbent', function(source, item)
@@ -348,6 +352,45 @@ end)
 RegisterNetEvent('bw_mechanicjob:server:consumeSpecificItem', function(itemName, slot)
     local src = source
     exports.ox_inventory:RemoveItem(src, itemName, 1, nil, slot)
+end)
+
+RegisterNetEvent('bw_mechanicjob:server:sellOilWaste', function()
+    local src = source
+    local amount = exports.ox_inventory:Search(src, 'count', 'oil_waste')
+    if amount > 0 then
+        exports.ox_inventory:RemoveItem(src, 'oil_waste', 1)
+        -- Random black money between 50 and 120
+        local payout = math.random(50, 120)
+        exports.ox_inventory:AddItem(src, 'black_money', payout)
+        TriggerClientEvent('ox_lib:notify', src, { type = 'success', description = 'Du hast 1 Fass Altöl für $'..payout..' Schwarzgeld verkauft.' })
+    else
+        TriggerClientEvent('ox_lib:notify', src, { type = 'error', description = 'Du hast kein Altöl.' })
+    end
+end)
+
+RegisterNetEvent('bw_mechanicjob:server:dumpOilWaste', function()
+    local src = source
+    local amount = exports.ox_inventory:Search(src, 'count', 'oil_waste')
+    if amount > 0 then
+        exports.ox_inventory:RemoveItem(src, 'oil_waste', 1)
+        local payout = 15
+        exports.ox_inventory:AddItem(src, 'cash', payout)
+        TriggerClientEvent('ox_lib:notify', src, { type = 'success', description = 'Du hast 1 Fass Altöl legal entsorgt und $'..payout..' Prämie erhalten.' })
+    else
+        TriggerClientEvent('ox_lib:notify', src, { type = 'error', description = 'Du hast kein Altöl.' })
+    end
+end)
+
+RegisterNetEvent('bw_mechanicjob:server:recycleOilWaste', function()
+    local src = source
+    local amount = exports.ox_inventory:Search(src, 'count', 'oil_waste')
+    if amount > 0 then
+        exports.ox_inventory:RemoveItem(src, 'oil_waste', 1)
+        exports.ox_inventory:AddItem(src, 'motor_oil_recycled', 1)
+        TriggerClientEvent('ox_lib:notify', src, { type = 'success', description = 'Altöl gefiltert! Du hast 1x Recyceltes Motoröl erhalten.' })
+    else
+        TriggerClientEvent('ox_lib:notify', src, { type = 'error', description = 'Du hast kein Altöl.' })
+    end
 end)
 
 -- Commands

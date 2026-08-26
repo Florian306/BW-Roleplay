@@ -1018,9 +1018,8 @@ RegisterNetEvent('bw_mechanicjob:client:useOilDipstick', function(targetVeh)
     end
 end)
 
-RegisterNetEvent('bw_mechanicjob:client:useMotorOil', function(slot)
-    local coords = GetEntityCoords(cache.ped)
-    local veh = lib.getClosestVehicle(coords, 3.0, false)
+RegisterNetEvent('bw_mechanicjob:client:useMotorOil', function(slot, isRecycled)
+    local veh = lib.getClosestVehicle(GetEntityCoords(cache.ped), 3.0, false)
     if not veh then
         return exports.qbx_core:Notify("Kein Fahrzeug in der Nähe!", 'error')
     end
@@ -1060,6 +1059,10 @@ RegisterNetEvent('bw_mechanicjob:client:useMotorOil', function(slot)
         local newQuality = (oldQualityTotal + addedQuality) / newOil
         
         if newQuality > 100.0 then newQuality = 100.0 end
+        
+        if isRecycled and newQuality > 65.0 then
+            newQuality = 65.0
+        end
         
         TriggerServerEvent('qb-vehicletuning:server:SetPartLevel', plate, 'oil', newOil)
         TriggerServerEvent('qb-vehicletuning:server:SetPartLevel', plate, 'oilQuality', newQuality)
@@ -1204,6 +1207,75 @@ CreateThread(function()
                     exports.scully_emotemenu:cancelEmote()
                 end
             end
+        }
+    })
+end)
+
+CreateThread(function()
+    -- 1. Illegaler NPC (Verkauf)
+    local npcModel = joaat('g_m_y_salvagethug_01')
+    RequestModel(npcModel)
+    while not HasModelLoaded(npcModel) do Wait(10) end
+    
+    local npcCoords = sharedConfig.locations.oilNPC
+    local oilNPC = CreatePed(4, npcModel, npcCoords.x, npcCoords.y, npcCoords.z - 1.0, npcCoords.w, false, true)
+    SetEntityInvincible(oilNPC, true)
+    FreezeEntityPosition(oilNPC, true)
+    SetBlockingOfNonTemporaryEvents(oilNPC, true)
+    
+    exports.ox_target:addLocalEntity(oilNPC, {
+        {
+            name = 'sell_oil_waste',
+            icon = 'fas fa-money-bill',
+            label = 'Altöl verkaufen (Illegal)',
+            onSelect = function()
+                TriggerServerEvent('bw_mechanicjob:server:sellOilWaste')
+            end
+        }
+    })
+    
+    -- 2. Legale Entsorgung
+    exports.ox_target:addBoxZone({
+        coords = sharedConfig.locations.oilDump,
+        size = vec3(2.0, 2.0, 2.0),
+        rotation = 0.0,
+        debug = false,
+        options = {
+            {
+                name = 'dump_oil_waste',
+                icon = 'fas fa-trash',
+                label = 'Altöl legal entsorgen ($15)',
+                onSelect = function()
+                    TriggerServerEvent('bw_mechanicjob:server:dumpOilWaste')
+                end
+            }
+        }
+    })
+    
+    -- 3. Zentrifuge (Werkstatt)
+    exports.ox_target:addBoxZone({
+        coords = sharedConfig.locations.oilCentrifuge,
+        size = vec3(2.0, 2.0, 2.0),
+        rotation = 0.0,
+        debug = false,
+        options = {
+            {
+                name = 'recycle_oil_waste',
+                icon = 'fas fa-recycle',
+                label = 'Altöl filtern',
+                onSelect = function()
+                    if lib.progressBar({
+                        duration = 10000,
+                        label = 'Filtert Altöl...',
+                        useWhileDead = false,
+                        canCancel = true,
+                        disable = { move = true, car = true, combat = true, mouse = false },
+                        anim = { dict = 'mini@repair', clip = 'fixing_a_ped' }
+                    }) then
+                        TriggerServerEvent('bw_mechanicjob:server:recycleOilWaste')
+                    end
+                end
+            }
         }
     })
 end)
