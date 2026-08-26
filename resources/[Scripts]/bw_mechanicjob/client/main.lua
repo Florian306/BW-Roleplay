@@ -1148,9 +1148,8 @@ CreateThread(function()
                         local engineCoords = GetWorldPositionOfEntityBone(veh, boneIndex)
                         if engineCoords == vector3(0,0,0) then engineCoords = coords end
                         
-                        -- Use a prop since AddOilDecal sometimes fails to sync or appear for some players
-                        local prop = CreateObject(joaat('p_oil_slick_01'), engineCoords.x, engineCoords.y, engineCoords.z - 0.9, true, true, true)
-                        PlaceObjectOnGroundProperly(prop)
+                        -- Use AddDecal (4410 = oil splatter)
+                        AddDecal(4410, engineCoords.x, engineCoords.y, engineCoords.z - 0.5, 0.0, 0.0, -1.0, 0.0, 1.0, 0.0, 1.5, 1.5, 1.0, 1.0, 1.0, 1.0, 0.0, false, false, false)
                         
                         exports.qbx_core:Notify("Du hast das Altöl auf den Boden laufen lassen! Umweltsünder!", 'error')
                     else
@@ -1167,4 +1166,27 @@ CreateThread(function()
             end
         }
     })
+end)
+
+RegisterCommand('testoil', function(source, args)
+    local coords = GetEntityCoords(cache.ped)
+    local type = tonumber(args[1]) or 1
+    
+    if type == 1 then
+        -- AddOilDecal native
+        AddOilDecal(coords.x, coords.y, coords.z, 0.0, 0.0, -1.0, 1.0)
+        exports.qbx_core:Notify("Type 1: AddOilDecal spawned")
+    elseif type == 2 then
+        -- AddDecal 4410 (Oil splatter)
+        AddDecal(4410, coords.x, coords.y, coords.z, 0.0, 0.0, -1.0, 0.0, 1.0, 0.0, 2.0, 2.0, 1.0, 1.0, 1.0, 1.0, 0.0, false, false, false)
+        exports.qbx_core:Notify("Type 2: AddDecal 4410 (Oil Splatter) spawned")
+    elseif type == 3 then
+        -- AddDecal 1040 (Blood but tinted black)
+        AddDecal(1040, coords.x, coords.y, coords.z, 0.0, 0.0, -1.0, 0.0, 1.0, 0.0, 2.0, 2.0, 0.0, 0.0, 0.0, 1.0, 0.0, false, false, false)
+        exports.qbx_core:Notify("Type 3: AddDecal 1040 (Black Blood) spawned")
+    elseif type == 4 then
+        -- AddDecal 1010 (Blood puddle tinted black)
+        AddDecal(1010, coords.x, coords.y, coords.z, 0.0, 0.0, -1.0, 0.0, 1.0, 0.0, 2.0, 2.0, 0.05, 0.05, 0.05, 1.0, 0.0, false, false, false)
+        exports.qbx_core:Notify("Type 4: AddDecal 1010 (Black Blood Puddle) spawned")
+    end
 end)
