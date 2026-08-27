@@ -48,10 +48,16 @@ lib.callback.register('bw_scrapyard:server:requestMission', function(source)
     
     local towNetId = nil
     if DoesEntityExist(towVeh) then
-        SetVehicleNumberPlateText(towVeh, "SCRAP" .. math.random(100, 999))
+        local towPlate = "SCRAP" .. math.random(100, 999)
+        SetVehicleNumberPlateText(towVeh, towPlate)
         SetVehicleDoorsLocked(towVeh, 1)
-        SetVehicleFuelLevel(towVeh, 100.0)
         towNetId = NetworkGetNetworkIdFromEntity(towVeh)
+        
+        if GetResourceState('qs-vehiclekeys') == 'started' then
+            exports['qs-vehiclekeys']:GiveKeys(source, towVeh)
+        else
+            TriggerClientEvent('qb-vehiclekeys:client:AddKeys', source, towPlate)
+        end
     end
     
     activeMissions[cid] = {

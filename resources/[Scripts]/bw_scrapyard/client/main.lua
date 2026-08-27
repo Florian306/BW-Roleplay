@@ -3,11 +3,16 @@ local config = require 'config.client'
 local isBusy = false
 local currentMission = nil
 local missionBlip = nil
+local towBlip = nil
 
 local function cleanupMission()
     if missionBlip then
         RemoveBlip(missionBlip)
         missionBlip = nil
+    end
+    if towBlip then
+        RemoveBlip(towBlip)
+        towBlip = nil
     end
     currentMission = nil
 end
@@ -149,10 +154,44 @@ local function requestMission()
         BeginTextCommandSetBlipName("STRING")
         AddTextComponentString(locale('text.target_blip'))
         EndTextCommandSetBlipName(missionBlip)
+        
+        if result.towNetId then
+            TriggerEvent('bw_scrapyard:client:giveTowKeys', result.towNetId)
+        end
     else
         exports.qbx_core:Notify(result or locale('error.no_mission_available'), 'error')
     end
 end
+
+RegisterNetEvent('bw_scrapyard:client:giveTowKeys', function(towNetId)
+    local towVeh = NetToVeh(towNetId)
+    
+    local timer = 0
+    while (not towVeh or towVeh == 0) and timer < 100 do
+        Wait(100)
+        towVeh = NetToVeh(towNetId)
+        timer = timer + 1
+    end
+    
+    if towVeh and towVeh ~= 0 then
+        local plate = GetVehicleNumberPlateText(towVeh)
+        local modelName = GetDisplayNameFromVehicleModel(GetEntityModel(towVeh))
+        
+        if GetResourceState('qs-vehiclekeys') == 'started' then
+            exports['qs-vehiclekeys']:GiveKeys(plate, modelName, true)
+        else
+            TriggerEvent('qb-vehiclekeys:client:AddKeys', plate)
+        end
+        
+        towBlip = AddBlipForEntity(towVeh)
+        SetBlipSprite(towBlip, 477)
+        SetBlipColour(towBlip, 5)
+        SetBlipScale(towBlip, 0.8)
+        BeginTextCommandSetBlipName("STRING")
+        AddTextComponentString("Abschlepper")
+        EndTextCommandSetBlipName(towBlip)
+    end
+end)
 
 local function deliverZones()
     local function onEnter()
