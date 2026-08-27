@@ -24,6 +24,7 @@ return {
         turbo = 'Turbolader',
         drivebelt = 'Keilriemen',
         airfilter = 'Luftfilter',
+        oilfilter = 'Ölfilter',
         waterpump = 'Wasserpumpe',
     },
     vehicles = {

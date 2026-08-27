@@ -795,6 +795,7 @@ RegisterNetEvent('bw_mechanicjob:client:useOBDScannerEvent', function()
             turbo = 'fas fa-tachometer-alt',
             drivebelt = 'fas fa-bacon',
             airfilter = 'fas fa-filter',
+            oilfilter = 'fas fa-filter',
             waterpump = 'fas fa-water'
         }
         
@@ -1102,6 +1103,40 @@ RegisterNetEvent('bw_mechanicjob:client:useMotorOil', function(slot, isRecycled)
         if newOil > 100.0 then
             exports.qbx_core:Notify("Motor überfüllt! Das könnte Probleme verursachen.", "error")
         end
+    else
+        exports.scully_emotemenu:cancelEmote()
+    end
+end)
+
+RegisterNetEvent('bw_mechanicjob:client:useOilFilter', function(slot)
+    local veh = lib.getClosestVehicle(GetEntityCoords(cache.ped), 3.0, false)
+    if not veh then
+        return exports.qbx_core:Notify("Kein Fahrzeug in der Nähe!", 'error')
+    end
+    
+    if GetVehicleDoorAngleRatio(veh, 4) == 0.0 then
+        return exports.qbx_core:Notify("Die Motorhaube muss geöffnet sein!", 'error')
+    end
+    
+    exports.scully_emotemenu:playEmoteByCommand('mechanic')
+    
+    if lib.progressBar({
+        duration = 5000,
+        label = 'Ölfilter wechseln...',
+        canCancel = true,
+        disable = { move = true, car = true, combat = true, mouse = false }
+    }) then
+        exports.scully_emotemenu:cancelEmote()
+        TriggerServerEvent('bw_mechanicjob:server:consumeSpecificItem', 'oil_filter', slot)
+        
+        local plate = qbx.getVehiclePlate(veh)
+        
+        TriggerServerEvent('qb-vehicletuning:server:SetPartLevel', plate, 'oilfilter', 100.0)
+        
+        if not VehicleStatus[plate] then VehicleStatus[plate] = {} end
+        VehicleStatus[plate]['oilfilter'] = 100.0
+        
+        exports.qbx_core:Notify("Ölfilter gewechselt!", 'success')
     else
         exports.scully_emotemenu:cancelEmote()
     end

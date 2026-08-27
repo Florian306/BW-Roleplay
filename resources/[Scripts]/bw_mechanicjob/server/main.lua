@@ -352,6 +352,10 @@ exports.qbx_core:CreateUseableItem('motor_oil_recycled', function(source, item)
     TriggerClientEvent('bw_mechanicjob:client:useMotorOil', source, item.slot, true)
 end)
 
+exports.qbx_core:CreateUseableItem('oil_filter', function(source, item)
+    TriggerClientEvent('bw_mechanicjob:client:useOilFilter', source, item.slot)
+end)
+
 exports.qbx_core:CreateUseableItem('oil_absorbent', function(source, item)
     TriggerClientEvent('bw_mechanicjob:client:useOilAbsorbent', source, item.slot)
 end)

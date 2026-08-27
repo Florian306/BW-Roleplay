@@ -21,6 +21,7 @@ return {
         turbo = 100.0,
         drivebelt = 100.0,
         airfilter = 100.0,
+        oilfilter = 100.0,
         waterpump = 100.0,
     },
     partWearRates = {
@@ -44,6 +45,7 @@ return {
         turbo = 1.2,
         drivebelt = 2.0,   -- wears fast
         airfilter = 1.5,
+        oilfilter = 1.5,
         waterpump = 0.9,
     },
     repairCost = {
@@ -77,6 +79,7 @@ return {
         turbo = { item = 'car_turbo', costs = 1 },
         drivebelt = { item = 'car_drivebelt', costs = 1 },
         airfilter = { item = 'car_airfilter', costs = 1 },
+        oilfilter = { item = 'oil_filter', costs = 1 },
         waterpump = { item = 'car_waterpump', costs = 1 },
     },
     plates = {
