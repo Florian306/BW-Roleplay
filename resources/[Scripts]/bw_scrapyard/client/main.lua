@@ -119,15 +119,10 @@ local function scrapVehicle()
             combat = true
         }
     }) then
-        local success = lib.skillCheck({'easy', 'easy', 'medium'}, {'w', 'a', 's', 'd'})
-        if success then
-            local resp = lib.callback.await('bw_scrapyard:server:scrapVehicle', false, attachedNetId)
-            if resp then
-                exports.qbx_core:Notify(locale('success.vehicle_scrapped'), 'success')
-                cleanupMission()
-            else
-                exports.qbx_core:Notify(locale('error.scrap_failed'), 'error')
-            end
+        local resp = lib.callback.await('bw_scrapyard:server:scrapVehicle', false, attachedNetId)
+        if resp then
+            exports.qbx_core:Notify(locale('success.vehicle_scrapped'), 'success')
+            cleanupMission()
         else
             exports.qbx_core:Notify(locale('error.scrap_failed'), 'error')
         end
@@ -188,6 +183,10 @@ RegisterNetEvent('bw_scrapyard:client:giveTowKeys', function(towNetId, towPlate)
         SetVehicleNeedsToBeHotwired(towVeh, false)
         SetVehicleHasBeenOwnedByPlayer(towVeh, true)
         SetVehicleEngineOn(towVeh, true, true, false)
+        SetVehicleKeepEngineOnWhenAbandoned(towVeh, true)
+        
+        Entity(towVeh).state.isHotwired = true
+        Entity(towVeh).state.hotwired = true
         
         towBlip = AddBlipForEntity(towVeh)
         SetBlipSprite(towBlip, 477)
