@@ -121,7 +121,8 @@ local function scrapVehicle()
     }) then
         local success = lib.skillCheck({'easy', 'easy'}, {'e'})
         if success then
-            local resp = lib.callback.await('bw_scrapyard:server:scrapVehicle', false, attachedNetId)
+            local wheels = GetVehicleNumberOfWheels(attachedVehicle)
+            local resp = lib.callback.await('bw_scrapyard:server:scrapVehicle', false, attachedNetId, wheels)
             if resp then
                 if DoesEntityExist(attachedVehicle) then
                     DeleteEntity(attachedVehicle)

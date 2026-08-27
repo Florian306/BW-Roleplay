@@ -66,7 +66,7 @@ lib.callback.register('bw_scrapyard:server:requestMission', function(source)
     return true, activeMissions[cid]
 end)
 
-lib.callback.register('bw_scrapyard:server:scrapVehicle', function(source, netId)
+lib.callback.register('bw_scrapyard:server:scrapVehicle', function(source, netId, clientWheels)
     local player = exports.qbx_core:GetPlayer(source)
     if not player then return false end
     local cid = player.PlayerData.citizenid
@@ -76,10 +76,8 @@ lib.callback.register('bw_scrapyard:server:scrapVehicle', function(source, netId
 
     local entity = NetworkGetEntityFromNetworkId(netId)
     
-    local maxWheels = 4
+    local maxWheels = clientWheels or 4
     if DoesEntityExist(entity) then
-        local w = GetVehicleNumberOfWheels(entity)
-        if w > 0 then maxWheels = w end
         DeleteEntity(entity)
     end
     

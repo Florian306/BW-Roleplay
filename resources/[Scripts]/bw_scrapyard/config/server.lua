@@ -32,10 +32,10 @@ return {
         vec4(327.95, 343.32, 105.3, 162.0), -- Downtown Vinewood
         vec4(-1175.6, -1502.9, 4.38, 305.0), -- Vespucci Canals
         vec4(116.5, -1928.3, 20.7, 52.0), -- Chamberlain Hills
-        vec4(-36.2, -1089.4, 26.4, 161.0), -- Premium Deluxe Motorsport
+        vec4(-53.51, -1058.33, 26.78, 340.48), -- Premium Deluxe Motorsport
         vec4(-1338.9, -1277.9, 4.8, 86.0), -- Del Perro Beach
-        vec4(-2194.2, 4288.7, 49.1, 116.0), -- Grapeseed
-        vec4(1863.0, 3747.0, 33.0, 210.0), -- Sandy Shores
+        vec4(-2197.36, 4260.44, 47.09, 33.71), -- Grapeseed
+        vec4(1859.13, 3742.9, 32.06, 245.41), -- Sandy Shores
         vec4(135.0, 6610.1, 31.8, 270.0), -- Paleto Bay
         vec4(-3028.9, 582.4, 7.9, 21.0), -- Chumash
     },
