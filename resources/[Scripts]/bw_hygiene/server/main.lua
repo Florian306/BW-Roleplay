@@ -69,12 +69,16 @@ RegisterNetEvent('bw_hygiene:server:restoreStatus', function(type, amount)
         local current = Player.PlayerData.metadata['dental'] or 100
         local new = math.min(100, current + amount)
         Player.Functions.SetMetaData('dental', new)
-        TriggerClientEvent('ox_lib:notify', src, { title = 'Zähne geputzt', type = 'success' })
+        if amount > 0 then
+            TriggerClientEvent('ox_lib:notify', src, { title = 'Zähne geputzt', type = 'success' })
+        end
     elseif type == 'hygiene' then
         local current = Player.PlayerData.metadata['hygiene'] or 100
         local new = math.min(100, current + amount)
         Player.Functions.SetMetaData('hygiene', new)
-        TriggerClientEvent('ox_lib:notify', src, { title = 'Erfrischt', type = 'success' })
+        if amount > 0 then
+            TriggerClientEvent('ox_lib:notify', src, { title = 'Erfrischt', type = 'success' })
+        end
     end
 end)
 
