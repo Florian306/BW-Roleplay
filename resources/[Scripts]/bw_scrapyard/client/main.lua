@@ -167,6 +167,20 @@ local function requestMission()
         end
         
         CreateThread(function()
+            local targetVeh = NetToVeh(result.netId)
+            local timer = 0
+            while (not targetVeh or targetVeh == 0) and timer < 100 do
+                Wait(100)
+                targetVeh = NetToVeh(result.netId)
+                timer = timer + 1
+            end
+            if targetVeh and targetVeh ~= 0 then
+                SetVehicleHandbrake(targetVeh, false)
+                SetVehicleEngineOn(targetVeh, false, true, true)
+            end
+        end)
+        
+        CreateThread(function()
             local towAttached = false
             while currentMission do
                 Wait(1000)
