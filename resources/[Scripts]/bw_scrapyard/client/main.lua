@@ -119,10 +119,15 @@ local function scrapVehicle()
             combat = true
         }
     }) then
-        local resp = lib.callback.await('bw_scrapyard:server:scrapVehicle', false, attachedNetId)
-        if resp then
-            exports.qbx_core:Notify(locale('success.vehicle_scrapped'), 'success')
-            cleanupMission()
+        local success = lib.skillCheck({'easy', 'easy'}, {'e'})
+        if success then
+            local resp = lib.callback.await('bw_scrapyard:server:scrapVehicle', false, attachedNetId)
+            if resp then
+                exports.qbx_core:Notify(locale('success.vehicle_scrapped'), 'success')
+                cleanupMission()
+            else
+                exports.qbx_core:Notify(locale('error.scrap_failed'), 'error')
+            end
         else
             exports.qbx_core:Notify(locale('error.scrap_failed'), 'error')
         end
