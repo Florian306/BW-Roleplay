@@ -75,13 +75,15 @@ lib.callback.register('bw_scrapyard:server:scrapVehicle', function(source, netId
     if activeMissions[cid].netId ~= netId then return false end
 
     local entity = NetworkGetEntityFromNetworkId(netId)
-    if not DoesEntityExist(entity) then return false end
-
-    local maxWheels = GetVehicleNumberOfWheels(entity)
-    if maxWheels == 0 then maxWheels = 4 end -- fallback
+    
+    local maxWheels = 4
+    if DoesEntityExist(entity) then
+        local w = GetVehicleNumberOfWheels(entity)
+        if w > 0 then maxWheels = w end
+        DeleteEntity(entity)
+    end
+    
     local tireCount = 0
-
-    DeleteEntity(entity)
 
     local towNetId = activeMissions[cid].towNetId
     if towNetId then

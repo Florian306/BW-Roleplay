@@ -123,6 +123,12 @@ local function scrapVehicle()
         if success then
             local resp = lib.callback.await('bw_scrapyard:server:scrapVehicle', false, attachedNetId)
             if resp then
+                if DoesEntityExist(attachedVehicle) then
+                    DeleteEntity(attachedVehicle)
+                end
+                if DoesEntityExist(vehicle) then
+                    DeleteEntity(vehicle)
+                end
                 exports.qbx_core:Notify(locale('success.vehicle_scrapped'), 'success')
                 cleanupMission()
             else
