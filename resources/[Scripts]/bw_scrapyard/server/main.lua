@@ -4,6 +4,18 @@ local config = require 'config.server'
 local activeMissions = {}
 local playerCooldowns = {}
 
+local function removeTowKeys(source, plate)
+    if not plate then return end
+    local items = exports.ox_inventory:Search(source, 1, 'vehiclekeys')
+    if type(items) == 'table' then
+        for _, item in pairs(items) do
+            if item.metadata and item.metadata.plate == plate then
+                exports.ox_inventory:RemoveItem(source, 'vehiclekeys', 1, nil, item.slot)
+            end
+        end
+    end
+end
+
 lib.callback.register('bw_scrapyard:server:requestMission', function(source)
     local player = exports.qbx_core:GetPlayer(source)
     if not player then return false, locale('error.not_logged_in') end
@@ -90,6 +102,8 @@ lib.callback.register('bw_scrapyard:server:scrapVehicle', function(source, netId
             DeleteEntity(towEntity)
         end
     end
+    
+    removeTowKeys(source, activeMissions[cid].towPlate)
 
     -- Give mechanic parts rewards
     for _ = 1, math.random(1, 3) do
@@ -139,6 +153,9 @@ lib.callback.register('bw_scrapyard:server:cancelMission', function(source)
                 DeleteEntity(towEntity)
             end
         end
+        
+        removeTowKeys(source, activeMissions[cid].towPlate)
+        
         activeMissions[cid] = nil
         return true
     end
