@@ -1,5 +1,7 @@
 return {
     Cooldown = 30, -- Cooldown in minutes
+    towTruckModel = 'towtruck2',
+    towTruckSpawn = vec4(2351.5, 3132.96, 48.2, 160.0), -- Near the delivery zone
     items = {
         'car_brakes',
         'car_radiator',

@@ -36,8 +36,27 @@ lib.callback.register('bw_scrapyard:server:requestMission', function(source)
     SetVehicleDoorsLocked(veh, 2)
     local netId = NetworkGetNetworkIdFromEntity(veh)
     
+    -- Spawn tow truck
+    local towSpawn = config.towTruckSpawn
+    local towVeh = CreateVehicle(joaat(config.towTruckModel), towSpawn.x, towSpawn.y, towSpawn.z, towSpawn.w, true, true)
+    
+    local towTimer = 0
+    while not DoesEntityExist(towVeh) and towTimer < 50 do
+        Wait(100)
+        towTimer = towTimer + 1
+    end
+    
+    local towNetId = nil
+    if DoesEntityExist(towVeh) then
+        SetVehicleNumberPlateText(towVeh, "SCRAP" .. math.random(100, 999))
+        SetVehicleDoorsLocked(towVeh, 1)
+        SetVehicleFuelLevel(towVeh, 100.0)
+        towNetId = NetworkGetNetworkIdFromEntity(towVeh)
+    end
+    
     activeMissions[cid] = {
         netId = netId,
+        towNetId = towNetId,
         model = randVehicleModel,
         location = randLocation
     }
@@ -61,6 +80,14 @@ lib.callback.register('bw_scrapyard:server:scrapVehicle', function(source, netId
     local tireCount = 0
 
     DeleteEntity(entity)
+
+    local towNetId = activeMissions[cid].towNetId
+    if towNetId then
+        local towEntity = NetworkGetEntityFromNetworkId(towNetId)
+        if DoesEntityExist(towEntity) then
+            DeleteEntity(towEntity)
+        end
+    end
 
     -- Give mechanic parts rewards
     for _ = 1, math.random(1, 3) do
@@ -102,6 +129,13 @@ lib.callback.register('bw_scrapyard:server:cancelMission', function(source)
         local entity = NetworkGetEntityFromNetworkId(netId)
         if DoesEntityExist(entity) then
             DeleteEntity(entity)
+        end
+        local towNetId = activeMissions[cid].towNetId
+        if towNetId then
+            local towEntity = NetworkGetEntityFromNetworkId(towNetId)
+            if DoesEntityExist(towEntity) then
+                DeleteEntity(towEntity)
+            end
         end
         activeMissions[cid] = nil
         return true

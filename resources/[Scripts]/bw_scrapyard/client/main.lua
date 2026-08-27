@@ -88,8 +88,13 @@ local function scrapVehicle()
         return exports.qbx_core:Notify(locale('error.not_driver'), 'error')
     end
 
-    local netId = NetworkGetNetworkIdFromEntity(vehicle)
-    if currentMission.netId ~= netId then
+    local attachedVehicle = GetEntityAttachedToTowTruck(vehicle)
+    if not attachedVehicle or attachedVehicle == 0 then
+        return exports.qbx_core:Notify("Du hast kein Fahrzeug an den Abschlepper angehängt!", 'error')
+    end
+
+    local attachedNetId = NetworkGetNetworkIdFromEntity(attachedVehicle)
+    if currentMission.netId ~= attachedNetId then
         return exports.qbx_core:Notify(locale('error.not_target_vehicle'), 'error')
     end
 
@@ -109,10 +114,15 @@ local function scrapVehicle()
             combat = true
         }
     }) then
-        local success = lib.callback.await('bw_scrapyard:server:scrapVehicle', false, netId)
+        local success = lib.skillCheck({'easy', 'easy', 'medium'}, {'w', 'a', 's', 'd'})
         if success then
-            exports.qbx_core:Notify(locale('success.vehicle_scrapped'), 'success')
-            cleanupMission()
+            local resp = lib.callback.await('bw_scrapyard:server:scrapVehicle', false, attachedNetId)
+            if resp then
+                exports.qbx_core:Notify(locale('success.vehicle_scrapped'), 'success')
+                cleanupMission()
+            else
+                exports.qbx_core:Notify(locale('error.scrap_failed'), 'error')
+            end
         else
             exports.qbx_core:Notify(locale('error.scrap_failed'), 'error')
         end
