@@ -56,11 +56,24 @@ lib.callback.register('bw_scrapyard:server:scrapVehicle', function(source, netId
     local entity = NetworkGetEntityFromNetworkId(netId)
     if not DoesEntityExist(entity) then return false end
 
+    local maxWheels = GetVehicleNumberOfWheels(entity)
+    if maxWheels == 0 then maxWheels = 4 end -- fallback
+    local tireCount = 0
+
     DeleteEntity(entity)
 
     -- Give mechanic parts rewards
     for _ = 1, math.random(1, 3) do
         local item = config.items[math.random(1, #config.items)]
+        
+        if item == 'car_tire' then
+            tireCount = tireCount + 1
+            if tireCount > maxWheels then
+                -- Re-roll if we exceeded the wheels the vehicle actually has
+                item = 'metalscrap'
+            end
+        end
+        
         local condition = math.random(20, 80)
         local metadata = {
             description = locale('text.used_part'):format(condition),
