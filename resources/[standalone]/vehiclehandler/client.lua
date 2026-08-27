@@ -314,7 +314,9 @@ AddEventHandler('entityDamaged', function(victim, _, weapon, _)
         if Settings.breaktire then
             if bodyDiff >= Settings.threshold.health then
                 math.randomseed(GetGameTimer())
-                Handler:breakTire(cache.vehicle, math.random(0, 1))
+                local breakIndex = math.random(0, 1)
+                print("[vehiclehandler] Impact breakTire! Popping index: " .. tostring(breakIndex))
+                Handler:breakTire(cache.vehicle, breakIndex)
             end
         end
 

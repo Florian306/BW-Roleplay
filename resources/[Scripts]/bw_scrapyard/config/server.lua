@@ -21,7 +21,9 @@ return {
         'car_turbo',
         'car_drivebelt',
         'car_airfilter',
-        'car_waterpump'
+        'car_waterpump',
+        'oil_filter',
+        'car_tire'
     },
     spawnLocations = {
         vec4(-411.0, 1175.75, 325.85, 344.0), -- Vinewood Hills

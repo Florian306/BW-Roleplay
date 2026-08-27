@@ -125,14 +125,28 @@ lib.callback.register('qbx_mechanicjob:server:checkForItems', function(source, p
     return amount >= amountRequired
 end)
 
-RegisterNetEvent('bw_mechanicjob:server:consumeItem', function(part, plate)
-    local src = source
+lib.callback.register('bw_mechanicjob:server:consumeAndGetDurability', function(source, part, plate)
     local itemName = sharedConfig.repairCostAmount[part].item
     local amountRequired = sharedConfig.repairCostAmount[part].costs
-    exports.ox_inventory:RemoveItem(src, itemName, amountRequired)
+    local items = exports.ox_inventory:Search(source, 1, itemName)
+    
+    if not items or not next(items) then return false, 100.0 end
+    
+    local totalAmount = 0
+    for _, item in pairs(items) do
+        totalAmount = totalAmount + item.count
+    end
+    if totalAmount < amountRequired then return false, 100.0 end
+
+    -- Get the first slot
+    local slot, itemData = next(items)
+    local durability = itemData.metadata and itemData.metadata.durability or 100.0
+    
+    -- Consume here so we ensure we consume the specific one we read the durability from
+    exports.ox_inventory:RemoveItem(source, itemName, amountRequired, nil, slot)
     
     if plate then
-        local Player = exports.qbx_core:GetPlayer(src)
+        local Player = exports.qbx_core:GetPlayer(source)
         if Player then
             local mechanicName = Player.PlayerData.charinfo.firstname .. ' ' .. Player.PlayerData.charinfo.lastname
             MySQL.insert('INSERT INTO mechanic_history (plate, mechanic_name, part_repaired) VALUES (?, ?, ?)', {
@@ -140,6 +154,8 @@ RegisterNetEvent('bw_mechanicjob:server:consumeItem', function(part, plate)
             })
         end
     end
+    
+    return true, durability
 end)
 
 RegisterNetEvent('bw_mechanicjob:server:issueTuev', function(data)
@@ -337,23 +353,27 @@ for itemName, part in pairs(partsMapping) do
 end
 
 exports.qbx_core:CreateUseableItem('car_tire', function(source, item)
-    TriggerClientEvent('bw_mechanicjob:client:useTireItem', source)
+    local durability = item.metadata and item.metadata.durability or 100.0
+    TriggerClientEvent('bw_mechanicjob:client:useTireItem', source, false, durability, item.slot)
 end)
 
 exports.qbx_core:CreateUseableItem('tirekit', function(source, item)
-    TriggerClientEvent('bw_mechanicjob:client:useTireItem', source)
+    TriggerClientEvent('bw_mechanicjob:client:useTireItem', source, true, 100.0, item.slot)
 end)
 
 exports.qbx_core:CreateUseableItem('motor_oil', function(source, item)
-    TriggerClientEvent('bw_mechanicjob:client:useMotorOil', source, item.slot, false)
+    local durability = item.metadata and item.metadata.durability or 100.0
+    TriggerClientEvent('bw_mechanicjob:client:useMotorOil', source, item.slot, false, durability)
 end)
 
 exports.qbx_core:CreateUseableItem('motor_oil_recycled', function(source, item)
-    TriggerClientEvent('bw_mechanicjob:client:useMotorOil', source, item.slot, true)
+    local durability = item.metadata and item.metadata.durability or 100.0
+    TriggerClientEvent('bw_mechanicjob:client:useMotorOil', source, item.slot, true, durability)
 end)
 
 exports.qbx_core:CreateUseableItem('oil_filter', function(source, item)
-    TriggerClientEvent('bw_mechanicjob:client:useOilFilter', source, item.slot)
+    local durability = item.metadata and item.metadata.durability or 100.0
+    TriggerClientEvent('bw_mechanicjob:client:useOilFilter', source, item.slot, durability)
 end)
 
 exports.qbx_core:CreateUseableItem('oil_absorbent', function(source, item)

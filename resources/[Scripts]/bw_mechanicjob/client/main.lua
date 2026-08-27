@@ -357,23 +357,30 @@ local function repairPart(part)
         exports.scully_emotemenu:cancelEmote()
         local veh = sharedConfig.plates[closestPlate].AttachedVehicle
         local plate = qbx.getVehiclePlate(veh)
-        TriggerServerEvent('bw_mechanicjob:server:consumeItem', part, plate)
+        local success, itemDurability = lib.callback.await('bw_mechanicjob:server:consumeAndGetDurability', false, part, plate)
+        if not success then
+            exports.qbx_core:Notify("Item nicht mehr gefunden!", "error")
+            return
+        end
+        
+        local maxVal = sharedConfig.maxStatusValues[part] or 100.0
+        local newHealth = (itemDurability / 100.0) * maxVal
         
         if part == "engine" then
-            SetVehicleEngineHealth(veh, sharedConfig.maxStatusValues[part])
-            TriggerServerEvent("vehiclemod:server:updatePart", plate, "engine", sharedConfig.maxStatusValues[part])
+            SetVehicleEngineHealth(veh, newHealth)
+            TriggerServerEvent("vehiclemod:server:updatePart", plate, "engine", newHealth)
         elseif part == "body" then
             local enhealth = GetVehicleEngineHealth(veh)
             local realFuel = GetVehicleFuelLevel(veh)
-            SetVehicleBodyHealth(veh, sharedConfig.maxStatusValues[part])
-            TriggerServerEvent("vehiclemod:server:updatePart", plate, "body", sharedConfig.maxStatusValues[part])
+            SetVehicleBodyHealth(veh, newHealth)
+            TriggerServerEvent("vehiclemod:server:updatePart", plate, "body", newHealth)
             SetVehicleFixed(veh)
             SetVehicleEngineHealth(veh, enhealth)
             if GetVehicleFuelLevel(veh) ~= realFuel then
                 SetVehicleFuelLevel(veh, realFuel)
             end
         else
-            TriggerServerEvent("vehiclemod:server:updatePart", plate, part, sharedConfig.maxStatusValues[part])
+            TriggerServerEvent("vehiclemod:server:updatePart", plate, part, newHealth)
         end
         exports.qbx_core:Notify(locale('notifications.partrep', config.partLabels[part] or part))
         Wait(250)
@@ -1047,7 +1054,7 @@ RegisterNetEvent('bw_mechanicjob:client:useOilDipstick', function(targetVeh)
     end
 end)
 
-RegisterNetEvent('bw_mechanicjob:client:useMotorOil', function(slot, isRecycled)
+RegisterNetEvent('bw_mechanicjob:client:useMotorOil', function(slot, isRecycled, durability)
     local veh = lib.getClosestVehicle(GetEntityCoords(cache.ped), 3.0, false)
     if not veh then
         return exports.qbx_core:Notify("Kein Fahrzeug in der Nähe!", 'error')
@@ -1084,7 +1091,7 @@ RegisterNetEvent('bw_mechanicjob:client:useMotorOil', function(slot, isRecycled)
         
         -- Weighted average for quality
         -- Formula: (oldVolume * oldQuality + 20 * fillQuality) / newVolume
-        local fillQuality = isRecycled and 65.0 or 100.0
+        local fillQuality = durability or (isRecycled and 65.0 or 100.0)
         local addedQuality = 20.0 * fillQuality
         local oldQualityTotal = currentOil * currentQuality
         local newQuality = (oldQualityTotal + addedQuality) / newOil
@@ -1108,7 +1115,7 @@ RegisterNetEvent('bw_mechanicjob:client:useMotorOil', function(slot, isRecycled)
     end
 end)
 
-RegisterNetEvent('bw_mechanicjob:client:useOilFilter', function(slot)
+RegisterNetEvent('bw_mechanicjob:client:useOilFilter', function(slot, durability)
     local veh = lib.getClosestVehicle(GetEntityCoords(cache.ped), 3.0, false)
     if not veh then
         return exports.qbx_core:Notify("Kein Fahrzeug in der Nähe!", 'error')
@@ -1131,10 +1138,11 @@ RegisterNetEvent('bw_mechanicjob:client:useOilFilter', function(slot)
         
         local plate = qbx.getVehiclePlate(veh)
         
-        TriggerServerEvent('qb-vehicletuning:server:SetPartLevel', plate, 'oilfilter', 100.0)
+        local newHealth = durability or 100.0
+        TriggerServerEvent('qb-vehicletuning:server:SetPartLevel', plate, 'oilfilter', newHealth)
         
         if not VehicleStatus[plate] then VehicleStatus[plate] = {} end
-        VehicleStatus[plate]['oilfilter'] = 100.0
+        VehicleStatus[plate]['oilfilter'] = newHealth
         
         exports.qbx_core:Notify("Ölfilter gewechselt!", 'success')
     else
@@ -1500,7 +1508,7 @@ CreateThread(function()
     })
 end)
 
-RegisterNetEvent('bw_mechanicjob:client:useTireItem', function(targetVeh)
+RegisterNetEvent('bw_mechanicjob:client:useTireItem', function(targetVeh, isSpare, durability, slot)
     local ped = cache.ped
     if IsPedInAnyVehicle(ped, false) then return end
     
@@ -1582,11 +1590,17 @@ RegisterNetEvent('bw_mechanicjob:client:useTireItem', function(targetVeh)
     local isMechanic = pd and pd.job and pd.job.name == 'mechanic'
     
     local itemToUse = 'tirekit'
-    if hasTire and isMechanic then
-        itemToUse = 'car_tire'
-    elseif hasTire and not isMechanic then
-        itemToUse = 'car_tire'
+    if isSpare ~= nil then
+        itemToUse = isSpare and 'tirekit' or 'car_tire'
+    else
+        if hasTire and isMechanic then
+            itemToUse = 'car_tire'
+        elseif hasTire and not isMechanic then
+            itemToUse = 'car_tire'
+        end
     end
+    
+    local newHealth = (durability or 100.0) * 10.0 -- scale 100% to 1000.0
     
     exports.scully_emotemenu:playEmoteByCommand('mechanic')
     
@@ -1597,7 +1611,7 @@ RegisterNetEvent('bw_mechanicjob:client:useTireItem', function(targetVeh)
         disable = { move = true, car = true, combat = true, mouse = false }
     }) then
         exports.scully_emotemenu:cancelEmote()
-        TriggerServerEvent('bw_mechanicjob:server:consumeSpecificItem', itemToUse, nil)
+        TriggerServerEvent('bw_mechanicjob:server:consumeSpecificItem', itemToUse, slot)
         
         if not NetworkHasControlOfEntity(veh) then
             NetworkRequestControlOfEntity(veh)
@@ -1610,7 +1624,7 @@ RegisterNetEvent('bw_mechanicjob:client:useTireItem', function(targetVeh)
         
         local netId = NetworkGetEntityIsNetworked(veh) and NetworkGetNetworkIdFromEntity(veh) or nil
         if netId then
-            TriggerServerEvent('bw_mechanicjob:server:syncWheelHealth', netId, closestWheel, 1000.0)
+            TriggerServerEvent('bw_mechanicjob:server:syncWheelHealth', netId, closestWheel, newHealth)
         else
             -- Cache vehicle damage state before SetVehicleFixed
             local engineHealth = GetVehicleEngineHealth(veh)
@@ -1654,7 +1668,7 @@ RegisterNetEvent('bw_mechanicjob:client:useTireItem', function(targetVeh)
                 SetVehicleTyreBurst(veh, tire, completely, 1000.0)
             end
             
-            SetVehicleWheelHealth(veh, closestWheel, 1000.0)
+            SetVehicleWheelHealth(veh, closestWheel, newHealth)
         end
         
         -- Fix Qbox/Ox_lib state sync so it doesn't pop again
