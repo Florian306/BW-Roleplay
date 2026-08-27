@@ -52,12 +52,6 @@ lib.callback.register('bw_scrapyard:server:requestMission', function(source)
         SetVehicleNumberPlateText(towVeh, towPlate)
         SetVehicleDoorsLocked(towVeh, 1)
         towNetId = NetworkGetNetworkIdFromEntity(towVeh)
-        
-        if GetResourceState('qs-vehiclekeys') == 'started' then
-            exports['qs-vehiclekeys']:GiveKeys(source, towVeh)
-        else
-            TriggerClientEvent('qb-vehiclekeys:client:AddKeys', source, towPlate)
-        end
     end
     
     activeMissions[cid] = {

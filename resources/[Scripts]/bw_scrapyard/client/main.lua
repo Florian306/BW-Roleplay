@@ -174,14 +174,18 @@ RegisterNetEvent('bw_scrapyard:client:giveTowKeys', function(towNetId)
     end
     
     if towVeh and towVeh ~= 0 then
-        local plate = GetVehicleNumberPlateText(towVeh)
+        local plate = qbx.getVehiclePlate(towVeh)
         local modelName = GetDisplayNameFromVehicleModel(GetEntityModel(towVeh))
         
         if GetResourceState('qs-vehiclekeys') == 'started' then
+            TriggerEvent('qs-vehiclekeys:client:GiveKeys', towNetId)
             exports['qs-vehiclekeys']:GiveKeys(plate, modelName, true)
         else
             TriggerEvent('qb-vehiclekeys:client:AddKeys', plate)
         end
+        
+        SetVehicleNeedsToBeHotwired(towVeh, false)
+        SetVehicleHasBeenOwnedByPlayer(towVeh, true)
         
         towBlip = AddBlipForEntity(towVeh)
         SetBlipSprite(towBlip, 477)
