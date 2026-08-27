@@ -47,8 +47,9 @@ lib.callback.register('bw_scrapyard:server:requestMission', function(source)
     end
     
     local towNetId = nil
+    local towPlate = nil
     if DoesEntityExist(towVeh) then
-        local towPlate = "SCRAP" .. math.random(100, 999)
+        towPlate = "SCRAP" .. math.random(100, 999)
         SetVehicleNumberPlateText(towVeh, towPlate)
         SetVehicleDoorsLocked(towVeh, 1)
         towNetId = NetworkGetNetworkIdFromEntity(towVeh)
@@ -57,6 +58,7 @@ lib.callback.register('bw_scrapyard:server:requestMission', function(source)
     activeMissions[cid] = {
         netId = netId,
         towNetId = towNetId,
+        towPlate = towPlate,
         model = randVehicleModel,
         location = randLocation
     }

@@ -156,14 +156,14 @@ local function requestMission()
         EndTextCommandSetBlipName(missionBlip)
         
         if result.towNetId then
-            TriggerEvent('bw_scrapyard:client:giveTowKeys', result.towNetId)
+            TriggerEvent('bw_scrapyard:client:giveTowKeys', result.towNetId, result.towPlate)
         end
     else
         exports.qbx_core:Notify(result or locale('error.no_mission_available'), 'error')
     end
 end
 
-RegisterNetEvent('bw_scrapyard:client:giveTowKeys', function(towNetId)
+RegisterNetEvent('bw_scrapyard:client:giveTowKeys', function(towNetId, towPlate)
     local towVeh = NetToVeh(towNetId)
     
     local timer = 0
@@ -174,18 +174,20 @@ RegisterNetEvent('bw_scrapyard:client:giveTowKeys', function(towNetId)
     end
     
     if towVeh and towVeh ~= 0 then
-        local plate = qbx.getVehiclePlate(towVeh)
         local modelName = GetDisplayNameFromVehicleModel(GetEntityModel(towVeh))
         
+        -- Ensure the vehicle has the correct plate client-side before applying keys
+        SetVehicleNumberPlateText(towVeh, towPlate)
+        
         if GetResourceState('qs-vehiclekeys') == 'started' then
-            TriggerEvent('qs-vehiclekeys:client:GiveKeys', towNetId)
-            exports['qs-vehiclekeys']:GiveKeys(plate, modelName, true)
+            exports['qs-vehiclekeys']:GiveKeys(towPlate, modelName, true)
         else
-            TriggerEvent('qb-vehiclekeys:client:AddKeys', plate)
+            TriggerEvent('qb-vehiclekeys:client:AddKeys', towPlate)
         end
         
         SetVehicleNeedsToBeHotwired(towVeh, false)
         SetVehicleHasBeenOwnedByPlayer(towVeh, true)
+        SetVehicleEngineOn(towVeh, true, true, false)
         
         towBlip = AddBlipForEntity(towVeh)
         SetBlipSprite(towBlip, 477)
