@@ -3588,4 +3588,19 @@ return {
             image = 'car_waterpump.png',
         }
     }
+
+    ['ecola'] = { label = 'eCola', weight = 200, consume = 0, client = { image = 'ecola.png' } },
+    ['orangotang'] = { label = 'Orang-O-Tang', weight = 200, consume = 0, client = { image = 'orangotang.png' } },
+    ['tea'] = { label = 'Tee', weight = 200, consume = 0, client = { image = 'tea.png' } },
+    ['eggsandwich'] = { label = 'Eiersandwich', weight = 250, consume = 0, client = { image = 'eggsandwich.png' } },
+    ['tunasandwich'] = { label = 'Thunfischsandwich', weight = 250, consume = 0, client = { image = 'tunasandwich.png' } },
+    ['beer_am'] = { label = 'AM Beer', weight = 300, consume = 0, client = { image = 'beer_am.png' } },
+    ['beer_logger'] = { label = 'Logger Beer', weight = 300, consume = 0, client = { image = 'beer_logger.png' } },
+    ['beer_patriot'] = { label = 'Patriot Beer', weight = 300, consume = 0, client = { image = 'beer_patriot.png' } },
+    ['whiskey_macbeth'] = { label = 'Macbeth Whiskey', weight = 500, consume = 0, client = { image = 'whiskey_macbeth.png' } },
+    ['vodka'] = { label = 'Wodka', weight = 500, consume = 0, client = { image = 'vodka.png' } },
+    ['rum'] = { label = 'Rum', weight = 500, consume = 0, client = { image = 'rum.png' } },
+    ['tequila'] = { label = 'Tequila', weight = 500, consume = 0, client = { image = 'tequila.png' } },
+    ['wine_red'] = { label = 'Rotwein', weight = 500, consume = 0, client = { image = 'wine_red.png' } },
+    ['wine_white'] = { label = 'Weißwein', weight = 500, consume = 0, client = { image = 'wine_white.png' } }
 }
