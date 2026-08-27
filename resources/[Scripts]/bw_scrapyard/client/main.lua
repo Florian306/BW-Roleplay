@@ -165,6 +165,40 @@ local function requestMission()
         if result.towNetId then
             TriggerEvent('bw_scrapyard:client:giveTowKeys', result.towNetId, result.towPlate)
         end
+        
+        CreateThread(function()
+            local towAttached = false
+            while currentMission do
+                Wait(1000)
+                if not towAttached then
+                    local towVeh = NetToVeh(result.towNetId)
+                    if DoesEntityExist(towVeh) then
+                        local attachedVeh = GetEntityAttachedToTowTruck(towVeh)
+                        if attachedVeh and attachedVeh ~= 0 then
+                            local attachedNetId = NetworkGetNetworkIdFromEntity(attachedVeh)
+                            if attachedNetId == result.netId then
+                                towAttached = true
+                                if missionBlip then
+                                    RemoveBlip(missionBlip)
+                                end
+                                
+                                local deliverValue = config.locations.deliver.coords
+                                missionBlip = AddBlipForCoord(deliverValue.x, deliverValue.y, deliverValue.z)
+                                SetBlipSprite(missionBlip, 227)
+                                SetBlipColour(missionBlip, 5)
+                                SetBlipRoute(missionBlip, true)
+                                SetBlipRouteColour(missionBlip, 5)
+                                BeginTextCommandSetBlipName("STRING")
+                                AddTextComponentString("Schrottplatz Ablieferung")
+                                EndTextCommandSetBlipName(missionBlip)
+                                
+                                exports.qbx_core:Notify("Fahrzeug angehängt! Bringe es zum Schrottplatz.", "success")
+                            end
+                        end
+                    end
+                end
+            end
+        end)
     else
         exports.qbx_core:Notify(result or locale('error.no_mission_available'), 'error')
     end
