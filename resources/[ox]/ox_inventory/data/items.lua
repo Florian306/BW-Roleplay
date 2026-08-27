@@ -3680,5 +3680,11 @@ return {
             image = 'wine_red.png'
         }
     },
-    ['wine_white'] = { label = 'Weißwein', weight = 500, client = { image = 'wine_white.png' } }
+    ['wine_white'] = {
+        label = 'Weißwein',
+        weight = 500,
+        client = {
+            image = 'wine_white.png'
+        }
+    }
 }
