@@ -3587,7 +3587,7 @@ return {
         client = {
             image = 'car_waterpump.png',
         }
-    }
+    },
 
     ['ecola'] = { label = 'eCola', weight = 200, consume = 0, client = { image = 'ecola.png' } },
     ['orangotang'] = { label = 'Orang-O-Tang', weight = 200, consume = 0, client = { image = 'orangotang.png' } },
